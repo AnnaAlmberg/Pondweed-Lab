@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transpiration Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F3F6F4; --panel:#FFFFFF; --ink:#16231E; --muted:#5B6B64; --line:#D7E0DB;
+  --leaf:#1F7A4F; --leaf-soft:#E2F1E8;
+  --iv:#2563C9; --iv-soft:#E4EDFB;
+  --dv:#C2600F; --dv-soft:#FBEBDD;
+  --cv:#56635D; --cv-soft:#ECEFED;
+  --warn:#B42318; --warn-soft:#FDECEA; --ok:#18794E; --ok-soft:#E3F4EA;
+  --wall:#E7EEEA; --bench:#C9B79A; --bench-edge:#A89270; --water:#CFE9F2; --glass:#9FB8C2;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.01em}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:0}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+header{display:grid;gap:8px}
+header p{color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 12px/1.4 var(--f-body);letter-spacing:.03em}
+.pill.iv{background:var(--iv-soft);color:var(--iv)} .pill.dv{background:var(--dv-soft);color:var(--dv)} .pill.cv{background:var(--cv-soft);color:var(--cv)}
+.pill.ex{background:var(--warn-soft);color:var(--warn)} .pill.ctrl{background:var(--leaf-soft);color:var(--leaf)}
+button{font:600 14px/1 var(--f-body);border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+button.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 12px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--iv);border-color:var(--iv);color:#fff}
+/* plan strip */
+.plan{display:grid;grid-template-columns:1fr;gap:12px}
+.plan .roles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.bench{padding:0;overflow:hidden}
+canvas{display:block;width:100%;height:auto;background:var(--wall);touch-action:pan-y;user-select:none}
+canvas:focus-visible{outline:3px solid var(--iv);outline-offset:-3px}
+.runbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:14px 16px;border-top:1px solid var(--line);align-items:center}
+.readouts{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-end;background:#13201B;border-radius:12px;padding:10px 16px;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+.readout{display:grid;gap:2px;text-align:right}
+.readout b{font:500 26px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:#7CF0B5;text-shadow:0 0 8px rgba(124,240,181,.35)}
+.readout span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8FA79C}
+.readout.dv b{color:#FFB46B;text-shadow:0 0 8px rgba(255,180,107,.35);display:inline-block}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.tapbtn{display:none;width:100%;padding:16px;font-size:17px;background:var(--dv);border-color:var(--dv);color:#fff}
+.tapbtn.show{display:block}
+.status{padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);min-height:44px}
+/* variables */
+.vars{display:grid;gap:10px}
+.var{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.var.isiv{border-color:var(--iv);box-shadow:0 0 0 2px var(--iv-soft)}
+.var .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.var .name{font-weight:600}
+.var .val{font:500 14px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.var input[type=range]{width:100%;accent-color:var(--iv)}
+.var.locked input,.var.locked select{opacity:.5}
+.var select{font:500 14px var(--f-body);padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.lock{font-size:12px;padding:5px 9px;border-radius:8px}
+.hint{font-size:13px;color:var(--muted)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}
+.switch span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+span{background:var(--leaf)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:3px solid var(--iv);outline-offset:2px}
+.group-label{font:600 12px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+/* fairness */
+.fair{display:grid;gap:6px}
+.flag{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:10px}
+.flag.bad{background:var(--warn-soft);color:var(--warn)} .flag.good{background:var(--ok-soft);color:var(--ok)}
+/* results */
+.results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.results{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+th{background:var(--cv-soft);font-weight:600}
+th.ivh{background:var(--iv-soft);color:var(--iv)} th.dvh{background:var(--dv-soft);color:var(--dv)}
+td.mean{font-weight:700;color:var(--dv)}
+td.note{font-size:12px;color:var(--warn);text-align:left}
+tr.control td:first-child{color:var(--leaf);font-weight:600}
+.empty{color:var(--muted);font-size:14px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+svg[aria-label$="graph"] text,svg[aria-label="Graph of results"] text{fill:var(--muted);font:12px var(--f-body)}
+svg .axis{stroke:var(--muted)}
+svg .grid{stroke:var(--line)}
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:grid;gap:14px;padding-top:6px}
+.hyp{font-size:16px;line-height:2.3}
+.hyp select{font:600 15px var(--f-body);padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+.hyp .k{font-weight:700;color:var(--leaf)}
+.fb{padding:12px 14px;border-radius:10px;font-size:14px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.bad{background:var(--warn-soft);color:var(--warn)} .fb.info{background:var(--iv-soft);color:var(--iv)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.q p.stem{font-weight:600}
+.q .opts{display:grid;gap:6px}
+.q .opts button{text-align:left;line-height:1.35;font-weight:500;padding:9px 11px}
+.q .opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.q .opts button.wrong{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.q .why{font-size:14px;color:var(--muted)}
+.score{font:600 14px var(--f-body);color:var(--muted)}
+.sci{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sci .q p{font-weight:400}
+.eq{font:500 14px/1.6 var(--f-mono);background:var(--leaf-soft);color:var(--leaf);padding:10px 12px;border-radius:10px;overflow-x:auto}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);padding:10px 12px;border-radius:10px;font-size:14px}
+.confirm.show{display:flex}
+.howto summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary .chev{font:600 13px var(--f-body);color:var(--muted)}
+.howto[open] summary .chev::after{content:"Hide"} .howto:not([open]) summary .chev::after{content:"Show"}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;padding:0;list-style:none;counter-reset:st}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:12px;border-radius:12px;background:var(--leaf-soft)}
+.steps li::before{counter-increment:st;content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;font:700 15px var(--f-display)}
+.steps .t{display:block;font-family:var(--f-display);font-weight:700;font-size:15px;margin-bottom:2px}
+.steps p{font-size:14px;color:var(--ink)}
+.tips{margin-top:12px;font-size:14px;color:var(--muted)}
+.progress{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--cv-soft);color:var(--muted)}
+.chk::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.chk.done{background:var(--ok-soft);color:var(--ok)} .chk.done::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ok-soft)}
+.bar{height:8px;border-radius:999px;background:var(--cv-soft);overflow:hidden;margin-top:10px} .bar i{display:block;height:100%;background:var(--leaf);transition:width .4s}
+.report{display:grid;gap:16px}
+.report section{display:grid;gap:6px}
+.report h4{font:600 13px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--leaf);margin:0}
+.report ol,.report ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.report textarea{width:100%;min-height:130px;font:15px/1.5 var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.model{border:1px dashed var(--leaf);border-radius:12px;padding:12px 14px;background:var(--leaf-soft)}
+.done-banner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+.teacher{display:grid;gap:16px}
+.teacher textarea{width:100%;min-height:120px;font:13px/1.45 var(--f-mono);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font:600 26px/1.1 var(--f-display)}
+.stat span{font-size:13px;color:var(--muted)}
+.send{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.btnlink{display:inline-flex;align-items:center;font:600 14px/1 var(--f-body);border-radius:10px;padding:10px 14px;text-decoration:none;border:1px solid var(--leaf)}
+.btnlink.primary{background:var(--leaf);color:#fff}
+.send input{font:15px var(--f-body);padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:320px;width:100%}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:13px}
+.foot a{color:var(--iv);font-weight:600}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--warn);font-weight:700}
+.namebox{font:15px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;max-width:320px}
+.btnlink[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+.nextbar button{background:var(--leaf);border-color:var(--leaf);color:#fff;padding:8px 14px}
+.nextbar[hidden]{display:none}
+#labView{padding-bottom:110px}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--iv)}100%{box-shadow:0 0 0 0 transparent}}
+.stepper{display:flex;gap:6px;flex-wrap:wrap}
+.stepper button{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;font-weight:600}
+.stepper button .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cv-soft);color:var(--muted);font:700 13px var(--f-display)}
+.stepper button.done .n{background:var(--ok);color:#fff}
+.stepper button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stepper button[aria-current="step"] .n{background:var(--leaf);color:#fff}
+.intro{display:grid;gap:6px;border-color:var(--leaf);background:var(--leaf-soft)}
+.intro h2{font-size:24px}
+.intro p{font-size:16px;max-width:75ch}
+.ivcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.ivcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ivcards button{display:grid;gap:4px;text-align:left;padding:16px;border-radius:14px;border:2px solid var(--line);line-height:1.3}
+.ivcards button b{font:700 17px var(--f-display)}
+.ivcards button span{font-weight:400;color:var(--muted)}
+.ivcards button[aria-pressed="true"]{border-color:var(--iv);background:var(--iv-soft)}
+.ivcards button[aria-pressed="true"] b{color:var(--iv)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-step]{display:none}
+[data-step].on{display:block}
+section.main[data-step].on{display:grid}
+.nexttxt{flex:1 1 300px;max-width:640px;text-align:center}
+@media (max-width:640px){.nextbar{gap:8px;font-size:13px}.nexttxt{order:-1;flex-basis:100%;max-width:none}}
+.nextbar .ghost{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.4)}
+.roles2{display:grid;gap:8px;margin-top:6px;font-size:15px}
+.roles2>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.concl{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.concl .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.concl .score{font:700 20px var(--f-display)}
+.concl blockquote{margin:0;padding:10px 12px;border-radius:10px;background:var(--cv-soft);font-size:15px;white-space:pre-wrap}
+.crit{display:flex;flex-wrap:wrap;gap:6px}
+.crit button{font-size:13px;padding:6px 10px;border-radius:999px;font-weight:600}
+.crit button.met{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.crit button.miss{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.fbk{font-size:15px;padding:10px 12px;border-radius:10px;background:var(--iv-soft);color:var(--ink)}
+.fbk textarea{width:100%;min-height:60px;font:15px/1.45 var(--f-body);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:640px){.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.photos figure{margin:0;display:grid;gap:6px;align-content:start}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.photos figcaption{font-size:12px;line-height:1.35;color:var(--muted)}
+.ivicon{display:block;width:120px;height:80px;margin-bottom:4px}
+.ivicon svg{width:100%;height:100%}
+.credits{font-size:12px;color:var(--muted)}
+.photos figure,.figrow figure{cursor:zoom-in}
+.photos figure:focus-visible{outline:3px solid var(--iv);outline-offset:3px;border-radius:12px}
+.zoom{position:fixed;inset:0;z-index:40;background:rgba(10,20,16,.82);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.zoom .box{max-width:min(960px,94vw);display:grid;gap:10px}
+.zoom img,.zoom svg{width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:12px;background:#fff}
+.zoom p{color:#fff;font-size:15px;margin:0}
+.prompts{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.prompts li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 11px;border:1px solid var(--line);border-radius:10px}
+.prompts li .pt{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);font-weight:700;color:#fff}
+.prompts li.met{background:var(--ok-soft);border-color:var(--ok)}
+.prompts li.met .pt{background:var(--ok);border-color:var(--ok)}
+.prompts li b{font-weight:600}
+.ghostbtn{font-size:13px;padding:6px 10px;white-space:nowrap}
+@media (max-width:560px){.prompts li{grid-template-columns:26px minmax(0,1fr)}.prompts li .ghostbtn{grid-column:2;justify-self:start}}
+.flagnote{font-size:14px;font-weight:600;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:8px;margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- additions for the virtual labs ---- */
+svg.graph text{fill:var(--muted);font:12px var(--f-body)}
+.hub{font:600 13px var(--f-body);color:var(--iv);text-decoration:none}
+.hub:hover{text-decoration:underline}
+.lvl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);max-width:860px}
+.lvl .dots{display:inline-flex;gap:4px}.lvl .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}.lvl .dots i.on{background:var(--leaf)}
+.lvl b{font-family:var(--f-display);font-size:15px}
+.ta{width:100%;font:15px/1.5 var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.ta:focus-visible{outline:3px solid var(--iv);outline-offset:1px}
+.lab-lbl{display:block;margin-top:4px}
+.checklist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.checklist li{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--cv-soft);color:var(--muted)}
+.checklist li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.checklist li.met{background:var(--ok-soft);color:var(--ok)}.checklist li.met::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ok-soft)}
+.predq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.predq select,.vq select{font:500 14px var(--f-body);padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+.selfchk summary{cursor:pointer;font-weight:600;color:var(--leaf)}
+.selfchk ul{margin:6px 0 0;padding-left:20px}
+.gate{display:grid;gap:10px;border:1px dashed var(--iv);border-radius:12px;padding:14px;background:var(--iv-soft)}
+.gatebtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.gatebtns button{display:grid;gap:4px;text-align:left;border-radius:12px;padding:12px;line-height:1.3}
+.gatebtns button span{font-weight:400;font-size:13px;color:var(--muted)}
+.vq{display:grid;gap:12px}.vq label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-top:8px}
+.cvopt{display:flex !important;gap:8px;align-items:flex-start;font-weight:400 !important;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.cvopt input{margin-top:3px;accent-color:var(--iv)}
+.morder{list-style:none;counter-reset:mo;margin:0;padding:0 !important;display:grid;gap:6px}
+.morder li{counter-increment:mo;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.morder li::before{content:counter(mo);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cv-soft);font:700 13px var(--f-display)}
+.mbtns{display:flex;gap:4px}.mbtns button{padding:6px 9px;font-size:14px}
+.bench .ctrlrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:8px 11px;border-radius:999px;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--iv);border-color:var(--iv);color:#fff}
+.stage{position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kbd{font:500 12px var(--f-mono);padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--cv-soft)}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.figrow figure{margin:0;display:grid;gap:6px;align-content:start;cursor:zoom-in}
+.figrow figure svg{width:100%;height:auto;border-radius:12px;display:block;background:#fff;border:1px solid var(--line)}
+.figrow figcaption{font-size:12px;line-height:1.35;color:var(--muted)}
+.factbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
+.factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Transpiration Lab: bubble potometer in an environment chamber (Unit 1 AoS2, regulation of water balance in vascular plants). Level 3. */
+(function(){
+const U = () => window.Core;
+const VALS = { wind:[0,1,2,3,4], light:[0,20,40,60,80,100], hum:[30,40,50,60,70,80,90], temp:[10,15,20,25,30,35] };
+const S = { iv:'wind', wind:1, light:100, hum:50, temp:22, leaves:6, acc:5, cutWater:true, sealed:true, shield:true, results:[], running:false };
+const view = { bubble:12, t:0, phase:'idle', fan:0, sway:0, vap:[], trial:0, trials:1 };
+const UNIT = { wind:' m/s', light:' %', hum:' %', temp:' °C' };
+const fmtVal = (k, v) => v + UNIT[k];
+const es = T => 0.611*Math.exp(17.27*T/(T+237.3));
+function model(st){
+  const I = st.light, Tleaf = st.temp + (st.shield ? 0.5 : 3.5)*I/100;
+  const vpd = Math.max(0.05, es(Tleaf) - es(st.temp)*st.hum/100);
+  let gs = 0.04 + 0.96*I/(I+20); gs *= 1/(1+Math.exp((vpd-3.2)/0.35));
+  const gb = 0.25 + 0.9*Math.sqrt(st.wind+0.05), g = 1/(1/gs + 1/gb);
+  return { rate: 11.6*g*vpd*st.leaves/6, gs, vpd };
+}
+function sample(st){
+  let r = model(st).rate * (1 + 0.06*U().gauss());
+  if(st.acc < 5) r *= 1 - 0.25*(5-st.acc)/5 * (0.6+0.8*Math.random());
+  if(!st.cutWater) r *= 0.55;
+  if(!st.sealed) r += 1 + Math.random()*4;
+  return Math.max(0, +r.toFixed(1));
+}
+
+/* ---------- drawing ---------- */
+const W = 900, H = 520; let cv, ctx;
+const SX0 = 380, SX1 = 860, SY = 452, PXMM = (SX1-SX0)/100;
+const dark = () => U().css('--panel').toLowerCase() !== '#ffffff';
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const LEAVES = [[-70,-60,-0.9,1],[70,-70,0.8,1.05],[-90,-130,-0.6,0.95],[85,-150,0.5,1],[-40,-190,-0.3,0.9],[45,-215,0.3,0.85],[-80,-20,-1.1,0.85],[90,-25,1.05,0.9],[-20,-245,-0.1,0.8],[0,-110,0,0.7]];
+function leafPath(s){ ctx.beginPath(); for(let i=0;i<=40;i++){ const a = i/40*Math.PI*2, r = s*(1 + 0.1*Math.cos(5*a)); const x = r*Math.cos(a), y = r*0.92*Math.sin(a) - s*0.1; i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); } ctx.closePath(); }
+function drawShoot(bx, by){
+  const D = dark(); ctx.save(); ctx.strokeStyle = '#4E7A34'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx-6, by-140, bx+4, by-270); ctx.stroke();
+  const sw = Math.sin(view.sway)*(1.5 + S.wind*3.2);
+  LEAVES.slice(0, S.leaves).forEach(([dx,dy,ang,sc], i) => {
+    const sx = bx + dy*-0.02, sy = by + dy, lx = bx + dx + sw*(0.6+0.2*(i%3)), ly = sy - 18 + sw*0.25*(i%2?1:-1);
+    ctx.strokeStyle = '#5A8A3C'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx+lx)/2, sy-14, lx, ly); ctx.stroke();
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang*0.3 + sw*0.01);
+    const g = ctx.createRadialGradient(-6,-8,4,0,0,40*sc); g.addColorStop(0, D?'#6FBF5A':'#7CC463'); g.addColorStop(1, D?'#2F6B2A':'#3E8A35'); leafPath(30*sc); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(30,70,25,.5)'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(220,240,200,.55)'; for(let k=0;k<5;k++){ const a = -Math.PI/2 + (k-2)*0.6; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(24*sc*Math.cos(a), 24*sc*Math.sin(a)); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(120,80,40,.25)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, -3, 17*sc, 0, Math.PI*2); ctx.stroke(); ctx.restore(); });
+  ctx.restore();
+}
+function drawFan(x, y){ const D = dark(); ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = D?'#5B6B64':'#9AA5A0'; rr(-8, 40, 16, 60, 4); ctx.fill(); rr(-30, 96, 60, 10, 4); ctx.fill();
+  ctx.beginPath(); ctx.arc(0,0,46,0,Math.PI*2); ctx.strokeStyle = D?'#8FA79C':'#5B6B64'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.rotate(view.fan); for(let i=0;i<4;i++){ ctx.rotate(Math.PI/2); ctx.beginPath(); ctx.ellipse(22, 0, 20, 9, 0.3, 0, Math.PI*2); ctx.fillStyle = S.wind>0 ? 'rgba(37,99,201,.75)' : 'rgba(120,130,125,.8)'; ctx.fill(); }
+  ctx.beginPath(); ctx.arc(0,0,7,0,Math.PI*2); ctx.fillStyle = D?'#C9D3CE':'#2F3B36'; ctx.fill(); ctx.restore();
+  if(S.wind > 0){ ctx.save(); ctx.strokeStyle = 'rgba(37,99,201,.35)'; ctx.lineWidth = 2; for(let i=0;i<S.wind+1;i++){ const yy = y - 30 + i*18, off = (view.t*40*(S.wind) + i*37) % 80; ctx.beginPath(); ctx.moveTo(x+60+off, yy); ctx.quadraticCurveTo(x+90+off, yy-6, x+120+off, yy); ctx.stroke(); } ctx.restore(); } }
+function drawStomata(cx, cy, R){
+  const D = dark(), m = model(S); ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R+8, 0, Math.PI*2); ctx.fillStyle = '#0B0F0D'; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.clip();
+  ctx.fillStyle = '#E9F3DD'; ctx.fillRect(cx-R, cy-R, R*2, R*2);
+  ctx.strokeStyle = 'rgba(90,120,70,.55)'; ctx.lineWidth = 1.5;
+  for(let gx=-3; gx<=3; gx++) for(let gy=-3; gy<=3; gy++){ const x0 = cx + gx*44 + (gy%2)*22, y0 = cy + gy*36; ctx.beginPath(); for(let i=0;i<=24;i++){ const a = i/24*Math.PI*2, r = 22 + 4*Math.sin(5*a + gx + gy); i ? ctx.lineTo(x0+r*Math.cos(a), y0+r*0.82*Math.sin(a)) : ctx.moveTo(x0+r*Math.cos(a), y0+r*0.82*Math.sin(a)); } ctx.stroke(); }
+  const open = Math.max(0.05, Math.min(1, (m.gs-0.04)/0.9));
+  const pores = [[-50,-40],[40,-55],[0,10],[-60,50],[55,45]];
+  pores.forEach(([dx,dy], i) => { const x = cx+dx, y = cy+dy;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(0.3*(i%2?1:-1));
+    for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*(6+5*open), 0, 9, 17, 0, 0, Math.PI*2); const g = ctx.createRadialGradient(s*8,-4,2,s*8,0,16); g.addColorStop(0,'#9AD97C'); g.addColorStop(1,'#3E8A35'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#2C5E24'; ctx.lineWidth = 1.2; ctx.stroke();
+      for(let k=0;k<4;k++){ ctx.beginPath(); ctx.arc(s*(7+5*open), -9+k*6, 2, 0, Math.PI*2); ctx.fillStyle = '#2E7D32'; ctx.fill(); } }
+    ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.6, 4.5*open), 11*Math.max(0.3,open), 0, 0, Math.PI*2); ctx.fillStyle = '#20302A'; ctx.fill(); ctx.restore(); });
+  // water vapour
+  view.vap.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI*2); ctx.fillStyle = `rgba(37,99,201,${Math.max(0,p.life)})`; ctx.fill(); });
+  ctx.restore();
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '600 12px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Lower leaf surface · ×400', cx, cy-R-14);
+  ctx.font = '500 11px Inter, system-ui'; ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.fillText(`stomata ${open > 0.6 ? 'open' : open > 0.25 ? 'partly open' : 'closed'} · blue dots: water vapour`, cx, cy+R+20);
+}
+function drawScene(){
+  const D = dark(); ctx.clearRect(0,0,W,H);
+  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0, D?'#16211D':'#EAF0EC'); g.addColorStop(1, D?'#101814':'#DCE6E0'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = D?'#3F3526':'#BFA98A'; ctx.fillRect(0, 478, W, 42); ctx.fillStyle = D?'#2E271C':'#A89270'; ctx.fillRect(0, 478, W, 5);
+  // chamber
+  ctx.fillStyle = D?'rgba(30,58,69,.25)':'rgba(207,233,242,.35)'; rr(16, 46, 420, 400, 12); ctx.fill(); ctx.strokeStyle = D?'#5E7A86':'#7FA0AC'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = D?'rgba(255,255,255,.04)':'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.moveTo(30, 60); ctx.lineTo(70, 60); ctx.lineTo(40, 430); ctx.lineTo(30, 430); ctx.fill();
+  // humidity haze
+  if(S.hum > 50){ ctx.fillStyle = `rgba(200,220,235,${(S.hum-50)/150})`; rr(18, 48, 416, 396, 11); ctx.fill(); }
+  // lamp
+  const lit = S.light > 0; ctx.save(); if(lit){ const lg = ctx.createRadialGradient(270, 70, 10, 270, 200, 260); lg.addColorStop(0, `rgba(255,233,150,${0.15+0.45*S.light/100})`); lg.addColorStop(1,'rgba(255,233,150,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(240, 74); ctx.lineTo(300, 74); ctx.lineTo(420, 400); ctx.lineTo(120, 400); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = D?'#C9D3CE':'#2F3B36'; rr(230, 50, 80, 26, 6); ctx.fill(); ctx.fillStyle = lit ? '#FFE9A6' : '#9AA5A0'; rr(238, 72, 64, 6, 3); ctx.fill();
+  if(S.shield){ ctx.fillStyle = 'rgba(150,200,230,.6)'; rr(222, 88, 96, 14, 4); ctx.fill(); ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.font = '500 10px Inter, system-ui'; ctx.textAlign='center'; ctx.fillText('heat shield', 270, 115); }
+  ctx.restore();
+  drawFan(80, 230);
+  drawShoot(270, 392);
+  // rubber tube and capillary
+  ctx.fillStyle = '#2F2A26'; rr(262, 388, 16, 44, 5); ctx.fill();
+  ctx.strokeStyle = D?'#9FC1CC':'#7FA0AC'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(270, 430); ctx.lineTo(270, SY); ctx.lineTo(SX1+16, SY); ctx.stroke();
+  ctx.strokeStyle = D?'#1E3A45':'#CFE9F2'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(270, 430); ctx.lineTo(270, SY); ctx.lineTo(SX1+16, SY); ctx.stroke();
+  // reservoir
+  ctx.fillStyle = D?'rgba(30,58,69,.9)':'rgba(207,233,242,.95)'; rr(318, 360, 30, 70, 6); ctx.fill(); ctx.strokeStyle = D?'#9FC1CC':'#7FA0AC'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(333, 430); ctx.lineTo(333, SY); ctx.stroke(); ctx.fillStyle = '#D9382A'; ctx.fillRect(322, 438, 22, 6);
+  ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.font = '500 10px Inter, system-ui'; ctx.textAlign='center'; ctx.fillText('reservoir', 333, 354);
+  // scale
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '500 10px Inter, system-ui';
+  for(let mm=0; mm<=100; mm+=2){ const x = SX0 + mm*PXMM; ctx.fillRect(x, SY+9, 1, mm%10===0?9:5); if(mm%10===0) ctx.fillText(mm, x, SY+30); }
+  ctx.fillText('mm', SX1+28, SY+30);
+  // bubble
+  const bx = SX0 + view.bubble*PXMM; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#16231E'; ctx.lineWidth = 1.5; rr(bx-6, SY-3.5, 12, 7, 3.5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#C2600F'; ctx.beginPath(); ctx.moveTo(bx, SY-8); ctx.lineTo(bx-5, SY-16); ctx.lineTo(bx+5, SY-16); ctx.fill();
+  ctx.fillStyle = D?'#F0A35E':'#C2600F'; ctx.font = '600 11px Inter, system-ui'; ctx.fillText('air bubble', bx, SY-20);
+  // gauges
+  const gs = [['°C', S.temp.toFixed(0)], ['% RH', S.hum], ['light %', S.light], ['wind m/s', S.wind]];
+  gs.forEach(([l,v],i) => { const x = 28 + i*100; ctx.fillStyle = '#13201B'; rr(x, 8, 92, 32, 8); ctx.fill(); ctx.fillStyle = '#7CF0B5'; ctx.font = '500 16px "JetBrains Mono", monospace'; ctx.textAlign='left'; ctx.fillText(String(v), x+10, 30); ctx.fillStyle = '#8FA79C'; ctx.font = '600 9px Inter, system-ui'; ctx.textAlign='right'; ctx.fillText(l.toUpperCase(), x+84, 29); });
+  drawStomata(700, 190, 120);
+}
+
+/* ---------- loop ---------- */
+let job = null, last = 0;
+function loop(now){ const dt = Math.min(0.05, (now-(last||now))/1000); last = now; view.t += dt; view.fan += dt*S.wind*9; view.sway += dt*(1.5+S.wind*2.5);
+  // vapour particles
+  const m = model(S), open = Math.max(0.05, Math.min(1,(m.gs-0.04)/0.9)); const rate = m.rate;
+  if(Math.random() < dt*rate*3.2){ const pores = [[-50,-40],[40,-55],[0,10],[-60,50],[55,45]]; const [dx,dy] = pores[Math.floor(Math.random()*5)]; view.vap.push({ x:700+dx, y:190+dy, vx:(S.wind*14 + (Math.random()-0.5)*10), vy:(Math.random()-0.5)*14-4, life:1 }); }
+  view.vap.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt*(0.35 + S.wind*0.12 + (100-S.hum)/220); }); view.vap = view.vap.filter(p => p.life > 0);
+  if(job) stepJob(dt); drawScene(); requestAnimationFrame(loop); }
+function stepJob(dt){
+  if(view.phase === 'reset'){ view.bubble += (8 - view.bubble)*Math.min(1, dt*6); if(Math.abs(view.bubble-8) < 0.3){ view.bubble = 8; view.phase = 'run'; view.simT = 0; job.start = 8; } setRead(); return; }
+  if(view.phase === 'run'){ const sp = U().reduced() ? 300 : 75; view.simT += dt*sp; const tmin = Math.min(5, view.simT/60); view.bubble = job.start + job.value*tmin + (job.leak ? Math.sin(view.simT/9)*0.8 : 0); setRead();
+    if(view.simT >= 300){ view.bubble = job.start + job.value*5; job.done(job.value); } }
+}
+function setRead(){ const a = document.getElementById('trT'), b = document.getElementById('trD'), c = document.getElementById('trR'); if(!a) return; const s = Math.round(view.simT||0); a.textContent = Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); const d = Math.max(0, view.bubble-(job&&job.start||8)); b.textContent = d.toFixed(1); c.textContent = s>0 ? (d/(s/60)).toFixed(1) : '0.0'; }
+function snap(){ return { wind:S.wind, light:S.light, hum:S.hum, temp:S.temp, leaves:S.leaves, acc:S.acc, cutWater:S.cutWater, sealed:S.sealed, shield:S.shield }; }
+function runTrials(n){
+  if(S.running) return; S.running = true; setBtns(); U().changed(); let k = 0; const vals = [];
+  const next = () => { k++; view.trial = k; view.trials = n; const value = sample(S); view.phase = 'reset'; view.simT = 0;
+    job = { value, leak: !S.sealed, done: v => { vals.push(v); record(v); if(k < n){ U().status(`Trial ${k}: the bubble moved ${(v*5).toFixed(1)} mm in 5 minutes, so the rate was ${v} mm/min. Resetting the bubble…`); job = null; setTimeout(next, U().reduced()?50:600); } else { job = null; view.phase = 'idle'; S.running = false; setBtns(); U().status(`Done: ${vals.map(v=>v+' mm/min').join(', ')}. Mean ${U().fmt(U().mean(vals))} mm/min.`); U().changed(); } } };
+    U().status(`Trial ${k} of ${n}: opening the reservoir tap to push the bubble back to the start…`); };
+  next();
+}
+function setBtns(){ ['trRun3','trRun1'].forEach(id => { const b = document.getElementById(id); if(b) b.disabled = S.running; }); }
+function record(v){ const key = S[S.iv]; let row = S.results.find(r => r.v === key); if(!row){ row = { v:key, trials:[], snaps:[] }; S.results.push(row); }
+  if(row.trials.length >= 3){ row.trials.shift(); row.snaps.shift(); } row.trials.push(v); row.snaps.push(snap()); }
+
+/* ---------- controls ---------- */
+const NAMES = { wind:'Wind speed', light:'Light intensity', hum:'Relative humidity', temp:'Air temperature' };
+const HINTS = { wind:'The fan blows air across the leaves.', light:'The lamp is dimmed or brightened.', hum:'A humidifier or dehumidifier controls the moisture in the air.', temp:'The chamber heater or cooler controls the air temperature.' };
+function wireCtrls(){
+  const el = document.getElementById('ctrlCard'), iv = S.iv;
+  const chips = (k, isIV) => `<div class="var ${isIV?'isiv':''}"><div class="top"><span class="name">${NAMES[k]} ${isIV?'<span class="pill iv">IV</span>':''}</span><span class="val" id="v-${k}">${fmtVal(k,S[k])}</span></div><div class="chips" data-ch="${k}">${VALS[k].map(v=>`<button data-v="${v}" aria-pressed="${v===S[k]}">${v}</button>`).join('')}</div>${isIV?`<div class="hint">${HINTS[k]}</div>`:''}</div>`;
+  const sl = (k, name, min, max, step, unit, hint) => `<div class="var"><div class="top"><span class="name">${name}</span><span class="val" id="v-${k}">${S[k]}${unit}</span></div><input type="range" id="in-${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}" aria-label="${name}">${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+  const tg = (k, name, hint) => `<div class="var"><div class="toggle"><div><div class="name">${name}</div><div class="hint">${hint}</div></div><label class="switch"><input type="checkbox" id="in-${k}" ${S[k]?'checked':''} aria-label="${name}"><span></span></label></div></div>`;
+  el.innerHTML = `<h2>Variables</h2>${chips(iv, true)}<div class="group-label">Conditions in the chamber</div>${['wind','light','hum','temp'].filter(k=>k!==iv).map(k=>chips(k,false)).join('')}
+    ${sl('leaves','Number of leaves on the shoot',3,10,1,'','Fewer leaves means less surface for water to evaporate from.')}
+    ${sl('acc','Time to settle before measuring',0,10,1,' min','Stomata take a few minutes to respond to new conditions.')}
+    <div class="group-label">Could sneak in (extraneous variables)</div>
+    ${tg('cutWater','Stem cut under water','Cutting in air lets an air bubble block the xylem.')}${tg('sealed','Joints sealed with petroleum jelly','Leaky joints let air or water in.')}${tg('shield','Heat shield under the lamp','A tank of water absorbs heat from the lamp so the leaves do not warm up.')}`;
+  el.querySelectorAll('[data-ch]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { if(S.running) return; const k = g.dataset.ch; S[k] = +b.dataset.v; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x===b))); document.getElementById('v-'+k).textContent = fmtVal(k, S[k]); U().changed(); }));
+  ['leaves','acc'].forEach(k => { document.getElementById('in-'+k).oninput = e => { S[k] = +e.target.value; document.getElementById('v-'+k).textContent = S[k] + (k==='acc'?' min':''); U().changed(); }; });
+  ['cutWater','sealed','shield'].forEach(k => document.getElementById('in-'+k).onchange = e => { S[k] = e.target.checked; U().changed(); });
+}
+
+/* ---------- fairness ---------- */
+const CVN = { wind:'wind speed', light:'light intensity', hum:'humidity', temp:'temperature', leaves:'number of leaves', acc:'settling time' };
+function refSnap(){ const r = S.results[0]; return r ? r.snaps[0] : null; }
+function rowIssues(row){ const ref = refSnap(); if(!ref) return []; const out = new Set();
+  row.snaps.forEach(sn => { ['wind','light','hum','temp','leaves','acc'].filter(k=>k!==S.iv).forEach(k => { if(sn[k] !== ref[k]) out.add(`${CVN[k]} changed (${sn[k]}${UNIT[k]||(k==='acc'?' min':'')} instead of ${ref[k]}${UNIT[k]||(k==='acc'?' min':'')})`); });
+    if(sn.acc < 5) out.add(`only ${sn.acc} min to settle: the stomata may not have adjusted`);
+    if(!sn.cutWater) out.add('stem cut in air: an air bubble may be blocking the xylem');
+    if(!sn.sealed) out.add('joints not sealed: leaks make the bubble movement unreliable');
+    if(!sn.shield && sn.light > 0) out.add('no heat shield: the lamp warmed the leaves, so temperature was not controlled'); });
+  return [...out]; }
+const sorted = () => [...S.results].sort((a,b)=>a.v-b.v);
+function AX(iv){ return { wind:{ xdom:[0,4], xstep:1, xlabel:'Wind speed (m/s)' }, light:{ xdom:[0,100], xstep:20, xlabel:'Light intensity (% of full lamp)' }, hum:{ xdom:[30,90], xstep:10, xlabel:'Relative humidity (%)' }, temp:{ xdom:[10,35], xstep:5, xlabel:'Air temperature (°C)' } }[iv]; }
+
+const ICONS = {
+  wind:`<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="26" cy="36" r="20" fill="none" stroke="#5B6B64" stroke-width="2.5"/>${[0,1,2,3].map(i=>`<ellipse cx="${26+10*Math.cos(i*1.57)}" cy="${36+10*Math.sin(i*1.57)}" rx="9" ry="4" transform="rotate(${i*90+20} ${26+10*Math.cos(i*1.57)} ${36+10*Math.sin(i*1.57)})" fill="#2563C9" opacity=".75"/>`).join('')}<rect x="23" y="56" width="6" height="16" fill="#9AA5A0"/><path d="M52 26 q8 -4 16 0 M52 38 q8 -4 16 0 M52 50 q8 -4 16 0" stroke="#2563C9" stroke-width="2" fill="none"/><path d="M96 72 V30" stroke="#4E7A34" stroke-width="3"/><ellipse cx="88" cy="32" rx="12" ry="8" fill="#5FAE4C" transform="rotate(-20 88 32)"/><ellipse cx="104" cy="48" rx="12" ry="8" fill="#5FAE4C" transform="rotate(25 104 48)"/></svg>`,
+  light:`<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M40 20 L80 20 L104 76 L16 76 Z" fill="#FFE9A6" opacity=".7"/><rect x="34" y="6" width="52" height="16" rx="4" fill="#2F3B36"/><rect x="40" y="20" width="40" height="4" rx="2" fill="#FFD95A"/><path d="M60 76 V42" stroke="#4E7A34" stroke-width="3"/><ellipse cx="50" cy="46" rx="12" ry="7" fill="#5FAE4C" transform="rotate(-20 50 46)"/><ellipse cx="70" cy="58" rx="12" ry="7" fill="#5FAE4C" transform="rotate(20 70 58)"/></svg>`,
+  hum:`<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="8" width="64" height="66" rx="8" fill="#DCEAF3" stroke="#7FA0AC" stroke-width="2"/>${[[24,24],[40,40],[56,22],[30,56],[58,52],[46,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#2563C9" opacity=".55"/>`).join('')}<path d="M42 74 V40" stroke="#4E7A34" stroke-width="3"/><ellipse cx="34" cy="44" rx="10" ry="6" fill="#5FAE4C" transform="rotate(-20 34 44)"/><path d="M96 14 C86 30 82 38 82 46 a14 14 0 0 0 28 0 c0 -8 -4 -16 -14 -32z" fill="#2563C9" opacity=".8"/><text x="96" y="52" font-size="10" font-family="Inter,Arial" font-weight="800" fill="#fff" text-anchor="middle">RH</text></svg>`,
+  temp:`<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M44 74 V34" stroke="#4E7A34" stroke-width="3"/><ellipse cx="34" cy="38" rx="12" ry="7" fill="#5FAE4C" transform="rotate(-20 34 38)"/><ellipse cx="54" cy="52" rx="12" ry="7" fill="#5FAE4C" transform="rotate(20 54 52)"/><path d="M28 24 q4 -8 0 -14 M44 20 q4 -8 0 -14" stroke="#E8833A" stroke-width="2" fill="none"/><rect x="88" y="6" width="9" height="60" rx="4.5" fill="#fff" stroke="#1F2D28" stroke-width="2"/><rect x="90.8" y="22" width="3.4" height="42" fill="#D9382A"/><circle cx="92.5" cy="68" r="6.5" fill="#D9382A" stroke="#1F2D28" stroke-width="2"/></svg>`,
+};
+const MEET = `<h2 id="meet-h">How do plants lose water?</h2>
+<p class="hint" style="margin-top:4px">Water enters the roots by osmosis, travels up the stem in the <b>xylem</b> and evaporates from the moist surfaces inside the leaf. Water vapour then diffuses out through tiny pores called <b>stomata</b>. This loss of water vapour is <b>transpiration</b>, and it pulls a continuous column of water up the xylem (the transpiration stream). Plants regulate their water balance by opening and closing their stomata with a pair of <b>guard cells</b>. A <b>potometer</b> measures how fast a leafy shoot takes up water: as the shoot draws water in, an air bubble moves along a capillary tube. Real potometers leak, trap air and take a long time to set up, which is why this lab is simulated. Click a picture to see it larger.</p>
+<div class="figrow">
+<figure><svg viewBox="0 0 400 260" role="img" aria-label="Cross-section of a leaf showing water vapour leaving through a stoma"><rect width="400" height="260" fill="#fff"/><rect x="10" y="40" width="380" height="20" fill="#E3F2D6" stroke="#6B8F4E"/><text x="396" y="34" text-anchor="end" font-size="11" font-family="Inter,Arial" fill="#5B6B64">cuticle and upper epidermis</text>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${14+i*38}" y="62" width="32" height="62" rx="8" fill="#9BD37F" stroke="#4E7A34"/>${[0,1,2].map(k=>`<ellipse cx="${24+i*38+k*6}" cy="${74+k*16}" rx="4" ry="3" fill="#2E7D32"/>`).join('')}`).join('')}<text x="6" y="98" font-size="11" font-family="Inter,Arial" fill="#2E5D1E" transform="rotate(-90 6 98)">palisade</text>${[[30,150],[80,160],[130,148],[230,156],[280,150],[330,160],[370,148]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="16" fill="#B9E0A2" stroke="#4E7A34"/>`).join('')}<rect x="10" y="192" width="160" height="18" fill="#E3F2D6" stroke="#6B8F4E"/><rect x="226" y="192" width="164" height="18" fill="#E3F2D6" stroke="#6B8F4E"/><ellipse cx="185" cy="200" rx="13" ry="10" fill="#5FAE4C" stroke="#2C5E24"/><ellipse cx="211" cy="200" rx="13" ry="10" fill="#5FAE4C" stroke="#2C5E24"/>${[[190,170],[200,182],[198,214],[206,230],[192,244],[214,250]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}<path d="M198 178 V250" stroke="#2563C9" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M198 254 l-5 -8 h10z" fill="#2563C9"/><text x="226" y="248" font-size="12" font-family="Inter,Arial" font-weight="700" fill="#2563C9">water vapour diffuses out</text><text x="120" y="232" font-size="11" font-family="Inter,Arial" fill="#2C5E24" text-anchor="end">stoma and guard cells</text><text x="200" y="140" font-size="11" font-family="Inter,Arial" fill="#2E5D1E" text-anchor="middle">air spaces (spongy mesophyll)</text></svg><figcaption>Water evaporates from mesophyll cells into the air spaces, then diffuses out through the stomata down a concentration gradient.</figcaption></figure>
+<figure><svg viewBox="0 0 400 260" role="img" aria-label="Open and closed stomata"><rect width="400" height="260" fill="#fff"/>${[[110,1,'Open (turgid guard cells)'],[290,0.08,'Closed (flaccid guard cells)']].map(([cx,o,t])=>`<ellipse cx="${cx-18-10*o}" cy="120" rx="26" ry="62" fill="#7CC463" stroke="#2C5E24" stroke-width="2"/><ellipse cx="${cx+18+10*o}" cy="120" rx="26" ry="62" fill="#7CC463" stroke="#2C5E24" stroke-width="2"/><ellipse cx="${cx}" cy="120" rx="${Math.max(1,12*o)}" ry="${40*Math.max(0.3,o)}" fill="#20302A"/>${[0,1,2,3,4].map(k=>`<circle cx="${cx-26-10*o}" cy="${88+k*16}" r="4" fill="#2E7D32"/><circle cx="${cx+26+10*o}" cy="${88+k*16}" r="4" fill="#2E7D32"/>`).join('')}<text x="${cx}" y="214" text-anchor="middle" font-size="13" font-family="Inter,Arial" font-weight="700" fill="#1F2D28">${t}</text>`).join('')}<text x="200" y="244" text-anchor="middle" font-size="11" font-family="Inter,Arial" fill="#5B6B64">Guard cells take in water and bend apart to open the pore.</text></svg><figcaption>Stomata usually open in the light, so carbon dioxide can diffuse in for photosynthesis, and close in the dark or when the plant is short of water.</figcaption></figure>
+<figure><svg viewBox="0 0 400 260" role="img" aria-label="Diagram of a bubble potometer"><rect width="400" height="260" fill="#fff"/><path d="M90 150 V40" stroke="#4E7A34" stroke-width="5"/>${[[70,60,-0.4],[112,80,0.4],[74,110,-0.5],[110,128,0.5]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="13" fill="#6FBF5A" transform="rotate(${a*57} ${x} ${y})"/>`).join('')}<rect x="82" y="148" width="16" height="30" rx="4" fill="#2F2A26"/><path d="M90 178 V200 H370" stroke="#7FA0AC" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M90 178 V200 H370" stroke="#CFE9F2" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="130" y="130" width="24" height="56" rx="5" fill="#CFE9F2" stroke="#7FA0AC" stroke-width="2"/><rect x="132" y="184" width="20" height="5" fill="#D9382A"/>${Array.from({length:11},(_,i)=>`<rect x="${200+i*16}" y="208" width="1.5" height="${i%5===0?10:6}" fill="#1F2D28"/>`).join('')}<rect x="244" y="196" width="12" height="8" rx="4" fill="#fff" stroke="#1F2D28"/><path d="M236 186 H290" stroke="#C2600F" stroke-width="2.5"/><path d="M290 186 l-8 -5 v10z" fill="#C2600F"/><text x="262" y="178" font-size="12" font-family="Inter,Arial" font-weight="700" fill="#C2600F" text-anchor="middle">bubble moves</text><text x="142" y="122" font-size="11" font-family="Inter,Arial" fill="#5B6B64" text-anchor="middle">reservoir</text><text x="290" y="236" font-size="11" font-family="Inter,Arial" fill="#5B6B64" text-anchor="middle">capillary tube with mm scale</text></svg><figcaption>A bubble potometer. The distance the bubble moves per minute measures the rate of water uptake, which is close to the rate of transpiration.</figcaption></figure>
+</div>`;
+
+window.LAB = {
+  id:'transpiration', prefix:'TR1', level:3, title:'Transpiration Lab', hubLink:'./',
+  eyebrow:'VCE Biology · Unit 1 · AoS 2 · Water balance in plants',
+  lead:'Use a potometer in an environment chamber to find out how conditions around a leafy shoot affect the rate of transpiration.',
+  footer:'water uptake rates come from a model with random variation between trials',
+  meetHTML: MEET, defaultIV:'wind',
+  ivs:{ wind:{ name:'Wind speed', blurb:'Turn the fan up or down', icon:ICONS.wind }, light:{ name:'Light intensity', blurb:'Dim or brighten the lamp', icon:ICONS.light }, hum:{ name:'Humidity', blurb:'Make the air drier or more humid', icon:ICONS.hum }, temp:{ name:'Temperature', blurb:'Warm or cool the chamber', icon:ICONS.temp } },
+  ivPhrase: iv => ({ wind:'wind speed (m/s)', light:'light intensity (% of full lamp)', hum:'relative humidity (%)', temp:'air temperature (°C)' }[iv]),
+  ivShort: iv => ({ wind:'the wind speed', light:'the light intensity', hum:'the humidity', temp:'the temperature' }[iv]),
+  dvPhrase: () => 'rate of water uptake (distance the bubble moved, mm per minute)',
+  aim: iv => `To investigate the effect of ${({wind:'wind speed',light:'light intensity',hum:'relative humidity',temp:'air temperature'})[iv]} on the rate of transpiration of a leafy shoot, measured with a potometer.`,
+  aimQ: iv => `how did ${({wind:'wind speed',light:'light intensity',hum:'humidity',temp:'temperature'})[iv]} affect the rate of transpiration?`,
+  cvList: iv => ['wind','light','hum','temp'].filter(k=>k!==iv).map(k => ({ wind:'wind speed', light:'light intensity', hum:'humidity', temp:'temperature' }[k])).concat(['the same leafy shoot (number of leaves)','time allowed to settle (5 min)','time each trial ran (5 min)']),
+  controlGroup: () => '',
+  varChoices: iv => { const n = { wind:'Wind speed', light:'Light intensity', hum:'Humidity', temp:'Temperature' }; const others = ['wind','light','hum','temp'].filter(k=>k!==iv);
+    return { ivOpts:[n.wind, n.light, n.hum, n.temp, 'Distance the bubble moved per minute'], ivA:['wind','light','hum','temp'].indexOf(iv), dvOpts:['Number of leaves', 'Rate of water uptake (mm per minute)', n[iv], 'Size of the capillary tube'], dvA:1,
+      cvOpts:[...others.map(k=>n[k]), 'Number of leaves on the shoot', 'Time allowed to settle', 'Rate of water uptake', n[iv]], cvA:[0,1,2,3,4], cvWhy:{5:'it is the dependent variable',6:'it is the independent variable'} }; },
+  hyp: iv => {
+    const base = { dvs:['increase','decrease','stay the same'], subj:'the rate of transpiration', pred:{ q:'As the independent variable increases, the rate of transpiration will', opts:['increase','decrease','stay the same'], from:(a,b)=> a===0 ? b : (b===2?2:1-b) }, dvRe:/(transpir|water (uptake|loss|lost)|bubble|rate)/i };
+    const R = { wind:[/(wind|air (movement|flow)|fan)/i, /(diffus|concentration gradient|water vapour|humid|boundary|stomata|evaporat|blown away)/i, 'Think about what wind does to the water vapour just outside the stomata.'],
+      light:[/(light|lamp|brightness|intensity)/i, /(stomata|guard cells|open|photosynth|carbon dioxide|CO2)/i, 'Think about what light does to the stomata, and why.'],
+      hum:[/(humid|moisture|water vapour in the air|RH)/i, /(concentration gradient|diffus|water vapour|evaporat|stomata)/i, 'Think about the concentration gradient of water vapour between the leaf and the air.'],
+      temp:[/(temperature|°C|warm|heat|hot|cold)/i, /(kinetic energy|evaporat|diffus|faster|vapour|molecules)/i, 'Think about how temperature affects evaporation and the movement of water molecules.'] }[iv];
+    return { ...base, ivRe:R[0], reasonRe:R[1], reasonHint:R[2], ivs:[], because:[], whyWrong:[], expected:[], dirWhy:[] };
+  },
+  verdictWait:'Collect three trials for at least three values, then come back to see whether your results support your hypothesis.',
+  mount(bench){
+    bench.innerHTML = `<canvas id="trCanvas" width="900" height="520" tabindex="0" aria-label="Potometer inside an environment chamber, with a magnified view of stomata on the lower leaf surface."></canvas>
+      <div class="runbar"><div class="btns"><button class="primary" id="trRun3">Run 3 trials</button><button id="trRun1">Run 1 trial</button></div>
+      <div class="readouts"><div class="readout"><b id="trT">0:00</b><span>time</span></div><div class="readout"><b id="trD">0.0</b><span>bubble moved (mm)</span></div><div class="readout dv"><b id="trR">0.0</b><span>mm per minute</span></div></div></div>
+      <div class="status" id="status" role="status" aria-live="polite">Set the conditions, then press Run 3 trials. Each trial times the bubble for 5 minutes.</div>`;
+    cv = document.getElementById('trCanvas'); ctx = cv.getContext('2d'); const DPR = Math.min(2, window.devicePixelRatio||1); cv.width = W*DPR; cv.height = H*DPR; ctx.scale(DPR, DPR);
+    document.getElementById('trRun3').onclick = () => runTrials(3); document.getElementById('trRun1').onclick = () => runTrials(1);
+    requestAnimationFrame(loop);
+  },
+  setIV(iv, restoring){ if(!restoring){ S.results = []; Object.assign(S, { wind:1, light:100, hum:50, temp:22 }); S[iv] = { wind:0, light:0, hum:30, temp:10 }[iv]; } S.iv = iv; wireCtrls(); },
+  getState: () => ({ ...S, running:false }), setState: o => Object.assign(S, o, { running:false }),
+  hasResults: () => S.results.length > 0, clear: () => { S.results = []; },
+  running: () => S.running, runningText:'Trial running. Watch the bubble move.',
+  stats(){ const rows = sorted(), full = rows.filter(r=>r.trials.length===3); const issues = new Set(); rows.forEach(r => rowIssues(r).forEach(i => issues.add(i)));
+    return { progress:[[`${Math.min(full.length,5)} of 5 values tested (3 trials each)`, full.length>=5], ['Fair test', rows.length>0 && issues.size===0]], issues:[...issues], nValues: rows.length, enough: full.length>=2, complete: full.length>=5 }; },
+  enoughText:'finish at least two values with three trials each',
+  renderTable(el){ const rows = sorted(); if(!rows.length){ el.innerHTML = '<div class="empty">No results yet. Run some trials and they will appear here.</div>'; return; }
+    el.innerHTML = `<table><thead><tr><th class="ivh">${AX(S.iv).xlabel}</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th class="dvh">Mean rate (mm/min)</th><th>Notes</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.v}</td>${[0,1,2].map(i=>`<td>${r.trials[i]??''}</td>`).join('')}<td class="mean">${r.trials.length===3?U().fmt(U().mean(r.trials)):''}</td><td class="note">${rowIssues(r).join('; ')}</td></tr>`).join('')}</tbody></table>`; },
+  graphType: () => 'line',
+  renderGraph(el){ const rows = sorted().filter(r=>r.trials.length); if(rows.length < 2){ el.innerHTML = '<div class="empty">Your graph appears once you have results for two values.</div>'; return; }
+    el.innerHTML = U().lineGraph({ series:[{ pts:rows.map(r=>[r.v, U().mean(r.trials)]), err:rows.filter(r=>r.trials.length>1).map(r=>[r.v, Math.min(...r.trials), Math.max(...r.trials)]), color:U().css('--dv'), width:2.6, dots:true, r:5 }], ...AX(S.iv), ylabel:'Mean rate of water uptake (mm/min)', ymax:Math.max(10,...rows.flatMap(r=>r.trials)) }) + '<p class="hint">Points show the mean. The bars show the range of the three trials.</p>'; },
+  observed(iv){ const rows = sorted().filter(r=>r.trials.length===3); if(rows.length < 3) return null; const a = rows[0], b = rows[rows.length-1], ma = U().mean(a.trials), mb = U().mean(b.trials), d = mb-ma;
+    const why = { wind:'Wind blows away the humid air next to the leaf, keeping the concentration gradient of water vapour steep, so water vapour diffuses out of the stomata faster.', light:'Stomata open in the light so that carbon dioxide can diffuse in for photosynthesis. Open stomata also let water vapour out, so transpiration increases.', hum:'In humid air, the concentration gradient of water vapour between the air spaces in the leaf and the outside air is smaller, so less water vapour diffuses out.', temp:'At higher temperatures water evaporates faster from the mesophyll cells and water vapour molecules have more kinetic energy, so they diffuse out faster.' }[iv];
+    return { dir: Math.abs(d) < 0.8 ? 2 : d>0 ? 0 : 1, text:`From ${fmtVal(iv,a.v)} to ${fmtVal(iv,b.v)}, the mean rate changed from ${U().fmt(ma)} to ${U().fmt(mb)} mm/min.`, why }; },
+  method(iv, s){ const vals = s ? s.r.map(r=>fmtVal(iv,r[0])).join(', ') : sorted().map(r=>fmtVal(iv,r.v)).join(', ') || '(your values)';
+    return ['Cut a leafy shoot under water, at an angle, so that no air enters the xylem.', 'Fit the shoot into the rubber tubing of a potometer under water, so the apparatus is completely filled with water.', 'Seal all the joints with petroleum jelly and place the potometer in an environment chamber.', `Set the ${({wind:'wind speed',light:'light intensity',hum:'relative humidity',temp:'air temperature'})[iv]} to the first value (${vals}) and keep the other conditions constant.`, 'Introduce an air bubble into the capillary tube and allow the shoot to settle for 5 minutes.', 'Record the distance the bubble moves in 5 minutes and calculate the rate in mm per minute.', 'Use the reservoir to push the bubble back to the start. Repeat for three trials and calculate the mean.', 'Repeat for each value of the independent variable.']; },
+  tableTSV(){ return [[AX(S.iv).xlabel,'Trial 1','Trial 2','Trial 3','Mean rate (mm/min)'].join('\t'), ...sorted().map(r=>[r.v, r.trials[0]??'', r.trials[1]??'', r.trials[2]??'', r.trials.length===3?U().fmt(U().mean(r.trials)):''].join('\t'))].join('\n'); },
+  prompts:{ trendStarter: () => '', bioHelp: iv => ({ wind:'diffusion of water vapour and the concentration gradient next to the stomata', light:'stomata, guard cells and why stomata open in the light', hum:'the concentration gradient of water vapour between the leaf and the air', temp:'evaporation, kinetic energy and diffusion of water vapour' }[iv]), ctrlHelp: () => '', ctrlStarter: () => '',
+    errHint:'air leaks, a stem cut in the air, or measuring water uptake rather than water loss',
+    bioRe:/(stomata|stoma|guard cell|diffus|concentration gradient|water vapour|evaporat|xylem|transpiration stream|kinetic energy|humid)/i, ctrlRe:null,
+    errRe:/(leak|air (bubble|lock|block)|uptake (is not|isn't|rather than)|photosynthesis uses|not all (the )?water|parallax|reading the scale)/i,
+    impRe:/(leaf area|per cm|more trials|seal|mass potometer|balance|weigh|more values|data logger)/i },
+  model(iv){ const rows = sorted().filter(r=>r.trials.length===3), a = rows[0], b = rows[rows.length-1], M = r => U().fmt(U().mean(r.trials)), rng = Math.max(...rows.map(r=>Math.max(...r.trials)-Math.min(...r.trials)));
+    const up = U().mean(b.trials) > U().mean(a.trials);
+    const lev = iv==='wind' || iv==='light' ? ` The increase was largest between the first two values and became smaller at higher ${iv==='wind'?'wind speeds':'light intensities'}.` : '';
+    const bio = { wind:'This is because wind removes the layer of humid air that builds up around the leaf. This keeps the concentration of water vapour outside the stomata low, so the concentration gradient stays steep and water vapour diffuses out faster. At high wind speeds the stomata themselves limit the rate, so the curve levels off.', light:'This is because stomata open in the light, so that carbon dioxide can diffuse in for photosynthesis. Open stomata also let water vapour diffuse out, so transpiration increases. In the dark most stomata close, so the rate is very low. Once the stomata are fully open, more light has little further effect.', hum:'This is because the air spaces inside the leaf are almost saturated with water vapour. In humid air there is a smaller concentration gradient between the inside of the leaf and the air, so water vapour diffuses out of the stomata more slowly.', temp:'This is because water evaporates faster from the surfaces of the mesophyll cells at higher temperatures, and the molecules of water vapour have more kinetic energy, so they diffuse out of the stomata faster. Warm air can also hold more water vapour, which steepens the concentration gradient.' }[iv];
+    return { disc:`As ${({wind:'the wind speed',light:'the light intensity',hum:'the relative humidity',temp:'the air temperature'})[iv]} increased from ${fmtVal(iv,a.v)} to ${fmtVal(iv,b.v)}, the mean rate of water uptake ${up?'increased':'decreased'} from ${M(a)} to ${M(b)} mm per minute.${lev} These results support the hypothesis. ${bio} The three trials for each value varied by up to ${rng.toFixed(1)} mm per minute, so the results were ${rng<=1?'fairly':'not very'} precise. A limitation is that a potometer measures water uptake, not water loss: a small amount of the water taken up is used in photosynthesis or to keep cells turgid. Air leaks at the joints would also make the bubble move unreliably. Weighing the whole plant to measure water loss directly, and dividing the rate by the total leaf area, would make the results more valid and easier to compare.`,
+      concl:`${({wind:'Increasing the wind speed increased',light:'Increasing the light intensity increased',hum:'Increasing the humidity decreased',temp:'Increasing the temperature increased'})[iv]} the rate of transpiration of the leafy shoot.` }; },
+  stepText: () => 'Choose your own values of the independent variable, then press <b>Run 3 trials</b> for each. Test at least five values across a sensible range, and keep everything else the same.',
+  nextHint(){ const n = sorted().filter(r=>r.trials.length===3).length; return n === 0 ? 'Choose a starting value for your independent variable, then press Run 3 trials.' : `Choose another value, then press Run 3 trials (${n} of 5 done).`; },
+  payload(){ const rows = sorted().filter(r=>r.trials.length===3); return { r: rows.map(r=>[r.v, +U().fmt(U().mean(r.trials)), r.trials]), c:null }; },
+  valuesLabel:'Values tested', valuesCount: s => s.r.length,
+  classStats(subs, pct){ return `<div class="stat"><b>${pct(subs.filter(s=>s.r.length>=5).length)}</b><span>tested five or more values</span></div><div class="stat"><b>${pct(subs.filter(s=>s.vk).length)}</b><span>identified the variables correctly</span></div>`; },
+  classHTML(subs){ const by = {}; subs.forEach(s => (by[s.iv] = by[s.iv] || []).push(s)); let h = '';
+    for(const iv of Object.keys(by)){ const g = by[iv], vals = {}; g.forEach(s => s.r.forEach(r => (vals[r[0]] = vals[r[0]] || []).push(r[1]))); const keys = Object.keys(vals).map(Number).sort((a,b)=>a-b);
+      h += `<h2 style="margin-top:8px">${this.ivs[iv].name} (${g.length} student${g.length>1?'s':''})</h2><div class="results"><div class="tablewrap"><table><thead><tr><th class="ivh">${AX(iv).xlabel}</th><th>Students</th><th class="dvh">Class mean (mm/min)</th><th>Lowest</th><th>Highest</th></tr></thead><tbody>${keys.map(k=>{ const a = vals[k]; return `<tr><td>${k}</td><td>${a.length}</td><td class="mean">${U().fmt(U().mean(a))}</td><td>${U().fmt(Math.min(...a))}</td><td>${U().fmt(Math.max(...a))}</td></tr>`; }).join('')}</tbody></table></div><div>`;
+      const series = g.map(s => ({ pts:s.r.map(r=>[r[0],r[1]]), color:U().css('--iv'), width:1.2, op:0.35, dots:true, r:2.5 })); series.push({ pts:keys.map(k=>[k,U().mean(vals[k])]), color:U().css('--dv'), width:3, dots:true, r:5.5 });
+      h += U().lineGraph({ series, ...AX(iv), ylabel:'Rate (mm/min)', ymax:Math.max(10,...Object.values(vals).flat()) }) + '<p class="hint">Thin blue lines: each student. Thick orange line: class mean.</p></div></div>'; }
+    return h; },
+  reportResults(s){ const iv = s.iv, rows = s.r.slice().sort((a,b)=>a[0]-b[0]);
+    const tbl = `<table><thead><tr><th>${AX(iv).xlabel}</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th>Mean (mm/min)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r[2].map(t=>`<td>${t}</td>`).join('')}<td><b>${(+r[1]).toFixed(1)}</b></td></tr>`).join('')}</tbody></table>`;
+    const g = rows.length>1 ? U().lineGraph({ series:[{ pts:rows.map(r=>[r[0],r[1]]), color:'#333', width:2, dots:true, r:4 }], ...AX(iv), ylabel:'Rate (mm/min)', ymax:Math.max(10,...rows.flatMap(r=>r[2])) }).replace('max-width:640px','') : '';
+    return `<div class="res"><div>${tbl}</div><div>${g}</div></div>`; },
+  classQs:['Which conditions gave the highest rate of transpiration? Link each one to diffusion and the stomata.','Why did the light intensity and wind speed graphs level off?','A potometer measures water uptake. Why is this not exactly the same as transpiration?','How would a plant in a hot, dry, windy Australian summer reduce its water loss?'],
+  demo(){ const names = Array.from({length:10},(_,i)=>'Example student '+(i+1)); const base = { wind:1, light:100, hum:50, temp:22, leaves:6, acc:5, cutWater:true, sealed:true, shield:true };
+    const sim = (iv, vals, extra) => vals.map(v => { const st = { ...base, ...(extra||{}) }; st[iv] = v; const tr = [0,1,2].map(() => sample(st)); return [v, +U().fmt(U().mean(tr)), tr]; });
+    const CC = ['As the wind speed increased from 0 to 4 m/s, the mean rate of water uptake increased from 4.7 to 9.6 mm per minute, levelling off at higher speeds. This supports my hypothesis because wind removes humid air from around the leaf, keeping the concentration gradient of water vapour steep so it diffuses out of the stomata faster. A limitation is that the potometer measures water uptake, not loss.',
+      'More wind made the bubble move faster. This proves my hypothesis.', 'At 0 m/s the rate was 4.5 mm/min and at 4 m/s it was 6.1 mm/min. This supports my hypothesis because of diffusion. The stem was cut in air, which may have blocked the xylem.',
+      'The rate went up with wind because water evaporates.', '', 'The rate rose from 4.8 mm/min at 0 m/s to 9.4 mm/min at 4 m/s. This supports my hypothesis. Wind maintains a steep water vapour concentration gradient. The trials were close together. Next time I would divide by leaf area.',
+      'As light intensity increased from 0 % to 100 %, the mean rate increased from 0.6 to 8.1 mm per minute. This supports my hypothesis because stomata open in light so carbon dioxide can enter for photosynthesis, which also lets water vapour out. Leaks are a limitation.',
+      'Light made transpiration higher.', 'As humidity increased from 30 % to 90 %, the rate decreased from 11.2 to 1.9 mm/min because the concentration gradient of water vapour was smaller. This supports my hypothesis. More trials would improve precision.', 'Humid air slowed it down.'];
+    return names.map((n,i) => { const iv = i<6?'wind':i<8?'light':'hum'; const unfair = i===2; const r = iv==='wind' ? sim('wind',[0,1,2,3,4], unfair?{cutWater:false}:{}) : iv==='light' ? sim('light',[0,20,40,60,80,100]) : sim('hum',[30,50,60,70,90]);
+      return { n, iv, L:3, r, c:null, f: unfair?0:1, i: unfair?['stem cut in air: an air bubble may be blocking the xylem']:[], h:1, vk: i%3 ? 1 : 0, hy:'', cc:CC[i], co:[0,5,6,8].includes(i)?'The independent variable affected the rate of transpiration as predicted.':'' }; }); },
+  quiz: iv => [
+    { stem:'Transpiration is', opts:['the loss of water vapour from the leaves, mainly through the stomata','the movement of sugars in the phloem','the uptake of water by roots','the release of oxygen in photosynthesis'], a:0, why:'Transpiration is the evaporation of water from inside the leaf and its diffusion out through the stomata.' },
+    { stem:'Why do stomata open in the light?', opts:['To let carbon dioxide diffuse in for photosynthesis','To let light into the leaf','To release excess heat','To take in water'], a:0, why:'Open stomata let carbon dioxide in for photosynthesis. The cost is that water vapour diffuses out.' },
+    { stem:'Wind increases the rate of transpiration because it', opts:['removes humid air from around the leaf, keeping the water vapour concentration gradient steep','forces water into the leaves','closes the stomata','cools the leaves so they need more water'], a:0, why:'Still air near the leaf becomes humid. Moving air replaces it with drier air, so diffusion continues quickly.' },
+    { stem:'A potometer actually measures', opts:['the rate of water uptake by the shoot','the exact rate of water loss','the rate of photosynthesis','the number of stomata'], a:0, why:'Most water taken up is lost by transpiration, but some is used in photosynthesis and to keep cells turgid.' },
+    { stem:'The shoot is cut and fitted under water to', opts:['stop air entering the xylem and blocking the flow of water','keep the leaves cool','make the stem softer','add minerals'], a:0, why:'An air bubble in the xylem breaks the continuous column of water, so the shoot cannot take up water properly.' },
+    { stem:'Water moves up the xylem mainly because', opts:['transpiration from the leaves pulls a continuous column of water up the stem','the roots pump it by active transport','gravity pulls it up','phloem pushes it'], a:0, why:'Water molecules stick together (cohesion), so as water evaporates from the leaves the whole column is pulled up: the transpiration stream.' },
+    { stem:'To compare shoots with different numbers of leaves fairly, you should', opts:['divide the rate by the total leaf area','use only the bubble distance','add more water to the reservoir','use a column graph'], a:0, why:'Rate per unit leaf area (for example mm³ per cm² per minute) removes the effect of shoot size.' },
+    { stem:'Which adaptation would help a plant in a hot, dry Australian environment reduce water loss?', opts:['Stomata sunk in pits and a thick waxy cuticle','Large, thin leaves with many stomata on the upper surface','No cuticle','Stomata that stay open at night only in wet weather'], a:0, why:'Sunken stomata trap humid air, reducing the concentration gradient, and a waxy cuticle reduces evaporation. Many eucalypts and grasses use these adaptations.' },
+  ],
+  spot:[
+    { stem:'Ella cut her shoot in the air, then fitted it into the potometer under water.', opts:['Air may have entered the xylem and blocked water flow, so her rates will be too low','Cutting in air makes the rate higher','There is nothing wrong'], a:0, why:'The stem must be cut under water so the column of water in the xylem stays continuous.' },
+    { stem:'Sam moved the lamp closer to increase the light intensity, but did not use a heat shield.', opts:['The lamp also warmed the leaves, so temperature became an extraneous variable','He should have used a fan','The heat shield blocks light'], a:0, why:'Without a heat shield, temperature increases with light intensity, so you cannot tell which variable caused the change.' },
+    { stem:'Noah started timing the bubble as soon as he turned on the fan.', opts:['The stomata had not had time to adjust, so his first trials were not representative','Timing should start before turning on the fan','Nothing is wrong'], a:0, why:'Allow the shoot to settle (about 5 minutes) under each new condition before measuring.' },
+    { stem:'Lily compared a shoot with 10 leaves at high humidity with a shoot with 4 leaves at low humidity.', opts:['Number of leaves was not controlled, so the comparison is not valid','She should have used fewer values','Humidity does not affect transpiration'], a:0, why:'Use the same shoot (or divide by leaf area) so that the only variable changing is humidity.' },
+  ],
+  science:`<div class="sci">
+  <div class="q"><h3>The transpiration stream</h3><p>Water evaporates from mesophyll cells into the air spaces and diffuses out through the stomata. Because water molecules are cohesive and stick to the xylem walls, the evaporating water pulls a continuous column of water up from the roots.</p></div>
+  <div class="q"><h3>Regulating water balance</h3><p>Guard cells control the stomata. When they take in water they become turgid and bow apart, opening the pore. When the plant is short of water, the hormone abscisic acid causes guard cells to lose water, closing the stomata to reduce water loss.</p></div>
+  <div class="q"><h3>The trade-off</h3><p>Open stomata let carbon dioxide in for photosynthesis but also let water vapour out. Plants balance these needs: most open their stomata in the day and close them at night or in drought.</p></div>
+  <div class="q"><h3>Converting to volume</h3><p>Volume = π r² × distance. With a capillary tube of radius 0.5 mm, a bubble moving 10 mm means the shoot took up π × 0.5² × 10 ≈ 7.9 mm³ of water.</p></div>
+  <div class="q"><h3>Australian plants</h3><p>Many Australian plants have thick waxy cuticles, sunken stomata, hairy leaves or leaves that hang vertically to reduce heating in the midday sun. These structural adaptations reduce transpiration in hot, dry conditions.</p></div>
+  <div class="q"><h3>Why simulate it?</h3><p>Real potometers are fiddly: joints leak, air gets into the xylem and each trial takes many minutes. A simulation lets you test many conditions, but real plants respond more slowly and less predictably.</p></div></div>`,
+  buildMystery(el){
+    if(!this._my){ const base = { wind:1, light:100, hum:50, temp:22, leaves:6, acc:5, cutWater:true, sealed:true, shield:true }; const r0 = model(base).rate; const f = { none:1, upper:0.86, lower:0.22, both:0.06 };
+      this._my = { rows: Object.entries(f).map(([k,v]) => [k, [0,1,2].map(() => +(r0*v*(1+0.06*U().gauss())).toFixed(1))]) }; }
+    const L = { none:'No petroleum jelly', upper:'Upper surfaces coated', lower:'Lower surfaces coated', both:'Both surfaces coated' };
+    const q = { stem:'What do these results suggest about where the stomata are on these leaves?', opts:['Most stomata are on the lower surface of the leaf','Most stomata are on the upper surface','Stomata are spread evenly on both surfaces','The leaves have no stomata'], a:0, why:'Coating the lower surface reduced the rate far more than coating the upper surface. Petroleum jelly blocks stomata, so most stomata must be on the lower surface, where they are shaded and cooler, which reduces water loss.' };
+    const q2 = { stem:'Why is there still a small rate when both surfaces are coated?', opts:['Some water is lost through the stem and gaps in the coating, or used by the shoot','The petroleum jelly evaporates','The bubble moves backwards','The xylem is blocked'], a:0, why:'A little water is lost through the cuticle and stem, and a potometer measures uptake, which includes water used in photosynthesis.' };
+    el.innerHTML = `<h3>Mystery: where are the stomata?</h3><p class="hint">A student coated the leaves of four identical shoots with petroleum jelly, which blocks stomata, and measured each in the potometer under the same conditions.</p>
+      <table style="max-width:620px"><thead><tr><th>Treatment</th><th>Trial 1</th><th>Trial 2</th><th>Trial 3</th><th class="dvh">Mean (mm/min)</th></tr></thead><tbody>${this._my.rows.map(([k,t])=>`<tr><td style="text-align:left">${L[k]}</td>${t.map(x=>`<td>${x}</td>`).join('')}<td class="mean">${U().fmt(U().mean(t))}</td></tr>`).join('')}</tbody></table>
+      <div class="qgrid" style="margin-top:12px">${U().qHTML('myq',q)}${U().qHTML('myq2',q2)}</div><div class="row"><button id="myNew">New results</button></div>`;
+    U().wireQ('myq', q); U().wireQ('myq2', q2); document.getElementById('myNew').onclick = () => { this._my = null; this.buildMystery(el); };
+  },
+};
+})();
+
+</script>
+<script>
+/* Virtual Labs core engine: shared by every lab. Each lab defines a LAB object before this script runs. */
+(function(){
+'use strict';
+const L = window.LAB;
+const LV = L.level;
+const KEY = 'vl-' + L.id + '-';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+const esc = t => String(t==null?'':t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gauss = () => { let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+const poisson = l => { if(l<=0) return 0; if(l>60) return Math.max(0, Math.round(l + Math.sqrt(l)*gauss())); const E=Math.exp(-l); let k=0,p=1; do{k++; p*=Math.random();}while(p>E); return k-1; };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LEVELS = ['', 'Level 1: fully guided', 'Level 2: guided', 'Level 3: partly guided', 'Level 4: mostly independent', 'Level 5: independent'];
+const LEVELTXT = ['',
+  'Every step is guided: you build your hypothesis from options, and sentence starters help you write up.',
+  'Less help this time: you write your own reason in the hypothesis, and only some prompts have sentence starters.',
+  'You write your own hypothesis, identify the variables yourself and write up from guiding questions.',
+  'You decide how many trials to run, choose the right graph, put the method in order and write up under headings.',
+  'You work like a scientist: write your own aim, hypothesis, variables, method and write-up, as you would in a SAC.'];
+
+const C = { step:1, iv:L.defaultIV, hyp:null, w:{}, vars:null, mord:null, mok:null, graph:null, dataChecked:false, sent:false, celebrated:false };
+window.Core = { C, LV, css, mean, esc, gauss, poisson, reduced, status, changed, lineGraph, colGraph, place, qHTML, wireQ, goStep, goTo, fmt:(v,d=1)=>(+v).toFixed(d) };
+
+/* ---------------- page skeleton ---------------- */
+const app = $('app');
+app.innerHTML = `
+<div class="wrap" id="labView">
+  <header>
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><span class="eyebrow">${L.eyebrow}</span><a class="hub" href="${L.hubLink||'../'}">All virtual labs</a></div>
+    <h1>${L.title}</h1>
+    <p>${L.lead}</p>
+    <div class="lvl" title="${LEVELTXT[LV]}"><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=6-LV?'on':''}"></i>`).join('')}</span><b>${LEVELS[LV]}</b><span class="hint">${LEVELTXT[LV]}</span></div>
+  </header>
+  <nav class="stepper" id="stepper" aria-label="Steps"></nav>
+  <div class="card intro" id="stepIntro" aria-live="polite"></div>
+  <section class="card meet" data-step="1" aria-labelledby="meet-h">${L.meetHTML}</section>
+  <section class="card plan" data-step="1" aria-labelledby="plan-h">
+    <h2 id="plan-h">What will you change?</h2>
+    <div class="ivcards" id="ivSeg" role="group" aria-label="Independent variable">${Object.entries(L.ivs).map(([k,v])=>`<button data-iv="${k}" aria-pressed="${k===C.iv}"><span class="ivicon">${v.icon}</span><b>${v.name}</b><span>${v.blurb}</span></button>`).join('')}</div>
+    <div class="confirm" id="ivConfirm"><span>Changing the independent variable starts a new investigation and clears your results.</span><button id="ivYes">Start new investigation</button><button id="ivNo">Keep my results</button></div>
+    <div class="roles2" id="roles"></div>
+  </section>
+  <section class="card" data-step="2" aria-labelledby="hyp-h"><h2 id="hyp-h">${LV>=5?'Aim and hypothesis':'Your hypothesis'}</h2><div class="panel" id="tab-hyp"></div></section>
+  <section class="main" aria-label="Experiment" data-step="3"><div class="card bench" id="benchCard"></div><div class="card vars" id="ctrlCard"></div></section>
+  <section class="card" aria-labelledby="res-h" data-step="3">
+    <div class="row" style="justify-content:space-between"><h2 id="res-h">Results</h2><div class="btns" id="resBtns"><button id="copyTable">Copy table</button><button id="clearBtn">Clear results</button></div></div>
+    <div class="bar" aria-hidden="true"><i id="progBar" style="width:0%"></i></div>
+    <div class="progress" id="progress" aria-label="Investigation checklist"></div>
+    <div class="fair" id="fair" style="margin-top:12px"></div>
+    <div id="verdict2" style="margin-top:10px"></div>
+    <div class="results" style="margin-top:12px"><div class="tablewrap" id="tableWrap"></div><div id="graphWrap"></div></div>
+  </section>
+  <section class="card" data-step="4" aria-labelledby="rep-h"><h2 id="rep-h">Your lab report</h2><div class="panel" id="tab-rep"></div></section>
+  <section class="card" id="sendCard" aria-labelledby="send-h" data-step="5">
+    <h2 id="send-h">Send your results to Ms Almberg</h2>
+    <p class="hint" id="sendReady" style="margin-top:6px"></p>
+    <div class="row" style="margin-top:10px"><input id="stuName" class="namebox" placeholder="Your full name" aria-label="Your full name" autocomplete="name"><a class="btnlink primary" id="sendForm" href="" target="_blank" rel="noopener">Send to Ms Almberg</a><button id="copyCode">Copy my results code</button></div>
+    <div id="sendMsg" class="fb info" style="margin-top:10px" hidden></div>
+  </section>
+  <section class="card" aria-label="Extra challenges" id="analyse" data-step="6">
+    <h2 style="margin-bottom:12px">Extra challenges</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="myst">Mystery</button>
+      <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
+      <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
+      <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+    </div>
+    <div class="panel" id="tab-myst" role="tabpanel"></div>
+    <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+  </section>
+  <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
+</div>
+<div class="nextbar" id="nextbar" role="region" aria-label="Step navigation"><button id="backBtn" class="ghost">&larr; Back</button><span class="nexttxt" id="nextText"></span><button id="nextGo">Next &rarr;</button></div>
+<div class="wrap" id="teacherView" hidden>
+  <header><span class="eyebrow">${L.title}</span><h1>Class results</h1>
+  <p>Students send their results through the Google Form. Open the form's responses (or the linked spreadsheet), copy the results codes and paste them all below. Codes from other virtual labs are ignored, so you can paste a whole column.</p></header>
+  <section class="card teacher">
+    <label for="codes"><b>Paste results codes</b> <span class="hint">Paste everything at once. Anything that is not a ${L.title} code is ignored, and the results update as soon as you paste.</span></label>
+    <textarea id="codes" placeholder="${L.prefix}:eyJu…"></textarea>
+    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
+    <div id="printMsg"></div>
+    <div id="classOut"></div>
+  </section>
+</div>`;
+
+/* ---------------- persistence ---------------- */
+function save(){ try { localStorage.setItem(KEY+'state', JSON.stringify({ C, S: L.getState() })); } catch(e){} }
+function load(){ try { const o = JSON.parse(localStorage.getItem(KEY+'state') || 'null'); if(!o) return;
+  Object.assign(C, o.C || {}); if(!L.ivs[C.iv]) C.iv = L.defaultIV; if(o.S) L.setState(o.S); } catch(e){} }
+
+/* ---------------- helpers ---------------- */
+function status(t){ const s = $('status'); if(s) s.textContent = t; }
+function goTo(id, focusId){ const el = $(id); if(!el) return; el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block:'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if(focusId) setTimeout(() => { const f = $(focusId); if(f) f.focus({preventScroll:true}); }, 500); }
+const POS = [2,0,3,1,0,2,1,3,2,0];
+function place(q,i){ const n=q.opts.length, t=Math.min(n-1, POS[i%POS.length]); const opts=q.opts.slice(); const c=opts.splice(q.a,1)[0]; opts.splice(t,0,c); return {...q, opts, a:t}; }
+function qHTML(id,q){ return `<div class="q" id="${id}"><p class="stem">${q.stem}</p><div class="opts">${q.opts.map((o,j)=>`<button data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`; }
+function wireQ(id,q,onRight){ const box = $(id); let done=false;
+  box.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => {
+    if(done) return; const j=+b.dataset.j; const right = j===q.a;
+    b.classList.add(right?'right':'wrong'); if(!right) box.querySelector(`[data-j="${q.a}"]`).classList.add('right');
+    done = true; const w = box.querySelector('.why'); w.hidden=false; w.innerHTML = (right?'<b>Correct.</b> ':'<b>Not quite.</b> ') + q.why;
+    if(onRight) onRight(right);
+  })); }
+
+/* ---------------- graphs ---------------- */
+function niceMax(v){ if(v<=0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))); for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]) if(m*p >= v) return m*p; return 10*p; }
+function lineGraph({ series, xdom, xstep, xfmt, xlabel, ylabel, ymax, ymin=0, ystep, legend, w=560, h=340, band }){
+  const m={l:62,r:16,t:legend?34:18,b:54}, pw=w-m.l-m.r, ph=h-m.t-m.b;
+  ymax = niceMax(ymax); const ys = ystep || ymax/5;
+  const Y = v => m.t + ph - (v-ymin)/(ymax-ymin)*ph, X = v => m.l + (v-xdom[0])/(xdom[1]-xdom[0])*pw;
+  xfmt = xfmt || (v=>v);
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(xlabel)} graph" class="graph" style="width:100%;height:auto;max-width:640px">`;
+  if(band) s += `<rect x="${m.l}" width="${pw}" y="${Y(band[1])}" height="${Y(band[0])-Y(band[1])}" fill="${band[2]||'rgba(31,122,79,.10)'}"/>` + (band[3] ? `<text x="${m.l+6}" y="${Y(band[1])+14}" style="font-size:11px">${band[3]}</text>` : '');
+  for(let v=ymin; v<=ymax+1e-9; v+=ys) s += `<line class="grid" x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  for(let v=xdom[0]; v<=xdom[1]+1e-9; v+=xstep) s += `<text x="${X(v)}" y="${h-m.b+18}" text-anchor="middle">${xfmt(+v.toFixed(4))}</text><line class="axis" x1="${X(v)}" x2="${X(v)}" y1="${Y(ymin)}" y2="${Y(ymin)+5}"/>`;
+  for(const se of series){ const pts = se.pts.slice().sort((a,b)=>a[0]-b[0]);
+    if(se.err) se.err.forEach(([x,lo,hi]) => { s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(lo)}" y2="${Y(hi)}" stroke="${se.color}" stroke-width="1.6" opacity=".7"/><line x1="${X(x)-5}" x2="${X(x)+5}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="${se.color}" stroke-width="1.6" opacity=".7"/><line x1="${X(x)-5}" x2="${X(x)+5}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="${se.color}" stroke-width="1.6" opacity=".7"/>`; });
+    if(pts.length>1 && !se.noLine) s += `<polyline points="${pts.map(p=>X(p[0])+','+Y(Math.min(ymax,p[1]))).join(' ')}" fill="none" stroke="${se.color}" stroke-width="${se.width||2.2}" opacity="${se.op||1}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round"/>`;
+    if(se.dots) pts.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(Math.min(ymax,p[1]))}" r="${se.r||4.5}" fill="${se.hollow?'var(--panel)':se.color}" stroke="${se.color}" stroke-width="${se.hollow?2:0}" opacity="${se.op||1}"/>`); }
+  s += `<line class="axis" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${Y(ymin)}"/><line class="axis" x1="${m.l}" x2="${w-m.r}" y1="${Y(ymin)}" y2="${Y(ymin)}"/>`;
+  if(legend){ let lx = m.l; legend.forEach(([name,col,dash]) => { s += `<line x1="${lx}" x2="${lx+22}" y1="14" y2="14" stroke="${col}" stroke-width="3" ${dash?`stroke-dasharray="${dash}"`:''}/><text x="${lx+28}" y="18">${esc(name)}</text>`; lx += 40 + name.length*6.6; }); }
+  s += `<text x="${m.l+pw/2}" y="${h-10}" text-anchor="middle" style="font-weight:600">${esc(xlabel)}</text><text transform="translate(16 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">${esc(ylabel)}</text></svg>`;
+  return s;
+}
+function colGraph({ cats, xlabel, ylabel, ymax, w=560, h=340 }){
+  const m={l:62,r:16,t:18,b:58}, pw=w-m.l-m.r, ph=h-m.t-m.b; ymax = niceMax(ymax);
+  const Y = v => m.t + ph - v/ymax*ph, bw = pw/cats.length;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(xlabel)} graph" class="graph" style="width:100%;height:auto;max-width:640px">`;
+  for(let v=0; v<=ymax+1e-9; v+=ymax/5) s += `<line class="grid" x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  cats.forEach((c,i) => { const x = m.l + i*bw + bw*0.18, ww = bw*0.64;
+    s += `<rect x="${x}" y="${Y(c.value)}" width="${ww}" height="${Y(0)-Y(c.value)}" rx="4" fill="${c.color||css('--dv')}"/>`;
+    if(c.lo!=null) s += `<line x1="${x+ww/2}" x2="${x+ww/2}" y1="${Y(c.lo)}" y2="${Y(c.hi)}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x+ww/2-6}" x2="${x+ww/2+6}" y1="${Y(c.lo)}" y2="${Y(c.lo)}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x+ww/2-6}" x2="${x+ww/2+6}" y1="${Y(c.hi)}" y2="${Y(c.hi)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    s += `<text x="${x+ww/2}" y="${h-m.b+18}" text-anchor="middle">${esc(c.label)}</text>`; });
+  s += `<line class="axis" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${Y(0)}"/><line class="axis" x1="${m.l}" x2="${w-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  s += `<text x="${m.l+pw/2}" y="${h-10}" text-anchor="middle" style="font-weight:600">${esc(xlabel)}</text><text transform="translate(16 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">${esc(ylabel)}</text></svg>`;
+  return s;
+}
+
+/* ---------------- variables strip (step 1) ---------------- */
+function renderRoles(){
+  const iv = C.iv;
+  $('roles').innerHTML = LV <= 2
+    ? `<div><span class="pill iv">IV</span><b>You change:</b> <span>${L.ivPhrase(iv)}</span></div><div><span class="pill dv">DV</span><b>You measure:</b> <span>${L.dvPhrase(iv)}</span></div><div><span class="pill cv">CV</span><b>You keep the same:</b> <span>${L.cvList(iv).join(', ')}</span></div>${L.controlGroup(iv)?`<div><span class="pill ctrl">Control</span><b>Comparison:</b> <span>${L.controlGroup(iv)}</span></div>`:''}`
+    : LV === 3 ? `<div><span class="pill iv">IV</span><b>You change:</b> <span>${L.ivPhrase(iv)}</span></div><p class="hint">You will identify the dependent and controlled variables yourself in your lab report.</p>`
+    : `<p class="hint">You will identify the variables yourself in your lab report.</p>`;
+}
+document.querySelectorAll('#ivSeg button').forEach(b => b.onclick = () => {
+  const iv = b.dataset.iv; if(iv === C.iv) return;
+  if(L.hasResults()){ pendingIV = iv; $('ivConfirm').classList.add('show'); return; }
+  setIV(iv);
+});
+let pendingIV = null;
+$('ivYes').onclick = () => { $('ivConfirm').classList.remove('show'); if(pendingIV){ setIV(pendingIV); pendingIV = null; } };
+$('ivNo').onclick = () => { $('ivConfirm').classList.remove('show'); pendingIV = null; };
+function setIV(iv){
+  C.iv = iv; C.hyp = null; C.graph = null; C.dataChecked = false; C.mord = null; C.mok = null; C.vars = null; C.sent = false;
+  document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iv === iv)));
+  L.setIV(iv); renderRoles(); buildHyp(); reportBuilt = false; changed(); buildQuiz();
+}
+window.Core.setIV = setIV;
+
+/* ---------------- hypothesis (scaffolded by level) ---------------- */
+const DIRRE = /(increas|decreas|higher|lower|more|less|fewer|faster|slower|greater|smaller|rise|fall|drop|reduc|larger|longer|shorter|same|no (change|effect|difference))/i;
+function hypChecklist(t){
+  const H = L.hyp(C.iv);
+  return [
+    ['names the independent variable', H.ivRe.test(t)],
+    ['names the dependent variable', H.dvRe.test(t)],
+    ['predicts a direction (for example, increase or decrease)', DIRRE.test(t)],
+    ['gives a biological reason', /because|due to|as a result|since/i.test(t) && H.reasonRe.test(t)],
+  ];
+}
+function buildHyp(){
+  const H = L.hyp(C.iv); const el = $('tab-hyp');
+  const opt = (arr, ph) => (ph?`<option value="">${ph}</option>`:'') + arr.map((o,i)=>`<option value="${i}">${o}</option>`).join('');
+  const predSel = `<label class="predq"><span>${H.pred.q}</span><select id="hPred">${opt(H.pred.opts,'choose…')}</select></label>`;
+  let h = '';
+  if(LV === 1){
+    h = `<p class="hint">A good hypothesis names the independent variable, the dependent variable, the direction of the change and a biological reason. Choose an option in each box.</p>
+    <p class="hyp"><span class="k">If</span> <select id="h1">${opt(H.ivs)}</select>, <span class="k">then</span> ${H.subj} will <select id="h2">${opt(H.dvs,'choose…')}</select>, <span class="k">because</span> <select id="h3">${opt(H.because,'choose a reason…')}</select>.</p>`;
+  } else if(LV === 2){
+    h = `<p class="hint">Choose the first two parts, then write the reason in your own words. Use biology to explain <i>why</i> the independent variable affects the dependent variable.</p>
+    <p class="hyp"><span class="k">If</span> <select id="h1">${opt(H.ivs)}</select>, <span class="k">then</span> ${H.subj} will <select id="h2">${opt(H.dvs,'choose…')}</select>, <span class="k">because</span> …</p>
+    <textarea id="hReason" class="ta" rows="3" placeholder="${esc(H.reasonPh||'…write your biological reason here')}"></textarea>`;
+  } else if(LV === 3){
+    h = `<p class="hint">Write your hypothesis in one sentence using the frame <b>If</b> (change to the IV) <b>then</b> (effect on the DV) <b>because</b> (biological reason). The checklist ticks as you write.</p>
+    <textarea id="hText" class="ta" rows="3" placeholder="If …, then …, because …"></textarea><ul class="checklist" id="hList"></ul>${predSel}`;
+  } else if(LV === 4){
+    h = `<p class="hint">Write a testable hypothesis. Press <b>Check my hypothesis</b> to see whether it has all the parts.</p>
+    <textarea id="hText" class="ta" rows="3"></textarea>${predSel}`;
+  } else {
+    h = `<label class="lab-lbl" for="wAim"><b>Aim</b> <span class="hint">What is this investigation trying to find out?</span></label><textarea id="wAim" class="ta" rows="2"></textarea>
+    <label class="lab-lbl" for="hText"><b>Hypothesis</b></label><textarea id="hText" class="ta" rows="3"></textarea>${predSel}
+    <details class="selfchk"><summary>Self-check before you save</summary><ul class="hint"><li>Is my hypothesis testable with this equipment?</li><li>Does it name the independent and dependent variables?</li><li>Does it predict a direction?</li><li>Does it give a biological reason?</li></ul></details>`;
+  }
+  h += `<div class="row"><button class="primary" id="hCheck">${LV>=5?'Save my aim and hypothesis':'Check my hypothesis'}</button></div><div id="hFb"></div><div id="verdict"></div>`;
+  el.innerHTML = h;
+  // restore
+  const hy = C.hyp;
+  if(hy){ ['h1','h2','h3'].forEach((id,i) => { const s=$(id); if(s && hy.sel && hy.sel[i]!=null) s.value = hy.sel[i]; });
+    if($('hReason')) $('hReason').value = hy.reason||''; if($('hText')) $('hText').value = hy.raw||''; if($('hPred') && hy.pred!=null) $('hPred').value = hy.pred; }
+  if($('wAim')) { $('wAim').value = C.w.aim || ''; $('wAim').addEventListener('input', e => { C.w.aim = e.target.value; save(); }); }
+  const list = $('hList'); const upd = () => { if(!list) return; list.innerHTML = hypChecklist($('hText').value).map(([t,ok]) => `<li class="${ok?'met':''}">${t}</li>`).join(''); };
+  if($('hText') && list){ $('hText').addEventListener('input', upd); upd(); }
+  $('hCheck').onclick = checkHyp;
+  if(C.hyp && C.hyp.fb) $('hFb').innerHTML = C.hyp.fb;
+  renderVerdict();
+}
+function checkHyp(){
+  const H = L.hyp(C.iv), fb = $('hFb'); let ok = false, html = '', text = '', pred = null;
+  const sel = ['h1','h2','h3'].map(id => $(id) ? $(id).value : null);
+  if(LV <= 2){
+    const a = +sel[0], b = sel[1];
+    if(b === '' || (LV===1 && sel[2]==='')){ fb.innerHTML = '<div class="fb bad">Choose an option in every box to complete your hypothesis.</div>'; return; }
+    pred = H.pred.from(a, +b);
+    const expected = H.expected[a], dirOK = +b === expected;
+    if(LV === 1){
+      const c = +sel[2], rOK = c === 0; ok = dirOK && rOK;
+      text = `If ${H.ivs[a]}, then ${H.subj} will ${H.dvs[+b]}, because ${H.because[c]}.`;
+      const dirLine = dirOK ? `<b>&#10003; Prediction: correct.</b> ${H.dirWhy[a]}` : `<b>&#10007; Prediction: this is not what the biology suggests.</b> Think about what this change does to the cells. You can change it, or keep it and test it in Step 3: your results will show whether it is supported, and the explanation will appear then.`;
+      const rLine = rOK ? `<b>&#10003; Reason: correct.</b> It uses biology to link the independent variable to the dependent variable.` : `<b>&#10007; Reason: not quite.</b> ${H.whyWrong[c]}`;
+      html = `<div class="fb ${ok?'ok':'bad'}" style="display:grid;gap:8px"><span>${ok?'<b>Strong hypothesis.</b> It is testable, names both variables, predicts a direction and gives a biological reason.':'You can change the part marked &#10007; and check again, or press Next to test your hypothesis as it is.'}</span><span>${dirLine}</span><span>${rLine}</span></div>`;
+    } else {
+      const r = ($('hReason').value||'').trim().replace(/\.$/,'');
+      if(r.length < 15){ fb.innerHTML = '<div class="fb bad">Write your reason in at least one full clause, using biology.</div>'; return; }
+      const rOK = H.reasonRe.test(r); ok = rOK;
+      text = `If ${H.ivs[a]}, then ${H.subj} will ${H.dvs[+b]}, because ${r}.`;
+      html = `<div class="fb ${rOK?'ok':'bad'}" style="display:grid;gap:8px"><span>${rOK?'<b>&#10003; Your reason uses biology.</b>':'<b>&#10007; Your reason needs more biology.</b> '+H.reasonHint}</span><span>Your prediction will be tested in Step 3. Whether your results support it will appear once you have enough data.</span></div>`;
+    }
+    C.hyp = { text, pred, ok, sel, reason: $('hReason') ? $('hReason').value : '' };
+  } else {
+    const raw = ($('hText').value||'').trim(); pred = $('hPred').value;
+    if(raw.length < 25){ fb.innerHTML = '<div class="fb bad">Write your hypothesis as a full sentence first.</div>'; return; }
+    if(pred === ''){ fb.innerHTML = `<div class="fb bad">Answer the question under your hypothesis: ${H.pred.q.toLowerCase()}</div>`; return; }
+    if(LV >= 5 && (C.w.aim||'').trim().length < 15){ fb.innerHTML = '<div class="fb bad">Write your aim as well. Begin with "To investigate…".</div>'; return; }
+    const cl = hypChecklist(raw); const n = cl.filter(x=>x[1]).length; ok = n === 4;
+    if(LV === 3) html = `<div class="fb ${ok?'ok':'bad'}">${ok?'<b>Strong hypothesis.</b> All four parts are there.':'<b>Nearly.</b> Check the parts without a tick in the checklist, or press Next to test it as it is.'}</div>`;
+    else if(LV === 4) html = `<div class="fb ${ok?'ok':'bad'}" style="display:grid;gap:6px"><span><b>${n} of 4 parts found.</b></span>${cl.filter(x=>!x[1]).map(x=>`<span>&#10007; Missing: ${x[0]}.</span>`).join('')}${ok?'<span>Strong hypothesis.</span>':''}</div>`;
+    else html = `<div class="fb info">Saved. Your teacher will give feedback on your aim and hypothesis.</div>`;
+    C.hyp = { text: raw, raw, pred:+pred, ok: LV>=5 ? null : ok };
+  }
+  C.hyp.fb = html; fb.innerHTML = html; renderVerdict(); changed();
+}
+function verdictInfo(){
+  if(!C.hyp || C.hyp.pred == null) return null;
+  const ob = L.observed(C.iv); if(!ob) return { wait:true };
+  return { sup: ob.dir === C.hyp.pred, text: ob.text, why: ob.why || '' };
+}
+function renderVerdict(){
+  const el = $('verdict'), v2 = $('verdict2'); if(v2) v2.innerHTML = '';
+  if(!el) return; el.innerHTML = '';
+  if(LV >= 4 || !C.hyp) return;
+  const v = verdictInfo(); if(!v) return;
+  if(v.wait){ el.innerHTML = `<div class="fb info">${L.verdictWait || 'Collect complete results for at least three values, then come back to see whether your results support your hypothesis.'}</div>`; return; }
+  const h = `<div class="fb ${v.sup?'ok':'bad'}" style="display:grid;gap:6px"><span>${v.text} Your results <b>${v.sup?'support':'do not support'}</b> your hypothesis. (Results support or do not support a hypothesis. One experiment never proves it.)</span>${v.why?`<span><b>Why:</b> ${v.why}</span>`:''}${v.sup?'':'<span>That is fine: a hypothesis that is not supported is still a useful result. Explain why in your write-up.</span>'}</div>`;
+  el.innerHTML = h; if(v2) v2.innerHTML = h;
+}
+
+/* ---------------- results panel ---------------- */
+function renderProgress(){
+  const st = L.stats(); const items = st.progress.slice();
+  items.unshift([LV>=5?'Aim and hypothesis saved':'Hypothesis written', !!C.hyp]);
+  items.push(['Write-up done', writingDone()]);
+  const done = items.filter(i=>i[1]).length;
+  $('progress').innerHTML = items.map(([t,d]) => `<span class="chk ${d?'done':''}">${t}</span>`).join('');
+  $('progBar').style.width = (done/items.length*100) + '%';
+}
+function renderFair(){
+  const st = L.stats(), el = $('fair');
+  if(LV >= 5){ el.innerHTML = ''; return; }
+  if(LV === 4 && !C.dataChecked){ el.innerHTML = st.nValues ? `<div class="row"><button id="chkData">Check my data for problems</button><span class="hint">Scientists check their own data before analysing it.</span></div>` : ''; const b=$('chkData'); if(b) b.onclick = () => { C.dataChecked = true; changed(); }; return; }
+  el.innerHTML = !st.nValues ? '' : st.issues.length ? st.issues.map(i => `<div class="flag bad">&#9888; ${i}</div>`).join('') : `<div class="flag good">&#10003; No problems found so far: your controlled variables were kept the same.</div>`;
+}
+function renderResults(){
+  const gw = $('graphWrap'), tw = $('tableWrap');
+  L.renderTable(tw);
+  const st = L.stats();
+  if(LV >= 4 && st.nValues >= 2 && !(C.graph && C.graph.ok)){ graphGate(gw); return; }
+  L.renderGraph(gw);
+}
+function graphGate(gw){
+  const right = L.graphType(C.iv);
+  const types = [['line','Line graph','Join the means with lines: shows how the DV changes across a continuous range'],['column','Column graph','Separate bars: compares categories or groups'],['pie','Pie chart','Slices of a whole: shows proportions that add to 100%']];
+  gw.innerHTML = `<div class="gate"><h3>Choose the right graph</h3><p class="hint">${LV>=5?'Which type of graph should you draw for these results?':'Your independent variable is <b>'+esc(L.ivPhrase(C.iv))+'</b>. Which type of graph suits it?'}</p><div class="seg gatebtns">${types.map(([k,n,d])=>`<button data-g="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div><div id="gateFb"></div></div>`;
+  gw.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    const g = b.dataset.g, ok = g === right;
+    C.graph = { ok, tries: (C.graph ? C.graph.tries : 0) + 1 };
+    if(ok){ save(); renderResults(); status('Correct graph type. Your graph has been drawn.'); return; }
+    $('gateFb').innerHTML = `<div class="fb bad">${g==='pie' ? 'A pie chart shows parts of a whole. Your results are not parts of a whole.' : right==='line' ? 'Your independent variable is continuous (it can take any value in a range), so the points should be joined to show the trend.' : 'Your independent variable is categorical (separate groups), so each group gets its own bar.'} Try again.</div>`;
+  });
+}
+function changed(){
+  renderProgress(); renderFair(); renderResults(); renderVerdict(); updateSend(); updateNext(); save();
+  if(C.step === 4) refreshReport();
+}
+
+/* ---------------- write-up (scaffolded by level) ---------------- */
+const GEN = {
+  trend: /(increas|decreas|higher|lower|greater|fewer|less|rose|rise|fell|fall|drop|peak|levelled|plateau|more|slower|faster|longer|shorter)/i,
+  hyp: t => /(support|consistent with|agree)/i.test(t) && !/\bprove/i.test(t),
+  prec: /(precis|close together|close to each other|spread|consistent|outlier|repeatab|similar|varied|variation|range|anomal)/i,
+  err: /(limitation|error|uncertain|inaccura|could have|may have|might have|systematic|random)/i,
+  imp: /(improv|instead|next time|could use|should use|more trials|more repeats|repeat|larger sample|more values|in future)/i,
+};
+function cleanStarters(t){
+  const parts = String(t||'').split(/(?<=[.!?])\s+/); let removed = 0;
+  const kept = parts.filter(p => { const bad = /_{2,}/.test(p) || /support\s*\/\s*do not support/i.test(p) || /\b(are|was|is)\s*\/\s*(were|not|is not)\b/i.test(p); if(bad && p.trim()) removed++; return !bad; });
+  return { text: kept.join(' '), removed };
+}
+function checks(t0, co0){
+  const t = cleanStarters(t0).text, co = cleanStarters(co0||'').text, P = L.prompts;
+  const nums = (t.match(/\d+(\.\d+)?/g) || []).length;
+  return { trend: (P.trendRe || GEN.trend).test(t), data: nums >= 2, hyp: GEN.hyp(t), bio: P.bioRe.test(t),
+    ctrl: P.ctrlRe ? P.ctrlRe.test(t) : true, prec: GEN.prec.test(t), err: GEN.err.test(t) || P.errRe.test(t), imp: GEN.imp.test(t) || P.impRe.test(t),
+    concl: co.trim().length > 20 && /(increas|decreas|higher|lower|highest|lowest|peak|affect|faster|slower|more|less|greater|fewer|no effect|did not)/i.test(co) };
+}
+function PROMPTS(){
+  const P = L.prompts, iv = C.iv, ivn = L.ivShort ? L.ivShort(iv) : L.ivPhrase(iv), dv = L.dvPhrase(iv);
+  const all = [
+    { k:'trend', q:'Describe the trend.', help:` What happened to the ${dv} as ${ivn} changed? Was the change steady, or did it level off or peak?`, starter:P.trendStarter(iv) },
+    { k:'data', q:'Use your data.', help:' Quote at least two means from your table, with units.', starter:'For example, at ___ the mean was ___, compared with ___ at ___.' },
+    { k:'hyp', q:'Link to your hypothesis.', help:' Do your results support or not support your hypothesis? Never say "prove".', starter:'These results support / do not support my hypothesis that ___.' },
+    { k:'bio', q:'Explain the biology.', help:` Explain why the trend happened, using ${P.bioHelp(iv)}.`, starter:'This is because ___.' },
+  ];
+  if(P.ctrlHelp && P.ctrlHelp(iv)) all.push({ k:'ctrl', q:'Use your control.', help:' ' + P.ctrlHelp(iv), starter:P.ctrlStarter(iv) });
+  all.push(
+    { k:'prec', q:'Comment on precision.', help:' Were your repeats close together for each value? Were there any outliers? What does this say about how precise your results are?', starter:'The repeats for each value were ___, which suggests the results were ___ precise.' },
+    { k:'err', q:'Identify errors and limitations.', help:` Name a source of error (random or systematic) or a limitation of the method${P.errHint?', such as '+P.errHint:''}, and how it affected your results.`, starter:'One limitation was that ___, which may have ___.' },
+    { k:'imp', q:'Suggest an improvement.', help:' Give one specific change and explain how it would make the results more accurate, precise or valid.', starter:'To improve the investigation, ___. This would ___.' });
+  if(LV === 3){
+    const m = all.filter(p => p.k !== 'data').map(p => ({...p}));
+    m[0] = { ...m[0], q:'Describe the trend, using data.', help:` Describe what happened to the ${dv} as ${ivn} changed, quoting at least two means with units.`, k:'trend+data' };
+    return m.map(p => ({ ...p, starter:null }));
+  }
+  if(LV === 2) return all.map((p,i) => ({ ...p, starter: i < 3 ? p.starter : null }));
+  return all;
+}
+function promptMet(k, c){ return k.split('+').every(x => c[x]); }
+function writingDone(){
+  const w = C.w, len = k => (w[k]||'').trim().length;
+  if(LV <= 3) return len('cc') > 60 && len('co') > 20 && (LV < 3 || !!(C.vars && C.vars.checked));
+  if(LV === 4) return len('an') > 40 && len('ex') > 30 && len('ev') > 30 && len('co') > 20 && len('vIV') > 3 && len('vDV') > 3 && len('vCV') > 5 && C.mok !== null;
+  return len('cc') > 120 && len('co') > 20 && len('vIV') > 3 && len('vDV') > 3 && len('vCV') > 5 && len('method') > 80;
+}
+function discussionText(){ return LV === 4 ? [C.w.an, C.w.ex, C.w.ev].filter(Boolean).join(' ') : (C.w.cc||''); }
+let reportBuilt = false;
+function ta(id, label, ph, rows, hint){ return `<label class="lab-lbl" for="w-${id}"><b>${label}</b>${hint?` <span class="hint">${hint}</span>`:''}</label><textarea id="w-${id}" data-w="${id}" class="ta" rows="${rows||5}" placeholder="${esc(ph||'')}">${esc(C.w[id]||'')}</textarea>`; }
+function buildReport(){
+  const el = $('tab-rep'); const st = L.stats();
+  if(!st.enough){ el.innerHTML = `<div class="empty">Your lab report builds itself as you work. ${L.enoughText || 'Finish at least two values in Step 3'} and it will appear here.</div>`; reportBuilt = false; return; }
+  const iv = C.iv;
+  let h = `<div class="report"><div id="doneBanner"></div>`;
+  // aim and hypothesis
+  h += `<section><h4>Aim</h4><p>${LV>=5 ? (esc(C.w.aim)||'<span class="no">Not written yet: go back to Step 2.</span>') : L.aim(iv)}</p></section>`;
+  h += `<section><h4>Hypothesis</h4><p>${C.hyp ? esc(C.hyp.text) : '<span class="no">Not written yet: go back to Step 2.</span>'}</p></section>`;
+  // variables
+  if(LV <= 2){
+    h += `<section><h4>Variables</h4><ul><li><b>Independent:</b> ${L.ivPhrase(iv)}</li><li><b>Dependent:</b> ${L.dvPhrase(iv)}</li><li><b>Controlled:</b> ${L.cvList(iv).join(', ')}</li>${L.controlGroup(iv)?`<li><b>Control:</b> ${L.controlGroup(iv)}</li>`:''}</ul></section>`;
+  } else if(LV === 3){
+    h += `<section><h4>Variables</h4><div id="varQ"></div></section>`;
+  } else {
+    h += `<section><h4>Variables</h4>${ta('vIV','Independent variable','',1)}${ta('vDV','Dependent variable (include units)','',1)}${ta('vCV','Controlled variables','List at least three, and how each was kept the same',3)}${L.controlGroup(iv)?ta('vCG','Control (if you used one)','',2):''}</section>`;
+  }
+  // method
+  if(LV <= 3) h += `<section><h4>Method</h4><ol id="methodList"></ol></section>`;
+  else if(LV === 4) h += `<section><h4>Method</h4><p class="hint">The steps of the method are jumbled. Use the arrows to put them in order, then press Check order.</p><ol class="morder" id="mOrder"></ol><div class="row"><button id="mCheck">Check order</button></div><div id="mFb"></div></section>`;
+  else h += `<section><h4>Method</h4>${ta('method','Write your method as numbered steps','1. …\n2. …', 8, 'Another student should be able to repeat your experiment exactly. Include quantities, the values of your independent variable and the number of repeats.')}</section>`;
+  // results
+  h += `<section><h4>Results</h4><div id="repResults"></div></section>`;
+  // discussion
+  if(LV <= 3){
+    const ps = PROMPTS();
+    h += `<section><h4>Discussion</h4><p class="hint">${LV===1?'Work through the prompts in order. Each one ticks when your writing covers it. Press <b>Add starter</b> to put a sentence starter into the box, then finish it in your own words.':LV===2?'Work through the prompts in order. Each one ticks when your writing covers it. Only the first three have sentence starters this time.':'Answer each question in your discussion, in order. Each one ticks when your writing covers it.'}</p>
+      <p class="score" id="promptCount" style="margin:2px 0 6px"></p><ol class="prompts" id="prompts">${ps.map((p,i)=>`<li data-p="${p.k}"><span class="pt"></span><div><b>${i+1}. ${p.q}</b><span class="hint">${p.help}</span></div>${p.starter?`<button class="ghostbtn" data-starter="${i}">Add starter</button>`:''}</li>`).join('')}</ol>
+      <textarea id="w-cc" data-w="cc" class="ta" rows="9" aria-label="Discussion">${esc(C.w.cc||'')}</textarea></section>`;
+  } else if(LV === 4){
+    h += `<section><h4>Discussion</h4>${ta('an','Analysis','',4,'Describe the trend and quote data. Do the results support your hypothesis?')}${ta('ex','Explanation','',4,'Explain the results using biology.')}${ta('ev','Evaluation','',4,'Precision, sources of error, limitations and improvements.')}</section>`;
+  } else {
+    h += `<section><h4>Discussion</h4>${ta('cc','Discussion','',10)}</section>`;
+  }
+  h += `<section><h4>Conclusion</h4>${LV<=3?`<p class="hint">In one or two sentences, answer the aim: ${L.aimQ(iv)}</p>`:''}<textarea id="w-co" data-w="co" class="ta" rows="2" aria-label="Conclusion">${esc(C.w.co||'')}</textarea>
+    <div class="row">${LV<=4?'<button id="showModel">Compare with a model write-up</button>':''}<button class="primary" id="copyRep">Copy my lab report</button></div>
+    <div class="model" id="model" hidden></div><textarea id="copyBox" hidden aria-label="Report text to copy"></textarea></section></div>`;
+  el.innerHTML = h; reportBuilt = true;
+  el.querySelectorAll('textarea[data-w]').forEach(t => t.addEventListener('input', () => { C.w[t.dataset.w] = t.value; if(t.id==='w-cc') updatePrompts(); renderProgress(); updateNext(); updateSend(); save(); }));
+  el.querySelectorAll('[data-starter]').forEach(b => b.onclick = () => { const t = $('w-cc'); const s = PROMPTS()[+b.dataset.starter].starter;
+    t.value = (t.value.trim() ? t.value.trimEnd() + ' ' : '') + s; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event('input')); });
+  if(LV === 3) buildVarQ();
+  if(LV === 4) buildMOrder();
+  const sm = $('showModel'); if(sm) sm.onclick = showModel;
+  $('copyRep').onclick = () => copyText(reportText(), 'Lab report copied. Paste it into your logbook.');
+  refreshReport(); updatePrompts();
+}
+function refreshReport(){
+  if(!reportBuilt){ buildReport(); return; }
+  const st = L.stats();
+  const rr = $('repResults'); if(rr) rr.innerHTML = `<div class="tablewrap">${$('tableWrap').innerHTML}</div><div style="max-width:560px">${$('graphWrap').querySelector('svg') ? $('graphWrap').innerHTML : '<p class="hint">Your graph appears here once it has been drawn in Step 3.</p>'}</div>`;
+  const ml = $('methodList'); if(ml) ml.innerHTML = L.method(C.iv).map(m=>`<li>${m}</li>`).join('');
+  const db = $('doneBanner'); if(db) db.innerHTML = st.complete ? `<div class="done-banner">Experiment complete. ${LV<=3?'Check your report below, then write your discussion and conclusion.':'Now complete each section of your report.'}</div>` : '';
+}
+function updatePrompts(){ const t = $('w-cc'), box = $('prompts'); if(!t || !box) return;
+  const c = checks(t.value, C.w.co); let n = 0, total = 0;
+  box.querySelectorAll('li').forEach(li => { const ok = promptMet(li.dataset.p, c); li.classList.toggle('met', ok); li.querySelector('.pt').textContent = ok ? '\u2713' : ''; if(ok) n++; total++; });
+  const h = $('promptCount'); if(h) h.innerHTML = `${n} of ${total} prompts covered` + (/_{2,}|support\s*\/\s*do not/i.test(t.value) ? ' <span style="color:var(--warn)">· Finish the blanks (___) and choices in your starters: unfinished sentences earn no marks.</span>' : ''); }
+function buildVarQ(){
+  const iv = C.iv, el = $('varQ'); const D = L.varChoices(iv);
+  const V = C.vars || (C.vars = { iv:'', dv:'', cv:[], checked:false });
+  el.innerHTML = `<div class="vq"><label><span class="pill iv">IV</span> Independent variable <select id="vqIV"><option value="">choose…</option>${D.ivOpts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></label>
+    <label><span class="pill dv">DV</span> Dependent variable <select id="vqDV"><option value="">choose…</option>${D.dvOpts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></label>
+    <div><span class="pill cv">CV</span> Tick every controlled variable (things you kept the same):<div class="cvgrid">${D.cvOpts.map((o,i)=>`<label class="cvopt"><input type="checkbox" value="${i}" ${V.cv.includes(i)?'checked':''}> ${o}</label>`).join('')}</div></div>
+    <div class="row"><button id="vqCheck">Check my variables</button></div><div id="vqFb"></div></div>`;
+  $('vqIV').value = V.iv; $('vqDV').value = V.dv;
+  const sync = () => { V.iv = $('vqIV').value; V.dv = $('vqDV').value; V.cv = [...el.querySelectorAll('.cvopt input:checked')].map(x=>+x.value); save(); };
+  el.querySelectorAll('select,input').forEach(x => x.addEventListener('change', sync));
+  $('vqCheck').onclick = () => { sync();
+    const ivOK = +V.iv === D.ivA && V.iv !== '', dvOK = +V.dv === D.dvA && V.dv !== '';
+    const right = D.cvA, picked = V.cv; const missed = right.filter(i => !picked.includes(i)), wrong = picked.filter(i => !right.includes(i));
+    V.checked = true; V.ok = ivOK && dvOK && !missed.length && !wrong.length;
+    $('vqFb').innerHTML = `<div class="fb ${V.ok?'ok':'bad'}" style="display:grid;gap:6px">${V.ok?'<span><b>All correct.</b></span>':''}
+      <span>${ivOK?'&#10003; Independent variable correct.':'&#10007; Independent variable: the IV is the one thing you deliberately changed.'}</span>
+      <span>${dvOK?'&#10003; Dependent variable correct.':'&#10007; Dependent variable: the DV is what you measured to see the effect of the IV.'}</span>
+      <span>${!missed.length && !wrong.length ? '&#10003; Controlled variables correct.' : `&#10007; Controlled variables: ${missed.length?missed.length+' missing':''}${missed.length&&wrong.length?' and ':''}${wrong.length?wrong.map(i=>'"'+D.cvOpts[i]+'" is not a controlled variable ('+D.cvWhy[i]+')').join('; '):''}.`}</span></div>`;
+    renderProgress(); updateNext(); save(); };
+  if(V.checked) $('vqCheck').click();
+}
+function buildMOrder(){
+  const steps = L.method(C.iv).map(s => s.replace(/<[^>]+>/g,''));
+  if(!C.mord || C.mord.length !== steps.length){ const idx = steps.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; } if(idx.every((v,i)=>v===i)) idx.reverse(); C.mord = idx; }
+  const draw = () => { $('mOrder').innerHTML = C.mord.map((k,p) => `<li><span>${esc(steps[k])}</span><span class="mbtns"><button data-up="${p}" aria-label="Move up" ${p===0?'disabled':''}>&uarr;</button><button data-dn="${p}" aria-label="Move down" ${p===C.mord.length-1?'disabled':''}>&darr;</button></span></li>`).join('');
+    $('mOrder').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const p=+b.dataset.up; [C.mord[p-1],C.mord[p]]=[C.mord[p],C.mord[p-1]]; draw(); save(); });
+    $('mOrder').querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const p=+b.dataset.dn; [C.mord[p+1],C.mord[p]]=[C.mord[p],C.mord[p+1]]; draw(); save(); }); };
+  draw();
+  $('mCheck').onclick = () => { const wrong = C.mord.filter((k,p) => k !== p).length; const first = C.mok === null;
+    if(first) C.mok = wrong === 0; else if(wrong === 0 && C.mok === false) C.mok = 'fixed';
+    $('mFb').innerHTML = wrong === 0 ? `<div class="fb ok"><b>Correct order.</b> Each step happens before the steps that depend on it.</div>` : `<div class="fb bad">${wrong} step${wrong>1?'s are':' is'} in the wrong place. Think about what has to be set up before you can measure anything.</div>`;
+    renderProgress(); updateNext(); save(); };
+}
+function showModel(){ const m = $('model');
+  if(LV === 2 && (C.w.cc||'').trim().length < 150){ m.hidden = false; m.innerHTML = '<p>Write at least a few sentences of your own discussion first, then compare.</p>'; return; }
+  if(LV === 3 && !writingDone()){ m.hidden = false; m.innerHTML = '<p>Finish your discussion, conclusion and variables first, then compare.</p>'; return; }
+  if(LV === 4 && !C.sent){ m.hidden = false; m.innerHTML = '<p>The model write-up unlocks after you send your results in Step 5.</p>'; return; }
+  m.hidden = !m.hidden; const md = L.model(C.iv);
+  m.innerHTML = `<b>Model discussion (based on your data)</b><p style="margin-top:6px">${md.disc}</p><b style="display:block;margin-top:10px">Model conclusion</b><p style="margin-top:6px">${md.concl}</p><p class="hint" style="margin-top:8px">Compare: did you use numbers from your table, say "support" rather than "prove", explain with biology, and give a limitation and an improvement? Does your conclusion answer the aim?</p>`; }
+function strip(h){ return String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&deg;/g,'°'); }
+function reportText(){
+  const iv = C.iv, w = C.w; const out = [`${L.title} report`, ''];
+  out.push('Aim: ' + (LV>=5 ? (w.aim||'') : strip(L.aim(iv))), '', 'Hypothesis: ' + (C.hyp ? C.hyp.text : '(not written yet)'), '');
+  if(LV <= 3){ out.push('Independent variable: ' + strip(L.ivPhrase(iv)), 'Dependent variable: ' + strip(L.dvPhrase(iv)), 'Controlled variables: ' + strip(L.cvList(iv).join(', '))); if(L.controlGroup(iv)) out.push('Control: ' + strip(L.controlGroup(iv))); }
+  else { out.push('Independent variable: ' + (w.vIV||''), 'Dependent variable: ' + (w.vDV||''), 'Controlled variables: ' + (w.vCV||'')); if(w.vCG) out.push('Control: ' + w.vCG); }
+  out.push('', 'Method:'); if(LV <= 4) L.method(iv).forEach((m,i) => out.push(`${i+1}. ${strip(m)}`)); else out.push(w.method||'');
+  out.push('', 'Results:', L.tableTSV(), '');
+  if(LV === 4) out.push('Analysis:', w.an||'', '', 'Explanation:', w.ex||'', '', 'Evaluation:', w.ev||'');
+  else out.push('Discussion:', (w.cc||'').trim() || '(not written yet)');
+  out.push('', 'Conclusion:', (w.co||'').trim() || '(not written yet)');
+  return out.join('\n');
+}
+function copyText(t, ok){ try { navigator.clipboard.writeText(t).then(() => status(ok), () => fallbackCopy(t)); } catch(e){ fallbackCopy(t); } }
+function fallbackCopy(t){ const b = $('copyBox'); if(!b) return; b.hidden = false; b.value = t; b.focus(); b.select(); }
+$('copyTable').onclick = () => copyText(L.tableTSV(), 'Table copied. Paste it into a spreadsheet or your logbook.');
+$('clearBtn').onclick = () => { if(!L.hasResults()) return; if(!confirmClear){ confirmClear = true; $('clearBtn').textContent = 'Press again to clear'; setTimeout(()=>{ confirmClear=false; $('clearBtn').textContent='Clear results'; }, 2500); return; }
+  confirmClear = false; $('clearBtn').textContent='Clear results'; L.clear(); C.graph = null; C.dataChecked = false; changed(); status('Results cleared.'); };
+let confirmClear = false;
+
+/* ---------------- marking ---------------- */
+function CRIT(lv){ const c = [
+  { k:'trend', label: L.trendLabel || 'Describes the trend', tip: L.trendTip || 'describe the overall trend (what happened to the dependent variable as your independent variable changed)' },
+  { k:'data', label:'Uses data from the table', tip:'quote numbers from your results table, with units' },
+  { k:'hyp', label:'Supports / does not support hypothesis', tip:'say whether your results support or do not support your hypothesis' },
+  { k:'bio', label:'Explains the biology', tip:'explain the result using biology' },
+  { k:'eval', label:'Limitation or improvement', tip:'name a limitation and suggest a specific improvement' },
+  { k:'concl', label:'Conclusion answers the aim', tip:'finish with a one or two sentence conclusion that answers the aim' } ];
+  if(lv >= 3) c.push({ k:'vars', label:'Variables identified', tip:'identify the independent, dependent and controlled variables correctly' });
+  if(lv >= 4) c.push({ k:'meth', label: lv>=5 ? 'Method is repeatable' : 'Method in order', tip: lv>=5 ? 'write a method another student could repeat, with quantities, values and repeats' : 'put the steps of the method in a logical order' });
+  return c; }
+function autoChecks(s){
+  const c = checks(s.cc, s.co); const o = { trend:c.trend, data:c.data, hyp:c.hyp, bio:c.bio, eval: c.err || c.imp, concl:c.concl };
+  if((s.L||1) >= 3) o.vars = !!s.vk;
+  if((s.L||1) >= 4) o.meth = !!s.mk;
+  return o; }
+function markKey(s){ return KEY + 'mark-' + s.n + '|' + s.iv + '|' + (s.cc||'').length + '|' + (s.co||'').length; }
+function markOf(s){
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(markKey(s)) || 'null'); } catch(e){}
+  const cr = CRIT(s.L||1); const c = saved && saved.c ? saved.c : autoChecks(s);
+  const total = cr.filter(x => c[x.k]).length;
+  const removed = cleanStarters(s.cc).removed + cleanStarters(s.co).removed;
+  const feedback = saved && saved.fb ? saved.fb : autoFeedback(c, cr, total, removed);
+  return { c, total, out: cr.length, feedback, src: saved ? 'teacher' : 'quick', removed };
+}
+function autoFeedback(c, cr, total, removed){
+  const miss = cr.filter(x => !c[x.k]).map(x => x.tip);
+  const note = removed ? ' Some sentence starters were left unfinished, so those sentences could not earn marks: complete them in your own words.' : '';
+  if(total === cr.length) return 'Strong write-up: you described the trend with data, linked it to your hypothesis, explained the biology and evaluated the method.' + note + ' YAY';
+  if(total >= cr.length - 2) return `Solid write-up. To improve, ${miss.join(' and ')}.` + note;
+  return `A good start. Next time, ${miss.slice(0,3).join(', ')}.` + note;
+}
+function saveMark(s, data){ try { localStorage.setItem(markKey(s), JSON.stringify(data)); } catch(e){} }
+
+/* ---------------- results codes and sending ---------------- */
+const FORM = { url:'https://docs.google.com/forms/d/e/1FAIpQLSfW6zeozFT-iZa_Yiph_PKhzGiCeoQKeH6jIhmQ8eJ27KzfNQ/viewform', name:'entry.2074138908', code:'entry.1215033056' };
+function formLink(n, code){ return FORM.url + '?usp=pp_url&' + FORM.name + '=' + encodeURIComponent(n) + '&' + FORM.code + '=' + encodeURIComponent(code); }
+function methodOK(t){ const s = String(t||''); return s.trim().length > 120 && (s.match(/\n\s*\d|\d\.\s|\d\)/g)||[]).length >= 3 && /\d+\s*(%|cm|mm|m?L|°C|g|min|s|mg|hours?|days?|minutes?|seconds?)/i.test(s) && /(repeat|trial|three times|replicat|each)/i.test(s); }
+function varsOK(){ if(LV <= 2) return true; if(LV === 3) return !!(C.vars && C.vars.ok);
+  const H = L.hyp(C.iv); return H.ivRe.test(C.w.vIV||'') && H.dvRe.test(C.w.vDV||'') && (C.w.vCV||'').split(/[,;\n]|\band\b/).filter(x=>x.trim().length>2).length >= 2; }
+function resultsCode(name){
+  const st = L.stats(); const w = C.w, cut = (t,n) => String(t||'').trim().slice(0,n);
+  const o = { n:cut(name,40), iv:C.iv, L:LV, t:new Date().toISOString().slice(0,10), hy:C.hyp?cut(C.hyp.text,300):'', h: C.hyp ? (verdictInfo() && !verdictInfo().wait ? (verdictInfo().sup?1:0) : -1) : -1,
+    cc: cut(discussionText(), 1200), co: cut(w.co, 300), f: st.issues.length ? 0 : 1, i: st.issues.slice(0,4), ...L.payload() };
+  if(LV >= 3) o.vk = varsOK() ? 1 : 0;
+  if(LV === 4) o.mk = C.mok === true || C.mok === 'fixed' ? 1 : 0;
+  if(LV >= 4){ o.vI = cut(w.vIV,80); o.vD = cut(w.vDV,100); o.vC = cut(w.vCV,250); }
+  if(LV >= 5){ o.am = cut(w.aim,200); o.me = cut(w.method,800); o.mk = methodOK(w.method) ? 1 : 0; }
+  return L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+function parseCodes(text){
+  const out = []; const re = new RegExp(L.prefix + ':[A-Za-z0-9+/=]+', 'g'); let other = 0;
+  (text.match(/\b[A-Z]{2}\d:[A-Za-z0-9+/=]{20,}/g) || []).forEach(c => { if(!c.startsWith(L.prefix + ':')) other++; });
+  (text.match(re) || []).forEach(c => { try { const o = JSON.parse(decodeURIComponent(escape(atob(c.slice(L.prefix.length+1)))));
+    if(o && o.iv){ const k = out.findIndex(x => x.n === o.n && x.iv === o.iv); if(k >= 0) out[k] = o; else out.push(o); } } catch(e){} });
+  out.other = other; return out;
+}
+function updateSend(){
+  const st = L.stats(), sf = $('sendForm'); sf.setAttribute('aria-disabled', String(!st.enough));
+  $('sendReady').innerHTML = st.enough ? 'Type your full name, then press <b>Send</b>. The form opens in a new tab with your name and results already filled in. Check them, then press <b>Submit</b>.' : `You can send your results once you have enough data (${L.enoughText || 'at least two complete values'}).`;
+}
+function sendMsg(t){ const m = $('sendMsg'); m.hidden = false; m.innerHTML = t; }
+(function wireSend(){
+  const nm = $('stuName'), sf = $('sendForm');
+  try { nm.value = localStorage.getItem('vl-name') || localStorage.getItem('pl-name') || ''; } catch(e){}
+  nm.addEventListener('input', () => { try { localStorage.setItem('vl-name', nm.value); } catch(e){} });
+  sf.href = FORM.url;
+  sf.addEventListener('click', e => {
+    if(!L.stats().enough){ e.preventDefault(); sendMsg('Not yet: collect more results first.'); return; }
+    const n = nm.value.trim(); if(!n){ e.preventDefault(); sendMsg('Type your full name first so Ms Almberg knows whose results these are.'); nm.focus(); return; }
+    const code = resultsCode(n); sf.href = formLink(n, code); C.sent = true; save();
+    sendMsg('The form has opened in a new tab with your name and results filled in. Check them and press <b>Submit</b>. If the tab did not open, press <b>Copy my results code</b> and paste it into the form.');
+    try { navigator.clipboard.writeText(code).catch(()=>{}); } catch(err){}
+    updateNext();
+  });
+  $('copyCode').onclick = () => { const n = nm.value.trim(); if(!n){ sendMsg('Type your full name first.'); nm.focus(); return; }
+    const t = resultsCode(n); try { navigator.clipboard.writeText(t).then(() => sendMsg('Results code copied. Paste it into the Results code box on the form.'), () => sendMsg('Copy this code, then paste it into the form: <code style="word-break:break-all">' + t + '</code>')); } catch(err){ sendMsg('Copy this code: ' + t); } };
+})();
+
+/* ---------------- steps ---------------- */
+const STEPS = () => [
+  { n:1, name:'Choose', title:'Step 1: Choose your variable', text: LV<=2 ? 'Read about the organism, then pick the one thing you will change. This is your <b>independent variable (IV)</b>. You will measure the <b>dependent variable (DV)</b> and keep everything else the same (the <b>controlled variables</b>).' : 'Read the background, then choose your independent variable.' },
+  { n:2, name: LV>=5?'Aim':'Hypothesis', title: LV>=5?'Step 2: Write your aim and hypothesis':'Step 2: Write your hypothesis', text: [null,'Predict what will happen and why. Choose an option in each box, then press <b>Check my hypothesis</b>.','Choose the first two parts of your hypothesis and write the biological reason yourself.','Write your own hypothesis. Use the checklist to make sure it has all four parts.','Write a testable hypothesis, then check it has all the parts.','Write your aim and hypothesis. Use the self-check before you save.'][LV] },
+  { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
+  { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
+  { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+];
+function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
+function goStep(n, noScroll){
+  C.step = Math.max(1, Math.min(6, n)); save();
+  document.querySelectorAll('#labView [data-step]').forEach(el => el.classList.toggle('on', +el.dataset.step === C.step));
+  const st = STEPS()[C.step-1]; $('stepIntro').innerHTML = `<h2>${st.title}</h2><p>${st.text}</p>`;
+  if(C.step === 4){ reportBuilt = false; buildReport(); }
+  if(C.step === 3 && L.onShow) L.onShow();
+  renderStepper(); updateNext();
+  if(!noScroll) window.scrollTo({ top:0, behavior: reduced() ? 'auto' : 'smooth' });
+}
+function renderStepper(){
+  $('stepper').innerHTML = STEPS().map(st => `<button data-go="${st.n}" class="${stepDone(st.n)?'done':''}" ${st.n===C.step?'aria-current="step"':''}><span class="n">${stepDone(st.n)?'&#10003;':st.n}</span>${st.name}</button>`).join('');
+  document.querySelectorAll('#stepper [data-go]').forEach(b => b.onclick = () => goStep(+b.dataset.go));
+}
+function updateNext(){
+  const txt = $('nextText'), next = $('nextGo'), back = $('backBtn'); if(!C.step) return;
+  renderStepper(); const running = L.running && L.running();
+  back.disabled = C.step === 1 || running; next.disabled = running;
+  next.innerHTML = C.step === 6 ? 'Back to start' : 'Next: ' + STEPS()[C.step].name + ' &rarr;';
+  if(running){ txt.textContent = L.runningText || 'Trial running…'; return; }
+  let t; const st = L.stats();
+  if(C.step === 1) t = `You chose: ${L.ivs[C.iv].name.toLowerCase()}. Press Next when you are ready.`;
+  else if(C.step === 2) t = !C.hyp ? (LV>=5?'Write your aim and hypothesis, then press Save.':'Write your hypothesis, then press Check my hypothesis.') : 'Hypothesis done. Press Next to start the experiment.';
+  else if(C.step === 3) t = st.complete ? 'Experiment finished. Press Next to write up your report.' : L.nextHint(LV);
+  else if(C.step === 4) t = writingDone() ? 'Write-up done. Press Next to send your results.' : !st.enough ? 'Go back to the experiment and collect more results first.' : (LV===3 && !(C.vars&&C.vars.checked)) ? 'Start by checking your variables, then write your discussion.' : 'Complete each section of your report.';
+  else if(C.step === 5) t = C.sent ? 'Sent. Well done! Press Next for extra challenges.' : 'Type your name and press Send to Ms Almberg.';
+  else t = 'Try the challenges, or go back to any step using the buttons at the top.';
+  txt.textContent = t;
+}
+$('nextGo').onclick = () => goStep(C.step === 6 ? 1 : C.step + 1);
+$('backBtn').onclick = () => goStep(C.step - 1);
+
+/* ---------------- extras ---------------- */
+document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
+  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
+});
+let qScore = 0;
+function buildQuiz(){
+  const items = L.quiz(C.iv).map(place); const el = $('tab-quiz'); qScore = 0;
+  el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
+  items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
+}
+function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
+
+/* ---------------- picture zoom ---------------- */
+function wireZoom(){ document.querySelectorAll('.photos figure, .figrow figure').forEach(f => { f.tabIndex = 0; f.setAttribute('role','button');
+  const open = () => { const z = document.createElement('div'); z.className = 'zoom'; z.setAttribute('role','dialog'); z.setAttribute('aria-label','Enlarged picture');
+    const box = document.createElement('div'); box.className = 'box'; const media = f.querySelector('img, svg').cloneNode(true); media.removeAttribute('style'); box.appendChild(media);
+    const cap = document.createElement('p'); cap.innerHTML = f.querySelector('figcaption').innerHTML + ' <span style="opacity:.7">(click anywhere or press Esc to close)</span>'; box.appendChild(cap); z.appendChild(box);
+    const close = () => { z.remove(); document.removeEventListener('keydown', k); f.focus(); }; const k = e => { if(e.key==='Escape') close(); };
+    z.addEventListener('click', close); document.addEventListener('keydown', k); document.body.appendChild(z); };
+  f.addEventListener('click', open); f.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); open(); } }); }); }
+
+/* ---------------- teacher view ---------------- */
+function route(){ const t = location.hash === '#teacher'; $('nextbar').hidden = t; $('teacherView').hidden = !t; $('labView').hidden = t;
+  if(t){ window.scrollTo(0,0); try { const c = localStorage.getItem(KEY+'codes'); if(c && !$('codes').value){ $('codes').value = c; renderClass(); } } catch(e){} } }
+window.addEventListener('hashchange', route);
+function renderClass(){
+  const raw = $('codes').value; try { localStorage.setItem(KEY+'codes', raw); } catch(e){}
+  const subs = parseCodes(raw), out = $('classOut');
+  $('codeCount').textContent = subs.length + (subs.length===1?' code found':' codes found') + (subs.other ? ` · ${subs.other} from other labs ignored` : '');
+  if(!subs.length){ out.innerHTML = `<div class="empty">No ${L.title} codes found yet. Codes for this lab start with ${L.prefix}: and come from Step 5.</div>`; return; }
+  const pct = n => Math.round(n/subs.length*100) + '%';
+  let h = subs.some(s => s.demo) ? '<div class="fb info">Example class: these are simulated students, not real results.</div>' : '';
+  h += `<div class="stats"><div class="stat"><b>${subs.length}</b><span>students submitted</span></div><div class="stat"><b>${pct(subs.filter(s=>s.f).length)}</b><span>ran a fair test</span></div>${L.classStats(subs, pct)}</div>`;
+  h += L.classHTML(subs);
+  const sorted = subs.slice().sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true}));
+  h += `<h2 style="margin-top:8px">Students</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Investigation</th><th>${L.valuesLabel||'Values tested'}</th><th>Fair test</th><th>Hypothesis</th><th>Write-up</th><th>Problems flagged</th></tr></thead><tbody>${sorted.map(s => { const m = markOf(s); return `<tr><td style="text-align:left">${esc(s.n)}</td><td>${L.ivs[s.iv]?L.ivs[s.iv].name:'?'}</td><td>${L.valuesCount(s)}</td><td>${s.f?'<span class="yes">Yes</span>':'<span class="no">No</span>'}</td><td>${s.h===1?'supported':s.h===0?'not supported':'–'}</td><td>${(s.cc||s.co)?`<b>${m.total} / ${m.out}</b>`:'<span class="no">none</span>'}</td><td style="text-align:left;font-size:13px">${(s.i||[]).map(esc).join('; ')}</td></tr>`; }).join('')}</tbody></table></div>`;
+  h += writeupsHTML(sorted);
+  h += `<div class="q"><h3>Questions to talk about with the class</h3><ul style="margin:0;padding-left:20px;display:grid;gap:4px">${L.classQs.map(q=>`<li>${q}</li>`).join('')}</ul></div>`;
+  out.innerHTML = h; wireWriteups(sorted);
+}
+function writeupsHTML(sorted){
+  const list = sorted.filter(s => s.cc || s.co);
+  if(!list.length) return `<h2 style="margin-top:8px">Write-ups</h2><div class="empty">No write-ups yet.</div>`;
+  return `<h2 style="margin-top:8px">Write-ups</h2><p class="hint">Each write-up has a quick automatic check against the criteria. Click a criterion to change it, and edit the feedback if you like. Your changes are saved in this browser and appear on the printed reports.</p>` +
+  list.map((s,i) => { const m = markOf(s), id = 'cc'+i, cr = CRIT(s.L||1);
+    return `<div class="concl" id="${id}"><div class="head"><b>${esc(s.n)}</b><button class="ghostbtn" data-print="${i}">Print report</button><span class="hint">${L.ivs[s.iv]?L.ivs[s.iv].name:''} · Level ${s.L||1} · ${m.src==='teacher'?'edited by you':'quick check'}</span><span class="score">${m.total} / ${m.out}</span></div>
+      ${s.am ? `<p class="hint"><b>Aim:</b> ${esc(s.am)}</p>` : ''}${s.hy ? `<p class="hint"><b>Hypothesis:</b> ${esc(s.hy)}</p>` : ''}
+      ${s.vI ? `<p class="hint"><b>Variables:</b> IV: ${esc(s.vI)} · DV: ${esc(s.vD)} · CVs: ${esc(s.vC)}</p>` : ''}
+      ${s.me ? `<p class="hint"><b>Method</b></p><blockquote>${esc(s.me)}</blockquote>` : ''}
+      ${m.removed ? `<p class="flagnote">${m.removed} unfinished sentence starter${m.removed>1?'s':''} left in. These sentences earn no marks.</p>` : ''}
+      <p class="hint"><b>Discussion</b></p><blockquote>${esc(s.cc||'(none)')}</blockquote><p class="hint"><b>Conclusion</b></p><blockquote>${esc(s.co||'(none)')}</blockquote>
+      <div class="crit">${cr.map(x => `<button data-k="${x.k}" class="${m.c[x.k]?'met':'miss'}" aria-pressed="${!!m.c[x.k]}">${m.c[x.k]?'&#10003;':'&#10007;'} ${x.label}</button>`).join('')}</div>
+      <div class="fbk"><label class="hint" for="${id}-fb">Feedback for ${esc(s.n.split(' ')[0])}</label><textarea id="${id}-fb">${esc(m.feedback)}</textarea></div></div>`; }).join('');
+}
+function wireWriteups(sorted){
+  const list = sorted.filter(s => s.cc || s.co);
+  list.forEach((s,i) => { const box = $('cc'+i); if(!box) return;
+    box.querySelectorAll('.crit button').forEach(b => b.onclick = () => { const m = markOf(s); m.c[b.dataset.k] = !m.c[b.dataset.k]; const cr = CRIT(s.L||1); const tot = cr.filter(x=>m.c[x.k]).length; saveMark(s, { c:m.c, fb: m.src==='teacher' ? m.feedback : autoFeedback(m.c, cr, tot, m.removed) }); renderClass(); });
+    const fb = $('cc'+i+'-fb'); fb.addEventListener('change', () => { const m = markOf(s); saveMark(s, { c:m.c, fb:fb.value }); }); });
+  document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => printReports([list[+b.dataset.print]], list[+b.dataset.print].n));
+}
+let classTimer = null;
+$('codes').addEventListener('input', () => { clearTimeout(classTimer); classTimer = setTimeout(renderClass, 250); });
+$('printAll').onclick = () => printReports(parseCodes($('codes').value).sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true})));
+$('clearCodes').onclick = () => { $('codes').value = ''; renderClass(); };
+$('demoClass').onclick = () => { $('codes').value = L.demo().map(o => L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...o, demo:1, L: o.L || LV }))))).join('\n'); renderClass(); };
+$('copyClass').onclick = () => { const subs = parseCodes($('codes').value); if(!subs.length) return;
+  const lines = [['Name','Investigation','Level','Fair test','Hypothesis','Write-up mark','Out of','Feedback','Problems flagged','Hypothesis text','Discussion','Conclusion'].join('\t')];
+  subs.slice().sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true})).forEach(s => { const m = markOf(s); lines.push([s.n, L.ivs[s.iv]?L.ivs[s.iv].name:'?', s.L||1, s.f?'Yes':'No', s.h===1?'supported':s.h===0?'not supported':'', m.total, m.out, m.feedback, (s.i||[]).join('; '), s.hy||'', (s.cc||'').replace(/\s+/g,' '), (s.co||'').replace(/\s+/g,' ')].join('\t')); });
+  try { navigator.clipboard.writeText(lines.join('\n')).then(() => { const c = $('copyClass'); c.textContent = 'Copied: paste into Sheets'; setTimeout(()=>c.textContent='Copy class summary', 2500); }); } catch(e){} };
+
+/* ---------------- printable lab reports ---------------- */
+function reportPage(s){
+  const m = markOf(s), cr = CRIT(s.L||1), lv = s.L||1, iv = s.iv;
+  const vars = lv >= 4 ? `<b>Independent:</b> ${esc(s.vI||'')}. <b>Dependent:</b> ${esc(s.vD||'')}. <b>Controlled:</b> ${esc(s.vC||'')}.`
+    : `<b>Independent:</b> ${L.ivPhrase(iv)}. <b>Dependent:</b> ${L.dvPhrase(iv)}. <b>Controlled:</b> ${L.cvList(iv).join(', ')}.${lv===3?` <i>(Variables identified correctly in the lab: ${s.vk?'yes':'no'}.)</i>`:''}`;
+  const method = lv >= 5 ? `<p class="ans">${esc(s.me||'Not written.').replace(/\n/g,'<br>')}</p>` : `<ol>${L.method(iv, s).map(x=>`<li>${x}</li>`).join('')}</ol>${lv===4?`<p><i>Method steps put in the correct order: ${s.mk?'yes':'no'}.</i></p>`:''}`;
+  return `<section class="page">
+  <header><div><h1>${L.title} report</h1><p>${L.eyebrow} · Level ${lv}</p></div><div class="who"><b>${esc(s.n)}</b><br>${esc(s.t||'')}</div></header>
+  <h2>Aim</h2><p>${lv>=5 ? esc(s.am||'Not written.') : L.aim(iv)}</p>
+  <h2>Hypothesis</h2><p>${s.hy ? esc(s.hy) : 'Not recorded.'}</p>
+  <h2>Variables</h2><p>${vars}</p>
+  <h2>Method</h2>${method}
+  <h2>Results</h2>${L.reportResults(s)}
+  ${s.i && s.i.length ? `<p class="flag"><b>Fair test problems recorded:</b> ${s.i.map(esc).join('; ')}.</p>` : ''}
+  <h2>Discussion</h2><p class="ans">${s.cc ? esc(s.cc).replace(/\n/g,'<br>') : 'Not written.'}</p>
+  <h2>Conclusion</h2><p class="ans">${s.co ? esc(s.co) : 'Not written.'}</p>
+  <div class="fb"><div><h2>Write-up mark: ${m.total} / ${m.out}</h2><table class="crit"><tbody>${cr.map(x => `<tr><td>${m.c[x.k] ? '&#10003;' : '&#10007;'}</td><td>${x.label}</td></tr>`).join('')}</tbody></table></div><div><h2>Feedback</h2><p>${esc(m.feedback)}</p><p class="sig">Ms Almberg</p></div></div>
+</section>`;
+}
+function reportsDoc(list){
+  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>${L.title} reports</title><style>
+@page{size:A4;margin:10mm 12mm}body{font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#111;margin:0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.page{break-after:page;padding:0 2mm}.page:last-child{break-after:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}
+h1{font-size:15pt;margin:0}header p{margin:2px 0 0;color:#555}.who{text-align:right;font-size:12pt}
+h2{font-size:10.5pt;margin:7px 0 2px;text-transform:uppercase;letter-spacing:.04em}p{margin:0 0 4px}ol{margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:8.5pt;margin:2px 0}th,td{border:1px solid #888;padding:2px 4px;text-align:center}th{background:#eee}
+svg text{fill:#333;font:14px Arial}svg .grid{stroke:#ddd}svg .axis{stroke:#333}.cap{font-size:9pt;color:#444}
+.ans{border:1px solid #bbb;border-radius:4px;padding:6px 8px;min-height:30px}.flag{font-size:10pt;color:#8a1c12}
+.fb{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;border:2px solid #111;border-radius:6px;padding:6px 10px;margin-top:10px;break-inside:avoid}
+.crit td{text-align:left;border:none;padding:1px 4px}.crit td:first-child{width:16px;font-weight:700}.sig{margin-top:10px;font-style:italic;color:#444}
+.bar{position:sticky;top:0;background:#1F7A4F;color:#fff;padding:10px 14px;font:13pt Arial;display:flex;justify-content:space-between;align-items:center}
+.bar button{font:bold 12pt Arial;padding:6px 14px;border-radius:6px;border:0;cursor:pointer}@media print{.bar{display:none}}
+</style></head><body><div class="bar"><span>${list.length} lab report${list.length===1?'':'s'}: one per page</span><button onclick="window.print()">Print</button></div>
+${list.map(reportPage).join('\n')}
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400));<\/script></body></html>`;
+}
+async function printReports(list, who){
+  const msg = $('printMsg'); const show = (cls,t) => { msg.innerHTML = `<div class="fb ${cls}" style="margin-top:8px">${t}</div>`; };
+  if(!list.length){ show('bad','Paste some results codes first.'); return; }
+  const html = reportsDoc(list), name = who ? `${L.title} report - ${who.replace(/[^A-Za-z0-9 '-]/g,'')}.html` : `${L.title} reports (${list.length}).html`;
+  const w = window.open('', '_blank');
+  if(w){ w.document.open(); w.document.write(html); w.document.close(); show('ok','The reports opened in a new tab, one per page, and the print window opens by itself.'); return; }
+  try { const url = URL.createObjectURL(new Blob([html], {type:'text/html'})); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    show('ok','Downloaded. Open the file: the print window opens by itself, with one report per page.'); }
+  catch(e){ show('bad','The reports could not open here. Allow pop-ups for this page and try again.'); }
+}
+
+/* ---------------- start ---------------- */
+load();
+document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iv === C.iv)));
+L.mount($('benchCard'), $('ctrlCard'));
+L.setIV(C.iv, true);
+$('tab-sci').innerHTML = L.science;
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+L.buildMystery($('tab-myst'));
+goStep(C.step || 1, true); changed(); route();
+})();
+
+</script>
+</body>
+</html>

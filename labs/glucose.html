@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blood Glucose Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F3F6F4; --panel:#FFFFFF; --ink:#16231E; --muted:#5B6B64; --line:#D7E0DB;
+  --leaf:#1F7A4F; --leaf-soft:#E2F1E8;
+  --iv:#2563C9; --iv-soft:#E4EDFB;
+  --dv:#C2600F; --dv-soft:#FBEBDD;
+  --cv:#56635D; --cv-soft:#ECEFED;
+  --warn:#B42318; --warn-soft:#FDECEA; --ok:#18794E; --ok-soft:#E3F4EA;
+  --wall:#E7EEEA; --bench:#C9B79A; --bench-edge:#A89270; --water:#CFE9F2; --glass:#9FB8C2;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.01em}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:0}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+header{display:grid;gap:8px}
+header p{color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 12px/1.4 var(--f-body);letter-spacing:.03em}
+.pill.iv{background:var(--iv-soft);color:var(--iv)} .pill.dv{background:var(--dv-soft);color:var(--dv)} .pill.cv{background:var(--cv-soft);color:var(--cv)}
+.pill.ex{background:var(--warn-soft);color:var(--warn)} .pill.ctrl{background:var(--leaf-soft);color:var(--leaf)}
+button{font:600 14px/1 var(--f-body);border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+button.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 12px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--iv);border-color:var(--iv);color:#fff}
+/* plan strip */
+.plan{display:grid;grid-template-columns:1fr;gap:12px}
+.plan .roles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.bench{padding:0;overflow:hidden}
+canvas{display:block;width:100%;height:auto;background:var(--wall);touch-action:pan-y;user-select:none}
+canvas:focus-visible{outline:3px solid var(--iv);outline-offset:-3px}
+.runbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding:14px 16px;border-top:1px solid var(--line);align-items:center}
+.readouts{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-end;background:#13201B;border-radius:12px;padding:10px 16px;box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+.readout{display:grid;gap:2px;text-align:right}
+.readout b{font:500 26px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:#7CF0B5;text-shadow:0 0 8px rgba(124,240,181,.35)}
+.readout span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8FA79C}
+.readout.dv b{color:#FFB46B;text-shadow:0 0 8px rgba(255,180,107,.35);display:inline-block}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.tapbtn{display:none;width:100%;padding:16px;font-size:17px;background:var(--dv);border-color:var(--dv);color:#fff}
+.tapbtn.show{display:block}
+.status{padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);min-height:44px}
+/* variables */
+.vars{display:grid;gap:10px}
+.var{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.var.isiv{border-color:var(--iv);box-shadow:0 0 0 2px var(--iv-soft)}
+.var .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.var .name{font-weight:600}
+.var .val{font:500 14px/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.var input[type=range]{width:100%;accent-color:var(--iv)}
+.var.locked input,.var.locked select{opacity:.5}
+.var select{font:500 14px var(--f-body);padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.lock{font-size:12px;padding:5px 9px;border-radius:8px}
+.hint{font-size:13px;color:var(--muted)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}
+.switch span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+span{background:var(--leaf)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:3px solid var(--iv);outline-offset:2px}
+.group-label{font:600 12px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+/* fairness */
+.fair{display:grid;gap:6px}
+.flag{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:10px}
+.flag.bad{background:var(--warn-soft);color:var(--warn)} .flag.good{background:var(--ok-soft);color:var(--ok)}
+/* results */
+.results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.results{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+th{background:var(--cv-soft);font-weight:600}
+th.ivh{background:var(--iv-soft);color:var(--iv)} th.dvh{background:var(--dv-soft);color:var(--dv)}
+td.mean{font-weight:700;color:var(--dv)}
+td.note{font-size:12px;color:var(--warn);text-align:left}
+tr.control td:first-child{color:var(--leaf);font-weight:600}
+.empty{color:var(--muted);font-size:14px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+svg[aria-label$="graph"] text,svg[aria-label="Graph of results"] text{fill:var(--muted);font:12px var(--f-body)}
+svg .axis{stroke:var(--muted)}
+svg .grid{stroke:var(--line)}
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:grid;gap:14px;padding-top:6px}
+.hyp{font-size:16px;line-height:2.3}
+.hyp select{font:600 15px var(--f-body);padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+.hyp .k{font-weight:700;color:var(--leaf)}
+.fb{padding:12px 14px;border-radius:10px;font-size:14px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.bad{background:var(--warn-soft);color:var(--warn)} .fb.info{background:var(--iv-soft);color:var(--iv)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.q p.stem{font-weight:600}
+.q .opts{display:grid;gap:6px}
+.q .opts button{text-align:left;line-height:1.35;font-weight:500;padding:9px 11px}
+.q .opts button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.q .opts button.wrong{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.q .why{font-size:14px;color:var(--muted)}
+.score{font:600 14px var(--f-body);color:var(--muted)}
+.sci{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sci .q p{font-weight:400}
+.eq{font:500 14px/1.6 var(--f-mono);background:var(--leaf-soft);color:var(--leaf);padding:10px 12px;border-radius:10px;overflow-x:auto}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);padding:10px 12px;border-radius:10px;font-size:14px}
+.confirm.show{display:flex}
+.howto summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary .chev{font:600 13px var(--f-body);color:var(--muted)}
+.howto[open] summary .chev::after{content:"Hide"} .howto:not([open]) summary .chev::after{content:"Show"}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;padding:0;list-style:none;counter-reset:st}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:12px;border-radius:12px;background:var(--leaf-soft)}
+.steps li::before{counter-increment:st;content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;font:700 15px var(--f-display)}
+.steps .t{display:block;font-family:var(--f-display);font-weight:700;font-size:15px;margin-bottom:2px}
+.steps p{font-size:14px;color:var(--ink)}
+.tips{margin-top:12px;font-size:14px;color:var(--muted)}
+.progress{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chk{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--cv-soft);color:var(--muted)}
+.chk::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.chk.done{background:var(--ok-soft);color:var(--ok)} .chk.done::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ok-soft)}
+.bar{height:8px;border-radius:999px;background:var(--cv-soft);overflow:hidden;margin-top:10px} .bar i{display:block;height:100%;background:var(--leaf);transition:width .4s}
+.report{display:grid;gap:16px}
+.report section{display:grid;gap:6px}
+.report h4{font:600 13px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--leaf);margin:0}
+.report ol,.report ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.report textarea{width:100%;min-height:130px;font:15px/1.5 var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.model{border:1px dashed var(--leaf);border-radius:12px;padding:12px 14px;background:var(--leaf-soft)}
+.done-banner{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+.teacher{display:grid;gap:16px}
+.teacher textarea{width:100%;min-height:120px;font:13px/1.45 var(--f-mono);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font:600 26px/1.1 var(--f-display)}
+.stat span{font-size:13px;color:var(--muted)}
+.send{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.btnlink{display:inline-flex;align-items:center;font:600 14px/1 var(--f-body);border-radius:10px;padding:10px 14px;text-decoration:none;border:1px solid var(--leaf)}
+.btnlink.primary{background:var(--leaf);color:#fff}
+.send input{font:15px var(--f-body);padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:320px;width:100%}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:13px}
+.foot a{color:var(--iv);font-weight:600}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--warn);font-weight:700}
+.namebox{font:15px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;max-width:320px}
+.btnlink[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+.nextbar button{background:var(--leaf);border-color:var(--leaf);color:#fff;padding:8px 14px}
+.nextbar[hidden]{display:none}
+#labView{padding-bottom:110px}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--iv)}100%{box-shadow:0 0 0 0 transparent}}
+.stepper{display:flex;gap:6px;flex-wrap:wrap}
+.stepper button{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;font-weight:600}
+.stepper button .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cv-soft);color:var(--muted);font:700 13px var(--f-display)}
+.stepper button.done .n{background:var(--ok);color:#fff}
+.stepper button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stepper button[aria-current="step"] .n{background:var(--leaf);color:#fff}
+.intro{display:grid;gap:6px;border-color:var(--leaf);background:var(--leaf-soft)}
+.intro h2{font-size:24px}
+.intro p{font-size:16px;max-width:75ch}
+.ivcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.ivcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ivcards button{display:grid;gap:4px;text-align:left;padding:16px;border-radius:14px;border:2px solid var(--line);line-height:1.3}
+.ivcards button b{font:700 17px var(--f-display)}
+.ivcards button span{font-weight:400;color:var(--muted)}
+.ivcards button[aria-pressed="true"]{border-color:var(--iv);background:var(--iv-soft)}
+.ivcards button[aria-pressed="true"] b{color:var(--iv)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-step]{display:none}
+[data-step].on{display:block}
+section.main[data-step].on{display:grid}
+.nexttxt{flex:1 1 300px;max-width:640px;text-align:center}
+@media (max-width:640px){.nextbar{gap:8px;font-size:13px}.nexttxt{order:-1;flex-basis:100%;max-width:none}}
+.nextbar .ghost{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.4)}
+.roles2{display:grid;gap:8px;margin-top:6px;font-size:15px}
+.roles2>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.concl{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:14px}
+.concl .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.concl .score{font:700 20px var(--f-display)}
+.concl blockquote{margin:0;padding:10px 12px;border-radius:10px;background:var(--cv-soft);font-size:15px;white-space:pre-wrap}
+.crit{display:flex;flex-wrap:wrap;gap:6px}
+.crit button{font-size:13px;padding:6px 10px;border-radius:999px;font-weight:600}
+.crit button.met{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.crit button.miss{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.fbk{font-size:15px;padding:10px 12px;border-radius:10px;background:var(--iv-soft);color:var(--ink)}
+.fbk textarea{width:100%;min-height:60px;font:15px/1.45 var(--f-body);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:640px){.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.photos figure{margin:0;display:grid;gap:6px;align-content:start}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.photos figcaption{font-size:12px;line-height:1.35;color:var(--muted)}
+.ivicon{display:block;width:120px;height:80px;margin-bottom:4px}
+.ivicon svg{width:100%;height:100%}
+.credits{font-size:12px;color:var(--muted)}
+.photos figure,.figrow figure{cursor:zoom-in}
+.photos figure:focus-visible{outline:3px solid var(--iv);outline-offset:3px;border-radius:12px}
+.zoom{position:fixed;inset:0;z-index:40;background:rgba(10,20,16,.82);display:grid;place-items:center;padding:24px;cursor:zoom-out}
+.zoom .box{max-width:min(960px,94vw);display:grid;gap:10px}
+.zoom img,.zoom svg{width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:12px;background:#fff}
+.zoom p{color:#fff;font-size:15px;margin:0}
+.prompts{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.prompts li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 11px;border:1px solid var(--line);border-radius:10px}
+.prompts li .pt{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);font-weight:700;color:#fff}
+.prompts li.met{background:var(--ok-soft);border-color:var(--ok)}
+.prompts li.met .pt{background:var(--ok);border-color:var(--ok)}
+.prompts li b{font-weight:600}
+.ghostbtn{font-size:13px;padding:6px 10px;white-space:nowrap}
+@media (max-width:560px){.prompts li{grid-template-columns:26px minmax(0,1fr)}.prompts li .ghostbtn{grid-column:2;justify-self:start}}
+.flagnote{font-size:14px;font-weight:600;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:8px;margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* ---- additions for the virtual labs ---- */
+svg.graph text{fill:var(--muted);font:12px var(--f-body)}
+.hub{font:600 13px var(--f-body);color:var(--iv);text-decoration:none}
+.hub:hover{text-decoration:underline}
+.lvl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);max-width:860px}
+.lvl .dots{display:inline-flex;gap:4px}.lvl .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}.lvl .dots i.on{background:var(--leaf)}
+.lvl b{font-family:var(--f-display);font-size:15px}
+.ta{width:100%;font:15px/1.5 var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.ta:focus-visible{outline:3px solid var(--iv);outline-offset:1px}
+.lab-lbl{display:block;margin-top:4px}
+.checklist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.checklist li{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;background:var(--cv-soft);color:var(--muted)}
+.checklist li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
+.checklist li.met{background:var(--ok-soft);color:var(--ok)}.checklist li.met::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ok-soft)}
+.predq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.predq select,.vq select{font:500 14px var(--f-body);padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+.selfchk summary{cursor:pointer;font-weight:600;color:var(--leaf)}
+.selfchk ul{margin:6px 0 0;padding-left:20px}
+.gate{display:grid;gap:10px;border:1px dashed var(--iv);border-radius:12px;padding:14px;background:var(--iv-soft)}
+.gatebtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.gatebtns button{display:grid;gap:4px;text-align:left;border-radius:12px;padding:12px;line-height:1.3}
+.gatebtns button span{font-weight:400;font-size:13px;color:var(--muted)}
+.vq{display:grid;gap:12px}.vq label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-top:8px}
+.cvopt{display:flex !important;gap:8px;align-items:flex-start;font-weight:400 !important;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.cvopt input{margin-top:3px;accent-color:var(--iv)}
+.morder{list-style:none;counter-reset:mo;margin:0;padding:0 !important;display:grid;gap:6px}
+.morder li{counter-increment:mo;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.morder li::before{content:counter(mo);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--cv-soft);font:700 13px var(--f-display)}
+.mbtns{display:flex;gap:4px}.mbtns button{padding:6px 9px;font-size:14px}
+.bench .ctrlrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:8px 11px;border-radius:999px;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--iv);border-color:var(--iv);color:#fff}
+.stage{position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kbd{font:500 12px var(--f-mono);padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--cv-soft)}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.figrow figure{margin:0;display:grid;gap:6px;align-content:start;cursor:zoom-in}
+.figrow figure svg{width:100%;height:auto;border-radius:12px;display:block;background:#fff;border:1px solid var(--line)}
+.figrow figcaption{font-size:12px;line-height:1.35;color:var(--muted)}
+.factbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
+.factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Blood Glucose Lab: virtual oral glucose tolerance test (Unit 1 AoS2, homeostasis: blood glucose, type 1 diabetes, hypoglycaemia). Level 4. */
+(function(){
+const U = () => window.Core;
+const GROUPS = ['none','t1','t1i'], GN = { none:'No diabetes', t1:'Type 1 diabetes, no insulin', t1i:'Type 1 diabetes, insulin injected' };
+const GC = { none:'#18794E', t1:'#C2600F', t1i:'#2563C9' };
+const VALS = { group:GROUPS, dose:[0,25,50,75,100], ex:[0,10,20,30,40] };
+const S = { iv:'group', group:'none', dose:75, ex:0, n:3, interval:30, fasted:true, rest:true, calib:true, results:[], running:false };
+const view = { t:0, phase:'idle', curves:[], active:0, drop:0 };
+const TIMES = iv => Array.from({ length: 180/S.interval + 1 }, (_,i) => i*S.interval);
+
+/* ---------- model ---------- */
+function person(){ return { b: U().gauss()*0.35, a: 1 + U().gauss()*0.15, tp: 40 + U().gauss()*7, k: Math.max(0.5, 1 + U().gauss()*0.3) }; }
+function bgl(st, p, t){
+  const dose = st.dose, fast = st.fasted ? 0 : 1.4;
+  let g;
+  if(st.group === 't1'){ g = 9.5 + p.b*2 + fast + 10*(dose/75)*p.a*(1-Math.exp(-t/50)) - 0.01*t; }
+  else if(st.group === 't1i'){ g = 7.5 + p.b*1.5 + fast + 4.5*(dose/75)*p.a*(t/50)*Math.exp(1-t/50) - 3.6*p.k*(1-Math.exp(-t/80)); }
+  else { const A = 3.2*(1-Math.exp(-dose/60))/(1-Math.exp(-75/60)) * p.a * (1 - 0.45*(1-Math.exp(-st.ex/20))); const tp = p.tp * (1 - 0.15*(1-Math.exp(-st.ex/20)));
+    g = 5.0 + p.b + fast*0.6 + A*(t/tp)*Math.exp(1-t/tp) - (dose>0 ? 0.45*p.a*Math.max(0,(t-90)/90)*Math.exp(-(t-90)/120) : 0); }
+  if(!st.rest && st.iv !== 'ex') g -= 0.6*(1-Math.exp(-t/40))*(st.group==='none'?1:0.4);
+  return Math.max(2.2, g);
+}
+function reading(st, p, t){ return Math.max(1.5, +(bgl(st, p, t) + U().gauss()*0.15 + (st.calib ? 0 : 1.0)).toFixed(1)); }
+function dvOf(iv, pts){ if(iv === 'group'){ const r = pts.find(q => q[0] === 120); return r ? r[1] : pts[pts.length-1][1]; } return Math.max(...pts.map(q => q[1])); }
+
+/* ---------- drawing ---------- */
+const W = 900, H = 520; let cv, ctx;
+const GX0 = 470, GX1 = 878, GY0 = 50, GY1 = 452, TMAX = 180, YMAX = 22;
+const X = t => GX0 + t/TMAX*(GX1-GX0), Y = g => GY1 - g/YMAX*(GY1-GY0);
+const dark = () => U().css('--panel').toLowerCase() !== '#ffffff';
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawPerson(x, y, active, label, col){ const D = dark(); ctx.save();
+  ctx.fillStyle = D?'#2A3A33':'#D7E0DB'; rr(x-30, y+20, 60, 70, 10); ctx.fill();
+  ctx.fillStyle = col; ctx.globalAlpha = active || view.phase!=='run' ? 1 : 0.45; ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x-28, y+66); ctx.quadraticCurveTo(x-28, y+22, x, y+22); ctx.quadraticCurveTo(x+28, y+22, x+28, y+66); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1; if(active){ ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y+30, 44, 0, Math.PI*2); ctx.globalAlpha = 0.25; ctx.stroke(); ctx.globalAlpha = 1; }
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '700 12px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, x, y+104); ctx.restore(); }
+function drawMeter(x, y, val){ const D = dark(); ctx.save();
+  ctx.fillStyle = D?'#C9D3CE':'#2F3B36'; rr(x, y, 120, 150, 22); ctx.fill(); ctx.fillStyle = '#13201B'; rr(x+14, y+18, 92, 56, 8); ctx.fill();
+  const hypo = val != null && val < 4, hi = val != null && val > 11.1;
+  ctx.fillStyle = hypo ? '#FF8A80' : hi ? '#FFB46B' : '#7CF0B5'; ctx.font = '500 28px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(val==null ? '--.-' : val.toFixed(1), x+60, y+54);
+  ctx.fillStyle = '#8FA79C'; ctx.font = '600 9px Inter, system-ui'; ctx.fillText('mmol/L', x+60, y+68);
+  ctx.fillStyle = D?'#5B6B64':'#9AA5A0'; rr(x+40, y+150, 40, 34, 4); ctx.fill(); ctx.fillStyle = '#E8E2D0'; ctx.fillRect(x+48, y+150, 24, 30);
+  if(view.drop > 0){ ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(x+60, y+194 + (1-view.drop)*6, 5*view.drop, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '600 11px Inter, system-ui'; ctx.fillText('glucometer', x+60, y+102); if(!S.calib){ ctx.fillStyle = '#D9382A'; ctx.fillText('not calibrated', x+60, y+118); }
+  ctx.restore(); }
+function drawChart(){
+  const D = dark(), ink = D?'#E6EFEA':'#16231E', mut = D?'#9AAEA5':'#5B6B64', grid = D?'#2A3A33':'#D7E0DB';
+  ctx.save(); ctx.fillStyle = D?'#17221E':'#FFFFFF'; rr(GX0-50, GY0-34, GX1-GX0+62, GY1-GY0+82, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(24,121,78,.10)'; ctx.fillRect(GX0, Y(7.8), GX1-GX0, Y(4)-Y(7.8));
+  ctx.fillStyle = mut; ctx.font = '500 10px Inter, system-ui'; ctx.textAlign = 'left'; ctx.fillText('typical healthy range', GX0+6, Y(7.8)+12);
+  ctx.strokeStyle = grid; ctx.lineWidth = 1; for(let g=0; g<=YMAX; g+=4){ ctx.beginPath(); ctx.moveTo(GX0, Y(g)); ctx.lineTo(GX1, Y(g)); ctx.stroke(); ctx.fillStyle = mut; ctx.textAlign = 'right'; ctx.fillText(g, GX0-6, Y(g)+4); }
+  for(let t=0; t<=TMAX; t+=30){ ctx.fillStyle = mut; ctx.textAlign = 'center'; ctx.fillText(t, X(t), GY1+16); }
+  ctx.setLineDash([5,4]); ctx.strokeStyle = '#D9382A'; ctx.beginPath(); ctx.moveTo(GX0, Y(4)); ctx.lineTo(GX1, Y(4)); ctx.stroke(); ctx.strokeStyle = '#C2600F'; ctx.beginPath(); ctx.moveTo(GX0, Y(11.1)); ctx.lineTo(GX1, Y(11.1)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#D9382A'; ctx.textAlign = 'right'; ctx.fillText('hypoglycaemia below 4.0', GX1-4, Y(4)+13); ctx.fillStyle = '#C2600F'; ctx.fillText('diabetes threshold at 2 h: 11.1', GX1-4, Y(11.1)-5);
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(GX0, GY0); ctx.lineTo(GX0, GY1); ctx.lineTo(GX1, GY1); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = '600 12px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Time after glucose drink (min)', (GX0+GX1)/2, GY1+34);
+  ctx.save(); ctx.translate(GX0-38, (GY0+GY1)/2); ctx.rotate(-Math.PI/2); ctx.fillText('Blood glucose (mmol/L)', 0, 0); ctx.restore();
+  // curves
+  view.curves.forEach((c, i) => { const pts = c.pts.filter(q => q[0] <= view.t + 1e-6); if(!pts.length) return; ctx.strokeStyle = c.col; ctx.globalAlpha = i === view.active || view.phase==='idle' ? 1 : 0.55; ctx.lineWidth = 2.2;
+    ctx.beginPath(); pts.forEach((q,j) => j ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.stroke();
+    pts.forEach(q => { ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 3.5, 0, Math.PI*2); ctx.fillStyle = q[1] < 4 ? '#D9382A' : c.col; ctx.fill(); });
+    const lq = pts[pts.length-1]; ctx.globalAlpha = 1; ctx.fillStyle = c.col; ctx.font = '700 10px Inter, system-ui'; ctx.textAlign = 'left'; if(view.t >= TMAX-1 || i===view.active) ctx.fillText('P'+(i+1), X(lq[0])+5, Y(lq[1])+3); });
+  ctx.globalAlpha = 1;
+  if(view.phase === 'run'){ ctx.strokeStyle = 'rgba(37,99,201,.5)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(X(view.t), GY0); ctx.lineTo(X(view.t), GY1); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle = ink; ctx.font = '700 13px Inter, system-ui'; ctx.textAlign = 'left'; ctx.fillText(condLabel(), GX0, GY0-14);
+  ctx.restore();
+}
+function condLabel(){ return S.iv==='group' ? GN[S.group] : S.iv==='dose' ? `${S.dose} g glucose drink` : `${S.ex} min of exercise after a 75 g drink`; }
+function drawScene(){
+  const D = dark(); ctx.clearRect(0,0,W,H);
+  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0, D?'#16211D':'#EAF0EC'); g.addColorStop(1, D?'#101814':'#DCE6E0'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  const col = S.iv==='group' ? GC[S.group] : '#2563C9';
+  for(let i=0;i<S.n;i++){ const x = 54 + (i%3)*118, y = 52 + Math.floor(i/3)*150; drawPerson(x+18, y, i===view.active && view.phase==='run', 'P'+(i+1), col); }
+  const cur = view.curves[view.active]; let val = null; if(cur){ const pts = cur.pts.filter(q=>q[0] <= view.t+1e-6); if(pts.length) val = pts[pts.length-1][1]; }
+  drawMeter(300, 300, val);
+  ctx.save(); ctx.fillStyle = D?'rgba(23,34,30,.92)':'rgba(255,255,255,.92)'; rr(20, 340, 262, 128, 12); ctx.fill(); ctx.strokeStyle = D?'#2A3A33':'#D7E0DB'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '700 13px Inter, system-ui'; ctx.textAlign = 'left'; ctx.fillText('Ethics checklist', 34, 362);
+  ['Informed consent given','Free to withdraw at any time','Numbered, not named','Plan to treat hypoglycaemia'].forEach((t,i) => { ctx.fillStyle = '#18794E'; ctx.beginPath(); ctx.arc(42, 382+i*22, 7, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(38.5, 382+i*22); ctx.lineTo(41, 385+i*22); ctx.lineTo(45.5, 379+i*22); ctx.stroke(); ctx.fillStyle = D?'#C9D3CE':'#33413B'; ctx.font = '500 12px Inter, system-ui'; ctx.fillText(t, 56, 386+i*22); });
+  ctx.restore();
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '600 12px Inter, system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(`${S.fasted?'Fasted overnight':'Not fasted'} · ${S.rest||S.iv==='ex'?'Resting':'Walking around'} · sampling every ${S.interval} min`, 24, 496);
+  drawChart();
+}
+
+/* ---------- loop ---------- */
+let job = null, last = 0;
+function loop(now){ const dt = Math.min(0.05, (now-(last||now))/1000); last = now; if(view.drop > 0) view.drop = Math.max(0, view.drop - dt*1.5);
+  if(job && view.phase === 'run'){ const prev = view.t; view.t = Math.min(TMAX, view.t + dt*(U().reduced()?400:38));
+    if(Math.floor(prev/S.interval) !== Math.floor(view.t/S.interval)){ view.drop = 1; view.active = (view.active+1) % S.n; }
+    setRead(); if(view.t >= TMAX){ job.done(); } }
+  drawScene(); requestAnimationFrame(loop); }
+function setRead(){ const a = document.getElementById('bgT'); if(!a) return; a.textContent = Math.round(view.t) + ' min';
+  const cur = view.curves[view.active]; const pts = cur ? cur.pts.filter(q=>q[0]<=view.t+1e-6) : []; document.getElementById('bgG').textContent = pts.length ? pts[pts.length-1][1].toFixed(1) : '--';
+  document.getElementById('bgP').textContent = 'P' + (view.active+1); }
+function snap(){ return { group:S.group, dose:S.dose, ex:S.ex, n:S.n, interval:S.interval, fasted:S.fasted, rest:S.rest, calib:S.calib }; }
+function runTest(){
+  if(S.running) return; S.running = true; setBtns(); U().changed();
+  const st = { ...S }, times = TIMES(); view.curves = Array.from({ length:S.n }, () => { const p = person(); return { p, col: S.iv==='group' ? GC[S.group] : '#2563C9', pts: times.map(t => [t, reading(st, p, t)]) }; });
+  view.t = 0; view.active = 0; view.phase = 'run'; view.drop = 1;
+  U().status(`Test running: ${S.n} participant${S.n>1?'s':''} drank the glucose solution at 0 min. A finger-prick blood sample is taken every ${S.interval} minutes.`);
+  job = { done: () => { job = null; view.phase = 'idle'; S.running = false; setBtns();
+    const vals = view.curves.map(c => dvOf(S.iv, c.pts)); const hypos = view.curves.map((c,i)=>c.pts.some(q=>q[1]<4)?i+1:0).filter(Boolean);
+    record(vals, view.curves.map(c=>c.pts), hypos);
+    U().status(`Test finished. ${S.iv==='group'?'2-hour':'Peak'} blood glucose: ${vals.map((v,i)=>'P'+(i+1)+' '+v).join(', ')} mmol/L.` + (hypos.length ? ` Warning: ${hypos.map(h=>'P'+h).join(', ')} became hypoglycaemic (below 4.0 mmol/L). In a real study the test would stop and they would be given glucose straight away.` : ''));
+    U().changed(); } };
+}
+function setBtns(){ const b = document.getElementById('bgRun'); if(b) b.disabled = S.running; }
+function record(vals, curves, hypos){ const key = S[S.iv]; let row = S.results.find(r => r.v === key);
+  if(!row){ row = { v:key }; S.results.push(row); } Object.assign(row, { trials:vals, curves, snap:snap(), hypos }); }
+
+/* ---------- controls ---------- */
+function wireCtrls(){
+  const el = document.getElementById('ctrlCard'), iv = S.iv;
+  const ivBlock = iv==='group' ? `<div class="var isiv"><div class="top"><span class="name">Participant group <span class="pill iv">IV</span></span></div><div class="chips" data-ch="group">${GROUPS.map(g=>`<button data-v="${g}" aria-pressed="${g===S.group}">${GN[g]}</button>`).join('')}</div><div class="hint">Participants with type 1 diabetes manage it with insulin. In the "insulin injected" group they inject rapid-acting insulin with the drink.</div></div>`
+    : iv==='dose' ? `<div class="var isiv"><div class="top"><span class="name">Glucose in the drink <span class="pill iv">IV</span></span><span class="val">${S.dose} g</span></div><div class="chips" data-ch="dose">${VALS.dose.map(v=>`<button data-v="${v}" aria-pressed="${v===S.dose}">${v} g</button>`).join('')}</div><div class="hint">0 g is plain water. Participants do not have diabetes.</div></div>`
+    : `<div class="var isiv"><div class="top"><span class="name">Exercise after the drink <span class="pill iv">IV</span></span><span class="val">${S.ex} min</span></div><div class="chips" data-ch="ex">${VALS.ex.map(v=>`<button data-v="${v}" aria-pressed="${v===S.ex}">${v} min</button>`).join('')}</div><div class="hint">Brisk walking on a treadmill, starting 15 minutes after a 75 g drink. Participants do not have diabetes.</div></div>`;
+  el.innerHTML = `<h2>Variables</h2>${ivBlock}
+    <div class="group-label">Your design decisions</div>
+    <div class="var"><div class="top"><span class="name">Participants per condition</span><span class="val" id="v-n">${S.n}</span></div><input type="range" id="in-n" min="1" max="5" step="1" value="${S.n}" aria-label="Participants per condition"><div class="hint">Each participant is like one trial.</div></div>
+    <div class="var"><div class="top"><span class="name">Blood sample every</span></div><div class="chips" data-ch="interval">${[15,30].map(v=>`<button data-v="${v}" aria-pressed="${v===S.interval}">${v} min</button>`).join('')}</div><div class="hint">More samples give a more detailed curve but mean more finger pricks.</div></div>
+    ${iv!=='dose'?`<div class="var"><div class="top"><span class="name">Glucose in the drink</span><span class="val" id="v-dose">${S.dose} g</span></div><div class="chips" data-ch="dose">${[50,75].map(v=>`<button data-v="${v}" aria-pressed="${v===S.dose}">${v} g</button>`).join('')}</div></div>`:''}
+    <div class="group-label">Could sneak in (extraneous variables)</div>
+    <div class="var"><div class="toggle"><div><div class="name">Participants fasted overnight</div><div class="hint">A recent meal raises the starting blood glucose.</div></div><label class="switch"><input type="checkbox" id="in-fasted" ${S.fasted?'checked':''} aria-label="Fasted overnight"><span></span></label></div></div>
+    ${iv!=='ex'?`<div class="var"><div class="toggle"><div><div class="name">Participants rest during the test</div><div class="hint">Walking around uses glucose in the muscles.</div></div><label class="switch"><input type="checkbox" id="in-rest" ${S.rest?'checked':''} aria-label="Rest during test"><span></span></label></div></div>`:''}
+    <div class="var"><div class="toggle"><div><div class="name">Glucometer calibrated</div><div class="hint">Checked against a control solution of known concentration.</div></div><label class="switch"><input type="checkbox" id="in-calib" ${S.calib?'checked':''} aria-label="Glucometer calibrated"><span></span></label></div></div>`;
+  el.querySelectorAll('[data-ch]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { if(S.running) return; const k = g.dataset.ch; S[k] = k==='group' ? b.dataset.v : +b.dataset.v; wireCtrls(); clearView(); U().changed(); }));
+  document.getElementById('in-n').oninput = e => { S.n = +e.target.value; document.getElementById('v-n').textContent = S.n; clearView(); U().changed(); };
+  ['fasted','rest','calib'].forEach(k => { const x = document.getElementById('in-'+k); if(x) x.onchange = e => { S[k] = e.target.checked; U().changed(); }; });
+}
+function clearView(){ if(S.running) return; const row = S.results.find(r => r.v === S[S.iv]); view.curves = row ? row.curves.map(pts => ({ pts, col: S.iv==='group'?GC[S.group]:'#2563C9' })) : []; view.t = TMAX; view.phase = 'idle'; view.active = 0; }
+
+/* ---------- fairness and stats ---------- */
+function refSnap(){ const r = S.results[0]; return r ? r.snap : null; }
+function rowIssues(row){ const ref = refSnap(); if(!ref) return []; const out = [], sn = row.snap;
+  if(S.iv !== 'dose' && sn.dose !== ref.dose) out.push(`glucose dose changed (${sn.dose} g instead of ${ref.dose} g)`);
+  if(sn.interval !== ref.interval) out.push(`sampling interval changed (${sn.interval} min instead of ${ref.interval} min)`);
+  if(sn.n !== ref.n) out.push(`different number of participants (${sn.n} instead of ${ref.n})`);
+  if(sn.n === 1) out.push('only one participant: you cannot tell whether the result is repeatable');
+  if(!sn.fasted) out.push('participants had not fasted: their starting blood glucose was higher');
+  if(!sn.rest && S.iv !== 'ex') out.push('participants were walking around: exercise lowered their blood glucose');
+  if(!sn.calib) out.push('glucometer not calibrated: readings may be consistently too high or too low (systematic error)');
+  if(S.iv !== 'group' && sn.interval === 30) out.push('sampling every 30 min may miss the true peak');
+  return out; }
+const order = v => S.iv==='group' ? GROUPS.indexOf(v) : v;
+const sorted = () => [...S.results].sort((a,b) => order(a.v) - order(b.v));
+const fmtV = (iv, v) => iv==='group' ? GN[v] : iv==='dose' ? v + ' g' : v + ' min';
+const ctrlVal = () => S.iv==='group' ? 'none' : 0;
+const DVL = iv => iv==='group' ? '2-hour blood glucose (mmol/L)' : 'Peak blood glucose (mmol/L)';
+
+const ICONS = {
+  group:`<svg viewBox="0 0 120 80" aria-hidden="true">${[['#18794E',22],['#C2600F',60],['#2563C9',98]].map(([c,x])=>`<circle cx="${x}" cy="22" r="10" fill="${c}"/><path d="M${x-16} 58 q0 -26 16 -26 q16 0 16 26z" fill="${c}"/>`).join('')}<path d="M8 72 h104" stroke="#9AA5A0" stroke-width="2"/></svg>`,
+  dose:`<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M20 14 h30 l-4 58 h-22z" fill="#E8F4FA" stroke="#7FA0AC" stroke-width="2"/><path d="M22 40 h26 l-2 32 h-22z" fill="#FFE9A6"/><text x="35" y="62" font-size="10" font-family="Inter,Arial" font-weight="700" text-anchor="middle" fill="#8C6D1F">75 g</text><path d="M64 66 L76 46 L88 30 L100 40 L112 56" stroke="#2563C9" stroke-width="2.5" fill="none"/><circle cx="88" cy="30" r="3.5" fill="#2563C9"/></svg>`,
+  ex:`<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="60" width="72" height="8" rx="4" fill="#5B6B64"/><circle cx="46" cy="16" r="7" fill="#2563C9"/><path d="M46 24 L42 42 L32 58 M42 42 L54 56 M44 30 L30 36 M44 30 L58 34" stroke="#2563C9" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M90 30 L100 52 L110 44" stroke="#18794E" stroke-width="2.5" fill="none"/><text x="100" y="72" font-size="9" font-family="Inter,Arial" text-anchor="middle" fill="#5B6B64">lower peak?</text></svg>`,
+};
+const MEET = `<h2 id="meet-h">Keeping blood glucose in balance</h2>
+<p class="hint" style="margin-top:4px">Your cells need a steady supply of glucose for cellular respiration, so your body keeps blood glucose between about 4 and 8 mmol/L. This is <b>homeostasis</b>. When blood glucose rises after a meal, beta cells in the <b>pancreas</b> release <b>insulin</b>, which causes liver and muscle cells to take up glucose and store it as glycogen. When blood glucose falls, alpha cells release <b>glucagon</b>, which causes the liver to break glycogen down and release glucose. This is <b>negative feedback</b>: the response reverses the change. In an <b>oral glucose tolerance test</b>, a fasting person drinks a glucose solution and their blood glucose is measured for the next few hours. Click a picture to see it larger.</p>
+<div class="figrow">
+<figure><svg viewBox="0 0 420 270" role="img" aria-label="Negative feedback loop for blood glucose"><rect width="420" height="270" fill="#fff"/><defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#455A64"/></marker></defs>
+<rect x="140" y="118" width="140" height="34" rx="17" fill="#E3F4EA" stroke="#18794E" stroke-width="2"/><text x="210" y="140" text-anchor="middle" font-size="13" font-family="Inter,Arial" font-weight="700" fill="#18794E">4–8 mmol/L</text>
+${[['Blood glucose rises (after a meal)',210,26,'#C2600F'],['Beta cells in pancreas release insulin',360,80,'#C2600F'],['Liver and muscle take up glucose, store glycogen',360,200,'#C2600F'],['Blood glucose falls',210,250,'#2563C9'],['Alpha cells in pancreas release glucagon',60,200,'#2563C9'],['Liver breaks down glycogen, releases glucose',60,80,'#2563C9']].map(([t,x,y,c])=>{const words=t.split(' ');const l1=[],l2=[];words.forEach(w=>{(l1.join(' ').length<18?l1:l2).push(w)});return `<rect x="${x-62}" y="${y-20}" width="124" height="40" rx="8" fill="#fff" stroke="${c}" stroke-width="1.6"/><text x="${x}" y="${y-4}" text-anchor="middle" font-size="10" font-family="Inter,Arial" fill="#1F2D28">${l1.join(' ')}</text><text x="${x}" y="${y+10}" text-anchor="middle" font-size="10" font-family="Inter,Arial" fill="#1F2D28">${l2.join(' ')}</text>`}).join('')}
+<path d="M272 30 Q330 36 350 58" stroke="#455A64" fill="none" marker-end="url(#ga)"/><path d="M362 102 V176" stroke="#455A64" fill="none" marker-end="url(#ga)"/><path d="M330 220 Q290 245 274 246" stroke="#455A64" fill="none" marker-end="url(#ga)"/><path d="M148 246 Q110 240 82 222" stroke="#455A64" fill="none" marker-end="url(#ga)"/><path d="M60 178 V104" stroke="#455A64" fill="none" marker-end="url(#ga)"/><path d="M80 58 Q110 34 146 30" stroke="#455A64" fill="none" marker-end="url(#ga)"/></svg><figcaption>Negative feedback: insulin lowers high blood glucose and glucagon raises low blood glucose, keeping it within a narrow range.</figcaption></figure>
+<figure><svg viewBox="0 0 420 270" role="img" aria-label="Typical glucose tolerance curves"><rect width="420" height="270" fill="#fff"/><rect x="50" y="${230-7.8*9}" width="350" height="${3.8*9}" fill="rgba(24,121,78,.12)"/>${[0,4,8,12,16,20].map(g=>`<text x="44" y="${234-g*9}" text-anchor="end" font-size="10" font-family="Inter,Arial" fill="#5B6B64">${g}</text>`).join('')}<path d="M50 30 V230 H400" stroke="#1F2D28" fill="none"/>${[0,30,60,90,120,150,180].map(t=>`<text x="${50+t*350/180}" y="246" text-anchor="middle" font-size="10" font-family="Inter,Arial" fill="#5B6B64">${t}</text>`).join('')}
+<polyline points="${[0,15,30,45,60,90,120,150,180].map(t=>{const g=5+3.2*(t/40)*Math.exp(1-t/40);return (50+t*350/180)+','+(230-g*9)}).join(' ')}" fill="none" stroke="#18794E" stroke-width="3"/><polyline points="${[0,15,30,45,60,90,120,150,180].map(t=>{const g=9.5+10*(1-Math.exp(-t/50))-0.01*t;return (50+t*350/180)+','+(230-g*9)}).join(' ')}" fill="none" stroke="#C2600F" stroke-width="3"/>
+<text x="230" y="264" text-anchor="middle" font-size="11" font-family="Inter,Arial" fill="#1F2D28">Time after glucose drink (min)</text><text x="400" y="${230-7*9}" text-anchor="end" font-size="11" font-family="Inter,Arial" font-weight="700" fill="#18794E">no diabetes</text><text x="400" y="${230-19*9}" text-anchor="end" font-size="11" font-family="Inter,Arial" font-weight="700" fill="#C2600F">untreated type 1 diabetes</text></svg><figcaption>Typical results. Without insulin, glucose cannot be taken up by cells efficiently, so blood glucose stays high.</figcaption></figure>
+</div>
+<div class="factbox"><div><b>Type 1 diabetes</b>An autoimmune condition in which the immune system destroys the beta cells of the pancreas, so little or no insulin is made. It is managed with insulin injections or a pump.</div><div><b>Hypoglycaemia</b>Blood glucose below about 4 mmol/L. Symptoms include shakiness, sweating and confusion. It can happen if too much insulin is injected, and is treated with fast-acting glucose.</div><div><b>Why simulate it?</b>Testing people needs ethics approval, medical supervision, informed consent and many finger pricks, and it carries real risks such as hypoglycaemia. Here the participants are simulated.</div></div>`;
+
+window.LAB = {
+  id:'glucose', prefix:'BG1', level:4, title:'Blood Glucose Lab', hubLink:'./',
+  eyebrow:'VCE Biology · Unit 1 · AoS 2 · Homeostasis',
+  lead:'Run a virtual oral glucose tolerance test on simulated participants. Decide how many participants to test and how often to sample, then analyse how the body regulates blood glucose.',
+  footer:'participants and blood glucose readings are simulated with individual variation; no real people were tested',
+  meetHTML: MEET, defaultIV:'group',
+  ivs:{ group:{ name:'Participant group', blurb:'Compare people with and without type 1 diabetes', icon:ICONS.group }, dose:{ name:'Amount of glucose', blurb:'Change how much glucose is in the drink', icon:ICONS.dose }, ex:{ name:'Exercise', blurb:'Add exercise after the glucose drink', icon:ICONS.ex } },
+  ivPhrase: iv => ({ group:'participant group (no diabetes; type 1 diabetes without insulin; type 1 diabetes with insulin)', dose:'mass of glucose in the drink (g)', ex:'time spent exercising after the drink (min)' }[iv]),
+  ivShort: iv => ({ group:'the participant group', dose:'the amount of glucose', ex:'the amount of exercise' }[iv]),
+  dvPhrase: iv => iv==='group' ? 'blood glucose concentration 2 hours after the drink (mmol/L)' : 'peak blood glucose concentration (mmol/L)',
+  aim: iv => ({ group:'To investigate how type 1 diabetes and insulin treatment affect the regulation of blood glucose after a glucose drink.', dose:'To investigate the effect of the mass of glucose consumed on the peak blood glucose concentration of people without diabetes.', ex:'To investigate the effect of exercise after a glucose drink on the peak blood glucose concentration of people without diabetes.' }[iv]),
+  aimQ: iv => ({ group:'how did type 1 diabetes and insulin affect blood glucose regulation?', dose:'how did the mass of glucose affect the peak blood glucose?', ex:'how did exercise affect the peak blood glucose?' }[iv]),
+  cvList: iv => [iv!=='dose'?'mass of glucose in the drink':null, 'overnight fasting', iv!=='ex'?'participants resting':null, 'sampling interval', 'number of participants', 'calibrated glucometer'].filter(Boolean),
+  controlGroup: iv => iv==='group' ? 'participants without diabetes' : iv==='dose' ? 'a drink of plain water (0 g glucose)' : 'no exercise (0 min)',
+  varChoices: () => null,
+  hyp: iv => ({ dvs:[], ivs:[], because:[], whyWrong:[], expected:[], dirWhy:[],
+    pred: iv==='group' ? { q:'Compared with participants without diabetes, the 2-hour blood glucose of participants with untreated type 1 diabetes will be', opts:['higher','lower','about the same'], from:()=>0 } : { q: iv==='dose' ? 'As the mass of glucose increases, the peak blood glucose will' : 'As the time spent exercising increases, the peak blood glucose will', opts:['increase','decrease','stay the same'], from:()=>0 },
+    ivRe: iv==='group' ? /(type 1|diabet|insulin|participant|group)/i : iv==='dose' ? /(glucose (drink|dose|consumed|in the drink)|amount of glucose|mass of glucose|grams|\d+ ?g\b|sugar)/i : /(exercis|activity|walking|treadmill)/i,
+    dvRe:/(blood glucose|glucose (level|concentration)|blood sugar|BGL|mmol)/i,
+    reasonRe: iv==='ex' ? /(muscle|respiration|energy|ATP|take up|uptake|insulin|GLUT)/i : /(insulin|pancrea|beta cell|absorb|take up|liver|glycogen|negative feedback|homeosta)/i }),
+  mount(bench){
+    bench.innerHTML = `<canvas id="bgCanvas" width="900" height="520" tabindex="0" aria-label="Simulated participants, a glucometer and a live graph of blood glucose against time."></canvas>
+      <div class="runbar"><div class="btns"><button class="primary" id="bgRun">Run the test</button></div>
+      <div class="readouts"><div class="readout"><b id="bgT">0 min</b><span>time after drink</span></div><div class="readout"><b id="bgP">P1</b><span>participant</span></div><div class="readout dv"><b id="bgG">--</b><span>blood glucose mmol/L</span></div></div></div>
+      <div class="status" id="status" role="status" aria-live="polite">Choose a condition, the number of participants and the sampling interval, then press Run the test.</div>`;
+    cv = document.getElementById('bgCanvas'); ctx = cv.getContext('2d'); const DPR = Math.min(2, window.devicePixelRatio||1); cv.width = W*DPR; cv.height = H*DPR; ctx.scale(DPR, DPR);
+    document.getElementById('bgRun').onclick = runTest; requestAnimationFrame(loop);
+  },
+  setIV(iv, restoring){ if(!restoring){ S.results = []; S.group = 'none'; S.dose = 75; S.ex = 0; } S.iv = iv; if(iv==='dose' && !restoring) S.dose = 0; wireCtrls(); clearView(); },
+  getState: () => ({ ...S, running:false }), setState: o => Object.assign(S, o, { running:false }),
+  hasResults: () => S.results.length > 0, clear: () => { S.results = []; clearView(); },
+  running: () => S.running, runningText:'Test running: blood samples are being taken.',
+  stats(){ const rows = sorted(), need = S.iv==='group' ? 3 : 5; const issues = new Set(); rows.forEach(r => rowIssues(r).forEach(i => issues.add(i)));
+    const multi = rows.filter(r => r.trials.length >= 2);
+    return { progress:[[`${Math.min(rows.length,need)} of ${need} conditions tested`, rows.length>=need], ['Two or more participants per condition', rows.length>0 && multi.length===rows.length], ['Control included', rows.some(r=>r.v===ctrlVal())]], issues:[...issues], nValues: rows.length, enough: rows.length>=2, complete: rows.length>=need && rows.some(r=>r.v===ctrlVal()) }; },
+  enoughText:'test at least two conditions',
+  renderTable(el){ const rows = sorted(); if(!rows.length){ el.innerHTML = '<div class="empty">No results yet. Run a test and the results will appear here.</div>'; return; }
+    const n = Math.max(...rows.map(r=>r.trials.length)); const showIss = U().LV < 4 || U().C.dataChecked;
+    el.innerHTML = `<table><thead><tr><th class="ivh">${S.iv==='group'?'Participant group':S.iv==='dose'?'Glucose (g)':'Exercise (min)'}</th>${Array.from({length:n},(_,i)=>`<th>P${i+1}</th>`).join('')}<th class="dvh">Mean ${S.iv==='group'?'2-hour':'peak'} (mmol/L)</th>${showIss?'<th>Notes</th>':''}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.v===ctrlVal()?'control':''}"><td style="text-align:left">${S.iv==='group'?GN[r.v]:r.v}${r.v===ctrlVal()?' (control)':''}</td>${Array.from({length:n},(_,i)=>`<td>${r.trials[i]!=null?r.trials[i]+((r.hypos||[]).includes(i+1)?'†':''):''}</td>`).join('')}<td class="mean">${U().fmt(U().mean(r.trials))}</td>${showIss?`<td class="note">${rowIssues(r).join('; ')}</td>`:''}</tr>`).join('')}</tbody></table>${rows.some(r=>(r.hypos||[]).length)?'<p class="hint">† This participant became hypoglycaemic during the test.</p>':''}`; },
+  graphType: iv => iv==='group' ? 'column' : 'line',
+  renderGraph(el){ const rows = sorted(); if(rows.length < 2){ el.innerHTML = '<div class="empty">Your graph appears once you have tested two conditions.</div>'; return; }
+    let h = '';
+    if(S.iv==='group') h = U().colGraph({ cats: rows.map(r => ({ label: { none:'No diabetes', t1:'Type 1', t1i:'Type 1 + insulin' }[r.v], value:U().mean(r.trials), lo:Math.min(...r.trials), hi:Math.max(...r.trials), color:GC[r.v] })), xlabel:'Participant group', ylabel:'Mean 2-hour blood glucose (mmol/L)', ymax:Math.max(12,...rows.flatMap(r=>r.trials)) });
+    else h = U().lineGraph({ series:[{ pts:rows.map(r=>[r.v, U().mean(r.trials)]), err:rows.filter(r=>r.trials.length>1).map(r=>[r.v,Math.min(...r.trials),Math.max(...r.trials)]), color:U().css('--dv'), width:2.6, dots:true, r:5 }], xdom:[0, S.iv==='dose'?100:40], xstep: S.iv==='dose'?25:10, xlabel: S.iv==='dose'?'Glucose in drink (g)':'Exercise after drink (min)', ylabel:'Mean peak blood glucose (mmol/L)', ymax:Math.max(10,...rows.flatMap(r=>r.trials)) });
+    const pal = ['#18794E','#2563C9','#C2600F','#7B3FB8','#B42318'];
+    const series = rows.map((r,i) => { const t = r.curves[0].map(q=>q[0]); return { pts: t.map((tt,j) => [tt, U().mean(r.curves.map(c=>c[j][1]))]), color: S.iv==='group' ? GC[r.v] : pal[i%5], width:2.2, dots:true, r:3 }; });
+    h += '<p class="hint" style="margin-top:12px"><b>Mean blood glucose over time for each condition</b></p>' + U().lineGraph({ series, xdom:[0,180], xstep:30, xlabel:'Time after glucose drink (min)', ylabel:'Mean blood glucose (mmol/L)', ymax:Math.max(10,...series.flatMap(s=>s.pts.map(p=>p[1]))), band:[4,7.8,'rgba(24,121,78,.10)','typical healthy range'], legend: rows.map((r,i)=>[fmtV(S.iv,r.v), S.iv==='group'?GC[r.v]:pal[i%5]]) });
+    el.innerHTML = h + '<p class="hint">Bars and error bars show the range of participants.</p>'; },
+  observed(iv){ const rows = sorted(); if(iv==='group'){ const a = rows.find(r=>r.v==='none'), b = rows.find(r=>r.v==='t1'); if(!a||!b) return null; const d = U().mean(b.trials)-U().mean(a.trials); return { dir: Math.abs(d)<1 ? 2 : d>0 ? 0 : 1, text:'' }; }
+    if(rows.length < 3) return null; const a = rows[0], b = rows[rows.length-1], d = U().mean(b.trials)-U().mean(a.trials); return { dir: Math.abs(d)<0.6 ? 2 : d>0 ? 0 : 1, text:'' }; },
+  method(iv, s){ const vals = s ? s.r.map(r=>fmtV(iv,r[0])).join(', ') : sorted().map(r=>fmtV(iv,r.v)).join(', ') || '(your conditions)';
+    return ['Obtain ethics approval and written informed consent from each participant, and explain that they can withdraw at any time.', 'Ask participants to fast overnight (no food for 8–10 hours) and to rest on the morning of the test.', 'Calibrate the glucometer using a control solution of known glucose concentration.', 'Measure each participant\'s fasting blood glucose with a finger-prick sample (time 0).', iv==='group' ? 'Give each participant a drink containing 75 g of glucose dissolved in 250 mL of water.' : iv==='dose' ? `Give each participant a 250 mL drink containing the assigned mass of glucose (${vals}).` : `Give each participant a drink containing 75 g of glucose, then from 15 minutes have them walk briskly for the assigned time (${vals}).`, `Measure blood glucose every ${s?s.iv_int||30:S.interval} minutes for 3 hours, keeping participants seated${iv==='ex'?' except during exercise':''}.`, 'Stop the test and give fast-acting glucose to any participant whose blood glucose falls below 4.0 mmol/L.', `Record the ${iv==='group'?'blood glucose at 2 hours':'peak blood glucose'} for each participant and calculate the mean for each condition.`]; },
+  tableTSV(){ const rows = sorted(); const n = Math.max(0,...rows.map(r=>r.trials.length)); return [['Condition', ...Array.from({length:n},(_,i)=>'P'+(i+1)), 'Mean (mmol/L)'].join('\t'), ...rows.map(r=>[fmtV(S.iv,r.v), ...Array.from({length:n},(_,i)=>r.trials[i]??''), U().fmt(U().mean(r.trials))].join('\t'))].join('\n'); },
+  prompts:{ trendStarter: () => '', bioHelp: iv => iv==='ex' ? 'muscle cells taking up glucose for respiration' : 'insulin, the pancreas, the liver and negative feedback', ctrlHelp: () => '', ctrlStarter: () => '',
+    bioRe:/(insulin|glucagon|pancrea|beta cell|alpha cell|liver|glycogen|negative feedback|homeosta|muscle|respiration|autoimmune)/i, ctrlRe:null,
+    errRe:/(individual|variation between|calibrat|glucometer|sampling interval|miss(ed)? the peak|fast(ed|ing)|small sample|few participants)/i,
+    impRe:/(more participants|larger sample|sample more often|every 15|continuous glucose monitor|CGM|match(ed)? participants|calibrat)/i },
+  model(iv){ const rows = sorted(), M = r => U().fmt(U().mean(r.trials));
+    if(iv==='group'){ const g = k => rows.find(r=>r.v===k); const a = g('none'), b = g('t1'), c = g('t1i');
+      return { disc:`Two hours after the glucose drink, the mean blood glucose of participants without diabetes was ${a?M(a):'?'} mmol/L, within the healthy range, compared with ${b?M(b):'?'} mmol/L for participants with type 1 diabetes who had not injected insulin${c?` and ${M(c)} mmol/L for those who had`:''}. These results support the hypothesis. In people without diabetes, the rise in blood glucose is detected by beta cells in the pancreas, which release insulin. Insulin causes liver and muscle cells to take up glucose and store it as glycogen, so blood glucose returns towards normal: this is negative feedback. In type 1 diabetes the beta cells have been destroyed by the immune system, so little insulin is released and blood glucose stays high, above the diagnostic threshold of 11.1 mmol/L. Injected insulin replaces the missing hormone and brings blood glucose down, but the dose cannot respond to feedback, so some participants became hypoglycaemic. Participants varied considerably, so the means are based on small samples; testing more participants, sampling every 15 minutes and matching participants for age and body mass would improve the validity of the results. Ethically, participants must give informed consent and be monitored closely for hypoglycaemia.`,
+        concl:'Participants with untreated type 1 diabetes could not return their blood glucose to normal within 2 hours, whereas participants without diabetes, and to a lesser extent those who injected insulin, could.' }; }
+    const a = rows[0], b = rows[rows.length-1];
+    return { disc: iv==='dose' ? `As the mass of glucose increased from ${a.v} g to ${b.v} g, the mean peak blood glucose increased from ${M(a)} to ${M(b)} mmol/L, although the increase became smaller at higher doses. These results support the hypothesis. More glucose is absorbed from the small intestine into the blood, so blood glucose rises further. The pancreas responds by releasing more insulin, which limits the rise, so even 100 g did not push blood glucose far above the healthy range. The 0 g control showed that the drink itself did not raise blood glucose. Individual participants varied, and sampling every ${S.interval} minutes may have missed the true peak. Using more participants and sampling every 15 minutes, or using a continuous glucose monitor, would improve accuracy.` : `As the time spent exercising increased from ${a.v} to ${b.v} minutes, the mean peak blood glucose decreased from ${M(a)} to ${M(b)} mmol/L. These results support the hypothesis. Working muscle cells take up more glucose from the blood to make ATP by cellular respiration, and exercise increases glucose uptake into muscle even without extra insulin, so blood glucose does not rise as far. Individual participants varied, and sampling every ${S.interval} minutes may have missed the true peak. Using more participants, matched for fitness, and sampling every 15 minutes would improve validity.`,
+      concl: iv==='dose' ? 'Increasing the mass of glucose consumed increased the peak blood glucose concentration.' : 'Increasing the time spent exercising after the drink decreased the peak blood glucose concentration.' }; },
+  stepText: () => 'Choose a condition, how many participants to test and how often to take blood samples, then press <b>Run the test</b>. Test every condition, including the control. When you have data, press <b>Check my data for problems</b> and choose the right graph.',
+  nextHint(){ const rows = sorted(), need = S.iv==='group'?3:5; return `Choose a condition and press Run the test (${rows.length} of ${need} conditions done).`; },
+  payload(){ const rows = sorted(); return { r: rows.map(r => [r.v, +U().fmt(U().mean(r.trials)), r.trials, (r.hypos||[]).length]), c: (rows.find(r=>r.v===ctrlVal())||null) ? +U().fmt(U().mean(rows.find(r=>r.v===ctrlVal()).trials)) : null, iv_int:S.interval }; },
+  valuesLabel:'Conditions tested', valuesCount: s => s.r.length,
+  classStats(subs, pct){ return `<div class="stat"><b>${pct(subs.filter(s=>s.r.every(r=>r[2].length>=3)).length)}</b><span>tested 3 or more participants per condition</span></div><div class="stat"><b>${pct(subs.filter(s=>s.iv_int===15).length)}</b><span>sampled every 15 minutes</span></div>`; },
+  classHTML(subs){ const by = {}; subs.forEach(s => (by[s.iv] = by[s.iv] || []).push(s)); let h = '';
+    for(const iv of Object.keys(by)){ const g = by[iv], vals = {}; g.forEach(s => s.r.forEach(r => (vals[r[0]] = vals[r[0]] || []).push(...r[2])));
+      const keys = Object.keys(vals).sort((a,b) => iv==='group' ? GROUPS.indexOf(a)-GROUPS.indexOf(b) : a-b);
+      h += `<h2 style="margin-top:8px">${this.ivs[iv].name} (${g.length} student${g.length>1?'s':''})</h2><div class="results"><div class="tablewrap"><table><thead><tr><th class="ivh">Condition</th><th>Participants</th><th class="dvh">Class mean (mmol/L)</th><th>Lowest</th><th>Highest</th></tr></thead><tbody>${keys.map(k=>{ const a = vals[k]; return `<tr><td style="text-align:left">${fmtV(iv, iv==='group'?k:+k)}</td><td>${a.length}</td><td class="mean">${U().fmt(U().mean(a))}</td><td>${U().fmt(Math.min(...a))}</td><td>${U().fmt(Math.max(...a))}</td></tr>`; }).join('')}</tbody></table></div><div>`;
+      h += iv==='group' ? U().colGraph({ cats: keys.map(k => ({ label:{none:'No diabetes',t1:'Type 1',t1i:'Type 1 + insulin'}[k], value:U().mean(vals[k]), lo:Math.min(...vals[k]), hi:Math.max(...vals[k]), color:GC[k] })), xlabel:'Participant group', ylabel:'2-hour blood glucose (mmol/L)', ymax:Math.max(...Object.values(vals).flat()) })
+        : U().lineGraph({ series:[...g.map(s => ({ pts:s.r.map(r=>[r[0],r[1]]), color:U().css('--iv'), width:1.2, op:0.35, dots:true, r:2.5 })), { pts:keys.map(k=>[+k, U().mean(vals[k])]), color:U().css('--dv'), width:3, dots:true, r:5.5 }], xdom:[0, iv==='dose'?100:40], xstep: iv==='dose'?25:10, xlabel: iv==='dose'?'Glucose (g)':'Exercise (min)', ylabel:'Peak blood glucose (mmol/L)', ymax:Math.max(10,...Object.values(vals).flat()) });
+      h += '<p class="hint">Pooled across every participant in the class: a much larger sample than any one student.</p></div></div>'; }
+    return h; },
+  reportResults(s){ const iv = s.iv, rows = s.r.slice().sort((a,b) => iv==='group' ? GROUPS.indexOf(a[0])-GROUPS.indexOf(b[0]) : a[0]-b[0]); const n = Math.max(...rows.map(r=>r[2].length));
+    const tbl = `<table><thead><tr><th>Condition</th>${Array.from({length:n},(_,i)=>`<th>P${i+1}</th>`).join('')}<th>Mean</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtV(iv,r[0])}</td>${Array.from({length:n},(_,i)=>`<td>${r[2][i]??''}</td>`).join('')}<td><b>${(+r[1]).toFixed(1)}</b></td></tr>`).join('')}</tbody></table><p class="cap">${DVL(iv)}. Sampled every ${s.iv_int||30} min.</p>`;
+    const g = rows.length>1 ? (iv==='group' ? U().colGraph({ cats: rows.map(r=>({ label:{none:'No diabetes',t1:'Type 1',t1i:'Type 1 + insulin'}[r[0]], value:r[1], color:'#666' })), xlabel:'Participant group', ylabel:'2-hour blood glucose (mmol/L)', ymax:Math.max(12,...rows.map(r=>r[1])) }) : U().lineGraph({ series:[{ pts:rows.map(r=>[r[0],r[1]]), color:'#333', width:2, dots:true, r:4 }], xdom:[0, iv==='dose'?100:40], xstep: iv==='dose'?25:10, xlabel: iv==='dose'?'Glucose (g)':'Exercise (min)', ylabel:'Peak blood glucose (mmol/L)', ymax:Math.max(10,...rows.map(r=>r[1])) })).replace('max-width:640px','') : '';
+    return `<div class="res"><div>${tbl}</div><div>${g}</div></div>`; },
+  classQs:['Why do participants in the same group give different results? What does that mean for the number of participants we should test?','Why did the insulin group sometimes become hypoglycaemic, when people without diabetes did not?','What are the ethical issues in running a glucose tolerance test on real people? How would you protect participants?','How does this experiment show negative feedback, and where does it break down in type 1 diabetes?'],
+  demo(){ const names = Array.from({length:10},(_,i)=>'Example student '+(i+1));
+    const sim = (iv, vals, n, extra) => vals.map(v => { const st = { group:'none', dose:75, ex:0, fasted:true, rest:true, calib:true, iv, ...(extra||{}) }; st[iv] = v; const tr = Array.from({length:n}, () => { const p = person(); const pts = TIMES().map(t => [t, reading(st,p,t)]); return dvOf(iv, pts); }); return [v, +U().fmt(U().mean(tr)), tr, 0]; });
+    const CC = ['After 2 hours, participants without diabetes had a mean blood glucose of 6.1 mmol/L, while those with untreated type 1 diabetes had 17.3 mmol/L. This supports my hypothesis. In type 1 diabetes the beta cells of the pancreas are destroyed, so no insulin is released and glucose is not taken up by the liver and muscles. Participants varied a lot, so more participants should be tested.',
+      'People with diabetes had higher blood sugar. This proves my hypothesis.', 'The no diabetes group had 6.4 mmol/L and the type 1 group 18.2 mmol/L at 2 hours. This supports my hypothesis because they cannot make insulin. The glucometer was not calibrated, which is a systematic error.',
+      'Diabetes makes blood glucose high.', '', 'The type 1 group stayed above 11.1 mmol/L at 2 hours (mean 17.0) while the no diabetes group returned to 6.0. This supports my hypothesis. Insulin normally causes cells to take up glucose (negative feedback). Two participants on insulin became hypoglycaemic, which shows why monitoring is an ethical requirement.',
+      'As glucose increased from 0 g to 100 g, the peak increased from 5.1 to 8.7 mmol/L. This supports my hypothesis because more glucose is absorbed into the blood and insulin cannot remove it instantly. Sampling every 30 minutes may have missed the peak.',
+      'More glucose, higher peak.', 'Exercise for 40 minutes lowered the peak from 7.9 to 6.5 mmol/L, which supports my hypothesis because muscle cells take up glucose for respiration. Only three participants were tested.', 'Exercise lowered it.'];
+    return names.map((n,i) => { const iv = i<6?'group':i<8?'dose':'ex'; const unfair = i===2; const r = iv==='group' ? sim('group',GROUPS, i===4?1:3, unfair?{calib:false}:{}) : iv==='dose' ? sim('dose',[0,25,50,75,100],3) : sim('ex',[0,10,20,30,40],3);
+      return { n, iv, L:4, r, c: r[0][1], f: unfair?0:1, i: unfair?['glucometer not calibrated: readings may be consistently too high or too low (systematic error)']:[], h:-1, iv_int: i%2?15:30, vk: i%3?1:0, mk: i%4?1:0, vI:'participant group', vD:'blood glucose at 2 hours (mmol/L)', vC:'fasting, glucose dose, resting, sampling interval', hy:'', cc:CC[i], co:[0,5,6,8].includes(i)?'The independent variable affected blood glucose regulation as predicted.':'' }; }); },
+  quiz: () => [
+    { stem:'Which hormone lowers blood glucose?', opts:['Insulin','Glucagon','Adrenaline','Thyroxine'], a:0, why:'Insulin, released by beta cells in the pancreas, causes cells to take up glucose and the liver and muscles to store it as glycogen.' },
+    { stem:'Blood glucose falls during a long run. What happens next?', opts:['Alpha cells release glucagon, and the liver breaks down glycogen into glucose','Beta cells release more insulin','The kidneys make glucose','Muscles store more glycogen'], a:0, why:'Glucagon raises blood glucose by stimulating glycogen breakdown in the liver. This is negative feedback.' },
+    { stem:'Why is the blood glucose system an example of negative feedback?', opts:['The response reverses the original change, returning blood glucose towards normal','The response makes the change bigger','It only works when blood glucose is negative','It stops all glucose entering the blood'], a:0, why:'In negative feedback, a change triggers a response that counteracts it.' },
+    { stem:'In type 1 diabetes', opts:['the immune system destroys the beta cells, so little insulin is produced','the body makes too much insulin','cells cannot absorb water','the liver cannot store fat'], a:0, why:'Type 1 diabetes is an autoimmune condition. Without insulin, glucose stays in the blood.' },
+    { stem:'A participant who injected insulin reads 3.4 mmol/L at 150 minutes. What should happen?', opts:['Stop the test and give fast-acting glucose: they are hypoglycaemic','Continue to 180 minutes to complete the data','Give more insulin','Ask them to exercise'], a:0, why:'Hypoglycaemia is dangerous. Participant safety always comes before collecting data.' },
+    { stem:'Each condition used several participants. This mainly helps to', opts:['reduce the effect of individual variation and show whether results are repeatable','remove the need for a control','make the glucometer more accurate','change the dependent variable'], a:0, why:'People differ in their responses. A larger sample gives a more reliable mean.' },
+    { stem:'A glucometer that always reads 1.0 mmol/L too high causes', opts:['a systematic error, which repeating does not fix','a random error, which averaging fixes','no error, because all readings are affected','a more precise result'], a:0, why:'A consistent offset is a systematic error. Calibrating the meter fixes it; more repeats do not.' },
+    { stem:'Which graph suits comparing the 2-hour blood glucose of three participant groups?', opts:['A column graph, because participant group is categorical','A line graph, because the groups are continuous','A pie chart','A scatter graph of participant numbers'], a:0, why:'Participant groups are categories, so each group gets its own column.' },
+  ],
+  spot:[
+    { stem:'Zara tested her group of participants without diabetes in the morning after fasting, and her type 1 group after lunch.', opts:['Fasting was not controlled, so the type 1 group started with a higher blood glucose for a second reason','There is nothing wrong','She should have used more glucose'], a:0, why:'A recent meal raises blood glucose. Every participant must fast overnight so the starting conditions are the same.' },
+    { stem:'Omar tested only one participant per condition.', opts:['With one participant he cannot tell whether the results are typical or repeatable','One participant is enough for a valid result','He should test fewer conditions'], a:0, why:'Individual variation is large. Testing several participants per condition and calculating a mean gives a more reliable result.' },
+    { stem:'Jess kept collecting data from a participant whose blood glucose was 3.2 mmol/L because she wanted complete results.', opts:['This is unethical: participant safety must come first, so the test should stop and glucose should be given','This is fine for science','She should have increased the insulin'], a:0, why:'Researchers must minimise harm. Hypoglycaemia must be treated immediately, even if the data are incomplete.' },
+    { stem:'Kai sampled blood every 60 minutes and reported the highest reading as the peak.', opts:['Sampling so rarely may miss the true peak, which probably happened between samples','He sampled too often','The peak is always at 60 minutes'], a:0, why:'Blood glucose usually peaks 30–60 minutes after the drink. Sampling every 15 minutes captures the peak more accurately.' },
+  ],
+  science:`<div class="sci">
+  <div class="q"><h3>Stimulus–response model</h3><p><b>Stimulus:</b> rise in blood glucose. <b>Receptor:</b> beta cells in the pancreas. <b>Control centre:</b> pancreas. <b>Effector:</b> liver and muscle cells. <b>Response:</b> glucose taken up and stored as glycogen. <b>Feedback:</b> blood glucose falls, so insulin release slows.</p></div>
+  <div class="q"><h3>Insulin and glucagon</h3><p>Insulin binds to receptors on target cells and increases the number of glucose transporter proteins in their plasma membranes, so glucose enters by facilitated diffusion. Glucagon works on the liver to break glycogen down into glucose.</p></div>
+  <div class="q"><h3>Type 1 diabetes</h3><p>The immune system destroys the beta cells, usually in childhood or early adulthood. People with type 1 diabetes monitor their blood glucose and inject insulin, matching the dose to their food and activity.</p></div>
+  <div class="q"><h3>Hypoglycaemia</h3><p>Too much insulin, too little food or unplanned exercise can push blood glucose below 4 mmol/L. The brain depends on glucose, so symptoms include shaking, sweating, confusion and, if untreated, loss of consciousness.</p></div>
+  <div class="q"><h3>Exercise and glucose</h3><p>Contracting muscles take up glucose without needing extra insulin, which is why exercise lowers blood glucose and why people with type 1 diabetes plan their insulin around activity.</p></div>
+  <div class="q"><h3>Research ethics</h3><p>Human studies need informed consent, the right to withdraw, confidentiality (participants are numbered, not named) and steps to minimise harm. Simulations let you explore the biology without these risks.</p></div></div>`,
+  buildMystery(el){
+    const types = [ { k:'none', a:0, st:{ group:'none', dose:75, ex:0 } }, { k:'t1', a:1, st:{ group:'t1', dose:75, ex:0 } }, { k:'hypo', a:2, st:{ group:'t1i', dose:75, ex:0 } } ];
+    if(!this._my){ const t = types[Math.floor(Math.random()*3)]; let p = person(); if(t.k==='hypo') p.k = 1.7; const st = { ...t.st, fasted:true, rest:true, calib:true, iv:'group' }; this._my = { t, pts:[0,15,30,45,60,90,120,150,180].map(tt => [tt, reading(st,p,tt)]) }; }
+    const my = this._my;
+    const q = { stem:'Which participant is this most likely to be?', opts:['A person without diabetes','A person with type 1 diabetes who did not inject insulin','A person with type 1 diabetes who injected too much insulin'], a: my.t.a, why: ['Blood glucose peaked below about 9 mmol/L and returned to the healthy range within 2 hours: insulin and negative feedback are working normally.','Fasting blood glucose was already high and it stayed above 11.1 mmol/L at 2 hours: without insulin, cells cannot take up the glucose.','Blood glucose fell below 4.0 mmol/L late in the test: the injected insulin kept working after the glucose from the drink had been used, causing hypoglycaemia.'][my.t.a] };
+    el.innerHTML = `<h3>Mystery participant</h3><p class="hint">These are one participant's results from a glucose tolerance test (75 g of glucose). Their group label was lost. Use the shape of the curve to work out which group they were in.</p>
+      <div class="results"><div class="tablewrap"><table><thead><tr><th>Time (min)</th>${my.pts.map(p=>`<th>${p[0]}</th>`).join('')}</tr></thead><tbody><tr><td>mmol/L</td>${my.pts.map(p=>`<td>${p[1]}</td>`).join('')}</tr></tbody></table></div>
+      <div>${U().lineGraph({ series:[{ pts:my.pts, color:U().css('--dv'), width:2.5, dots:true, r:4 }], xdom:[0,180], xstep:30, xlabel:'Time after glucose drink (min)', ylabel:'Blood glucose (mmol/L)', ymax:Math.max(10,...my.pts.map(p=>p[1])), band:[4,7.8,'rgba(24,121,78,.10)','typical healthy range'] })}</div></div>
+      <div class="qgrid" style="margin-top:10px">${U().qHTML('myq',q)}</div><div class="row"><button id="myNew">New mystery participant</button></div>`;
+    U().wireQ('myq', q); document.getElementById('myNew').onclick = () => { this._my = null; this.buildMystery(el); };
+  },
+};
+})();
+
+</script>
+<script>
+/* Virtual Labs core engine: shared by every lab. Each lab defines a LAB object before this script runs. */
+(function(){
+'use strict';
+const L = window.LAB;
+const LV = L.level;
+const KEY = 'vl-' + L.id + '-';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+const esc = t => String(t==null?'':t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gauss = () => { let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+const poisson = l => { if(l<=0) return 0; if(l>60) return Math.max(0, Math.round(l + Math.sqrt(l)*gauss())); const E=Math.exp(-l); let k=0,p=1; do{k++; p*=Math.random();}while(p>E); return k-1; };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LEVELS = ['', 'Level 1: fully guided', 'Level 2: guided', 'Level 3: partly guided', 'Level 4: mostly independent', 'Level 5: independent'];
+const LEVELTXT = ['',
+  'Every step is guided: you build your hypothesis from options, and sentence starters help you write up.',
+  'Less help this time: you write your own reason in the hypothesis, and only some prompts have sentence starters.',
+  'You write your own hypothesis, identify the variables yourself and write up from guiding questions.',
+  'You decide how many trials to run, choose the right graph, put the method in order and write up under headings.',
+  'You work like a scientist: write your own aim, hypothesis, variables, method and write-up, as you would in a SAC.'];
+
+const C = { step:1, iv:L.defaultIV, hyp:null, w:{}, vars:null, mord:null, mok:null, graph:null, dataChecked:false, sent:false, celebrated:false };
+window.Core = { C, LV, css, mean, esc, gauss, poisson, reduced, status, changed, lineGraph, colGraph, place, qHTML, wireQ, goStep, goTo, fmt:(v,d=1)=>(+v).toFixed(d) };
+
+/* ---------------- page skeleton ---------------- */
+const app = $('app');
+app.innerHTML = `
+<div class="wrap" id="labView">
+  <header>
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><span class="eyebrow">${L.eyebrow}</span><a class="hub" href="${L.hubLink||'../'}">All virtual labs</a></div>
+    <h1>${L.title}</h1>
+    <p>${L.lead}</p>
+    <div class="lvl" title="${LEVELTXT[LV]}"><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=6-LV?'on':''}"></i>`).join('')}</span><b>${LEVELS[LV]}</b><span class="hint">${LEVELTXT[LV]}</span></div>
+  </header>
+  <nav class="stepper" id="stepper" aria-label="Steps"></nav>
+  <div class="card intro" id="stepIntro" aria-live="polite"></div>
+  <section class="card meet" data-step="1" aria-labelledby="meet-h">${L.meetHTML}</section>
+  <section class="card plan" data-step="1" aria-labelledby="plan-h">
+    <h2 id="plan-h">What will you change?</h2>
+    <div class="ivcards" id="ivSeg" role="group" aria-label="Independent variable">${Object.entries(L.ivs).map(([k,v])=>`<button data-iv="${k}" aria-pressed="${k===C.iv}"><span class="ivicon">${v.icon}</span><b>${v.name}</b><span>${v.blurb}</span></button>`).join('')}</div>
+    <div class="confirm" id="ivConfirm"><span>Changing the independent variable starts a new investigation and clears your results.</span><button id="ivYes">Start new investigation</button><button id="ivNo">Keep my results</button></div>
+    <div class="roles2" id="roles"></div>
+  </section>
+  <section class="card" data-step="2" aria-labelledby="hyp-h"><h2 id="hyp-h">${LV>=5?'Aim and hypothesis':'Your hypothesis'}</h2><div class="panel" id="tab-hyp"></div></section>
+  <section class="main" aria-label="Experiment" data-step="3"><div class="card bench" id="benchCard"></div><div class="card vars" id="ctrlCard"></div></section>
+  <section class="card" aria-labelledby="res-h" data-step="3">
+    <div class="row" style="justify-content:space-between"><h2 id="res-h">Results</h2><div class="btns" id="resBtns"><button id="copyTable">Copy table</button><button id="clearBtn">Clear results</button></div></div>
+    <div class="bar" aria-hidden="true"><i id="progBar" style="width:0%"></i></div>
+    <div class="progress" id="progress" aria-label="Investigation checklist"></div>
+    <div class="fair" id="fair" style="margin-top:12px"></div>
+    <div id="verdict2" style="margin-top:10px"></div>
+    <div class="results" style="margin-top:12px"><div class="tablewrap" id="tableWrap"></div><div id="graphWrap"></div></div>
+  </section>
+  <section class="card" data-step="4" aria-labelledby="rep-h"><h2 id="rep-h">Your lab report</h2><div class="panel" id="tab-rep"></div></section>
+  <section class="card" id="sendCard" aria-labelledby="send-h" data-step="5">
+    <h2 id="send-h">Send your results to Ms Almberg</h2>
+    <p class="hint" id="sendReady" style="margin-top:6px"></p>
+    <div class="row" style="margin-top:10px"><input id="stuName" class="namebox" placeholder="Your full name" aria-label="Your full name" autocomplete="name"><a class="btnlink primary" id="sendForm" href="" target="_blank" rel="noopener">Send to Ms Almberg</a><button id="copyCode">Copy my results code</button></div>
+    <div id="sendMsg" class="fb info" style="margin-top:10px" hidden></div>
+  </section>
+  <section class="card" aria-label="Extra challenges" id="analyse" data-step="6">
+    <h2 style="margin-bottom:12px">Extra challenges</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="myst">Mystery</button>
+      <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
+      <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
+      <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+    </div>
+    <div class="panel" id="tab-myst" role="tabpanel"></div>
+    <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+  </section>
+  <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
+</div>
+<div class="nextbar" id="nextbar" role="region" aria-label="Step navigation"><button id="backBtn" class="ghost">&larr; Back</button><span class="nexttxt" id="nextText"></span><button id="nextGo">Next &rarr;</button></div>
+<div class="wrap" id="teacherView" hidden>
+  <header><span class="eyebrow">${L.title}</span><h1>Class results</h1>
+  <p>Students send their results through the Google Form. Open the form's responses (or the linked spreadsheet), copy the results codes and paste them all below. Codes from other virtual labs are ignored, so you can paste a whole column.</p></header>
+  <section class="card teacher">
+    <label for="codes"><b>Paste results codes</b> <span class="hint">Paste everything at once. Anything that is not a ${L.title} code is ignored, and the results update as soon as you paste.</span></label>
+    <textarea id="codes" placeholder="${L.prefix}:eyJu…"></textarea>
+    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
+    <div id="printMsg"></div>
+    <div id="classOut"></div>
+  </section>
+</div>`;
+
+/* ---------------- persistence ---------------- */
+function save(){ try { localStorage.setItem(KEY+'state', JSON.stringify({ C, S: L.getState() })); } catch(e){} }
+function load(){ try { const o = JSON.parse(localStorage.getItem(KEY+'state') || 'null'); if(!o) return;
+  Object.assign(C, o.C || {}); if(!L.ivs[C.iv]) C.iv = L.defaultIV; if(o.S) L.setState(o.S); } catch(e){} }
+
+/* ---------------- helpers ---------------- */
+function status(t){ const s = $('status'); if(s) s.textContent = t; }
+function goTo(id, focusId){ const el = $(id); if(!el) return; el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block:'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if(focusId) setTimeout(() => { const f = $(focusId); if(f) f.focus({preventScroll:true}); }, 500); }
+const POS = [2,0,3,1,0,2,1,3,2,0];
+function place(q,i){ const n=q.opts.length, t=Math.min(n-1, POS[i%POS.length]); const opts=q.opts.slice(); const c=opts.splice(q.a,1)[0]; opts.splice(t,0,c); return {...q, opts, a:t}; }
+function qHTML(id,q){ return `<div class="q" id="${id}"><p class="stem">${q.stem}</p><div class="opts">${q.opts.map((o,j)=>`<button data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`; }
+function wireQ(id,q,onRight){ const box = $(id); let done=false;
+  box.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => {
+    if(done) return; const j=+b.dataset.j; const right = j===q.a;
+    b.classList.add(right?'right':'wrong'); if(!right) box.querySelector(`[data-j="${q.a}"]`).classList.add('right');
+    done = true; const w = box.querySelector('.why'); w.hidden=false; w.innerHTML = (right?'<b>Correct.</b> ':'<b>Not quite.</b> ') + q.why;
+    if(onRight) onRight(right);
+  })); }
+
+/* ---------------- graphs ---------------- */
+function niceMax(v){ if(v<=0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))); for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]) if(m*p >= v) return m*p; return 10*p; }
+function lineGraph({ series, xdom, xstep, xfmt, xlabel, ylabel, ymax, ymin=0, ystep, legend, w=560, h=340, band }){
+  const m={l:62,r:16,t:legend?34:18,b:54}, pw=w-m.l-m.r, ph=h-m.t-m.b;
+  ymax = niceMax(ymax); const ys = ystep || ymax/5;
+  const Y = v => m.t + ph - (v-ymin)/(ymax-ymin)*ph, X = v => m.l + (v-xdom[0])/(xdom[1]-xdom[0])*pw;
+  xfmt = xfmt || (v=>v);
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(xlabel)} graph" class="graph" style="width:100%;height:auto;max-width:640px">`;
+  if(band) s += `<rect x="${m.l}" width="${pw}" y="${Y(band[1])}" height="${Y(band[0])-Y(band[1])}" fill="${band[2]||'rgba(31,122,79,.10)'}"/>` + (band[3] ? `<text x="${m.l+6}" y="${Y(band[1])+14}" style="font-size:11px">${band[3]}</text>` : '');
+  for(let v=ymin; v<=ymax+1e-9; v+=ys) s += `<line class="grid" x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  for(let v=xdom[0]; v<=xdom[1]+1e-9; v+=xstep) s += `<text x="${X(v)}" y="${h-m.b+18}" text-anchor="middle">${xfmt(+v.toFixed(4))}</text><line class="axis" x1="${X(v)}" x2="${X(v)}" y1="${Y(ymin)}" y2="${Y(ymin)+5}"/>`;
+  for(const se of series){ const pts = se.pts.slice().sort((a,b)=>a[0]-b[0]);
+    if(se.err) se.err.forEach(([x,lo,hi]) => { s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(lo)}" y2="${Y(hi)}" stroke="${se.color}" stroke-width="1.6" opacity=".7"/><line x1="${X(x)-5}" x2="${X(x)+5}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="${se.color}" stroke-width="1.6" opacity=".7"/><line x1="${X(x)-5}" x2="${X(x)+5}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="${se.color}" stroke-width="1.6" opacity=".7"/>`; });
+    if(pts.length>1 && !se.noLine) s += `<polyline points="${pts.map(p=>X(p[0])+','+Y(Math.min(ymax,p[1]))).join(' ')}" fill="none" stroke="${se.color}" stroke-width="${se.width||2.2}" opacity="${se.op||1}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round"/>`;
+    if(se.dots) pts.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(Math.min(ymax,p[1]))}" r="${se.r||4.5}" fill="${se.hollow?'var(--panel)':se.color}" stroke="${se.color}" stroke-width="${se.hollow?2:0}" opacity="${se.op||1}"/>`); }
+  s += `<line class="axis" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${Y(ymin)}"/><line class="axis" x1="${m.l}" x2="${w-m.r}" y1="${Y(ymin)}" y2="${Y(ymin)}"/>`;
+  if(legend){ let lx = m.l; legend.forEach(([name,col,dash]) => { s += `<line x1="${lx}" x2="${lx+22}" y1="14" y2="14" stroke="${col}" stroke-width="3" ${dash?`stroke-dasharray="${dash}"`:''}/><text x="${lx+28}" y="18">${esc(name)}</text>`; lx += 40 + name.length*6.6; }); }
+  s += `<text x="${m.l+pw/2}" y="${h-10}" text-anchor="middle" style="font-weight:600">${esc(xlabel)}</text><text transform="translate(16 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">${esc(ylabel)}</text></svg>`;
+  return s;
+}
+function colGraph({ cats, xlabel, ylabel, ymax, w=560, h=340 }){
+  const m={l:62,r:16,t:18,b:58}, pw=w-m.l-m.r, ph=h-m.t-m.b; ymax = niceMax(ymax);
+  const Y = v => m.t + ph - v/ymax*ph, bw = pw/cats.length;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(xlabel)} graph" class="graph" style="width:100%;height:auto;max-width:640px">`;
+  for(let v=0; v<=ymax+1e-9; v+=ymax/5) s += `<line class="grid" x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  cats.forEach((c,i) => { const x = m.l + i*bw + bw*0.18, ww = bw*0.64;
+    s += `<rect x="${x}" y="${Y(c.value)}" width="${ww}" height="${Y(0)-Y(c.value)}" rx="4" fill="${c.color||css('--dv')}"/>`;
+    if(c.lo!=null) s += `<line x1="${x+ww/2}" x2="${x+ww/2}" y1="${Y(c.lo)}" y2="${Y(c.hi)}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x+ww/2-6}" x2="${x+ww/2+6}" y1="${Y(c.lo)}" y2="${Y(c.lo)}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x+ww/2-6}" x2="${x+ww/2+6}" y1="${Y(c.hi)}" y2="${Y(c.hi)}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    s += `<text x="${x+ww/2}" y="${h-m.b+18}" text-anchor="middle">${esc(c.label)}</text>`; });
+  s += `<line class="axis" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${Y(0)}"/><line class="axis" x1="${m.l}" x2="${w-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  s += `<text x="${m.l+pw/2}" y="${h-10}" text-anchor="middle" style="font-weight:600">${esc(xlabel)}</text><text transform="translate(16 ${m.t+ph/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">${esc(ylabel)}</text></svg>`;
+  return s;
+}
+
+/* ---------------- variables strip (step 1) ---------------- */
+function renderRoles(){
+  const iv = C.iv;
+  $('roles').innerHTML = LV <= 2
+    ? `<div><span class="pill iv">IV</span><b>You change:</b> <span>${L.ivPhrase(iv)}</span></div><div><span class="pill dv">DV</span><b>You measure:</b> <span>${L.dvPhrase(iv)}</span></div><div><span class="pill cv">CV</span><b>You keep the same:</b> <span>${L.cvList(iv).join(', ')}</span></div>${L.controlGroup(iv)?`<div><span class="pill ctrl">Control</span><b>Comparison:</b> <span>${L.controlGroup(iv)}</span></div>`:''}`
+    : LV === 3 ? `<div><span class="pill iv">IV</span><b>You change:</b> <span>${L.ivPhrase(iv)}</span></div><p class="hint">You will identify the dependent and controlled variables yourself in your lab report.</p>`
+    : `<p class="hint">You will identify the variables yourself in your lab report.</p>`;
+}
+document.querySelectorAll('#ivSeg button').forEach(b => b.onclick = () => {
+  const iv = b.dataset.iv; if(iv === C.iv) return;
+  if(L.hasResults()){ pendingIV = iv; $('ivConfirm').classList.add('show'); return; }
+  setIV(iv);
+});
+let pendingIV = null;
+$('ivYes').onclick = () => { $('ivConfirm').classList.remove('show'); if(pendingIV){ setIV(pendingIV); pendingIV = null; } };
+$('ivNo').onclick = () => { $('ivConfirm').classList.remove('show'); pendingIV = null; };
+function setIV(iv){
+  C.iv = iv; C.hyp = null; C.graph = null; C.dataChecked = false; C.mord = null; C.mok = null; C.vars = null; C.sent = false;
+  document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iv === iv)));
+  L.setIV(iv); renderRoles(); buildHyp(); reportBuilt = false; changed(); buildQuiz();
+}
+window.Core.setIV = setIV;
+
+/* ---------------- hypothesis (scaffolded by level) ---------------- */
+const DIRRE = /(increas|decreas|higher|lower|more|less|fewer|faster|slower|greater|smaller|rise|fall|drop|reduc|larger|longer|shorter|same|no (change|effect|difference))/i;
+function hypChecklist(t){
+  const H = L.hyp(C.iv);
+  return [
+    ['names the independent variable', H.ivRe.test(t)],
+    ['names the dependent variable', H.dvRe.test(t)],
+    ['predicts a direction (for example, increase or decrease)', DIRRE.test(t)],
+    ['gives a biological reason', /because|due to|as a result|since/i.test(t) && H.reasonRe.test(t)],
+  ];
+}
+function buildHyp(){
+  const H = L.hyp(C.iv); const el = $('tab-hyp');
+  const opt = (arr, ph) => (ph?`<option value="">${ph}</option>`:'') + arr.map((o,i)=>`<option value="${i}">${o}</option>`).join('');
+  const predSel = `<label class="predq"><span>${H.pred.q}</span><select id="hPred">${opt(H.pred.opts,'choose…')}</select></label>`;
+  let h = '';
+  if(LV === 1){
+    h = `<p class="hint">A good hypothesis names the independent variable, the dependent variable, the direction of the change and a biological reason. Choose an option in each box.</p>
+    <p class="hyp"><span class="k">If</span> <select id="h1">${opt(H.ivs)}</select>, <span class="k">then</span> ${H.subj} will <select id="h2">${opt(H.dvs,'choose…')}</select>, <span class="k">because</span> <select id="h3">${opt(H.because,'choose a reason…')}</select>.</p>`;
+  } else if(LV === 2){
+    h = `<p class="hint">Choose the first two parts, then write the reason in your own words. Use biology to explain <i>why</i> the independent variable affects the dependent variable.</p>
+    <p class="hyp"><span class="k">If</span> <select id="h1">${opt(H.ivs)}</select>, <span class="k">then</span> ${H.subj} will <select id="h2">${opt(H.dvs,'choose…')}</select>, <span class="k">because</span> …</p>
+    <textarea id="hReason" class="ta" rows="3" placeholder="${esc(H.reasonPh||'…write your biological reason here')}"></textarea>`;
+  } else if(LV === 3){
+    h = `<p class="hint">Write your hypothesis in one sentence using the frame <b>If</b> (change to the IV) <b>then</b> (effect on the DV) <b>because</b> (biological reason). The checklist ticks as you write.</p>
+    <textarea id="hText" class="ta" rows="3" placeholder="If …, then …, because …"></textarea><ul class="checklist" id="hList"></ul>${predSel}`;
+  } else if(LV === 4){
+    h = `<p class="hint">Write a testable hypothesis. Press <b>Check my hypothesis</b> to see whether it has all the parts.</p>
+    <textarea id="hText" class="ta" rows="3"></textarea>${predSel}`;
+  } else {
+    h = `<label class="lab-lbl" for="wAim"><b>Aim</b> <span class="hint">What is this investigation trying to find out?</span></label><textarea id="wAim" class="ta" rows="2"></textarea>
+    <label class="lab-lbl" for="hText"><b>Hypothesis</b></label><textarea id="hText" class="ta" rows="3"></textarea>${predSel}
+    <details class="selfchk"><summary>Self-check before you save</summary><ul class="hint"><li>Is my hypothesis testable with this equipment?</li><li>Does it name the independent and dependent variables?</li><li>Does it predict a direction?</li><li>Does it give a biological reason?</li></ul></details>`;
+  }
+  h += `<div class="row"><button class="primary" id="hCheck">${LV>=5?'Save my aim and hypothesis':'Check my hypothesis'}</button></div><div id="hFb"></div><div id="verdict"></div>`;
+  el.innerHTML = h;
+  // restore
+  const hy = C.hyp;
+  if(hy){ ['h1','h2','h3'].forEach((id,i) => { const s=$(id); if(s && hy.sel && hy.sel[i]!=null) s.value = hy.sel[i]; });
+    if($('hReason')) $('hReason').value = hy.reason||''; if($('hText')) $('hText').value = hy.raw||''; if($('hPred') && hy.pred!=null) $('hPred').value = hy.pred; }
+  if($('wAim')) { $('wAim').value = C.w.aim || ''; $('wAim').addEventListener('input', e => { C.w.aim = e.target.value; save(); }); }
+  const list = $('hList'); const upd = () => { if(!list) return; list.innerHTML = hypChecklist($('hText').value).map(([t,ok]) => `<li class="${ok?'met':''}">${t}</li>`).join(''); };
+  if($('hText') && list){ $('hText').addEventListener('input', upd); upd(); }
+  $('hCheck').onclick = checkHyp;
+  if(C.hyp && C.hyp.fb) $('hFb').innerHTML = C.hyp.fb;
+  renderVerdict();
+}
+function checkHyp(){
+  const H = L.hyp(C.iv), fb = $('hFb'); let ok = false, html = '', text = '', pred = null;
+  const sel = ['h1','h2','h3'].map(id => $(id) ? $(id).value : null);
+  if(LV <= 2){
+    const a = +sel[0], b = sel[1];
+    if(b === '' || (LV===1 && sel[2]==='')){ fb.innerHTML = '<div class="fb bad">Choose an option in every box to complete your hypothesis.</div>'; return; }
+    pred = H.pred.from(a, +b);
+    const expected = H.expected[a], dirOK = +b === expected;
+    if(LV === 1){
+      const c = +sel[2], rOK = c === 0; ok = dirOK && rOK;
+      text = `If ${H.ivs[a]}, then ${H.subj} will ${H.dvs[+b]}, because ${H.because[c]}.`;
+      const dirLine = dirOK ? `<b>&#10003; Prediction: correct.</b> ${H.dirWhy[a]}` : `<b>&#10007; Prediction: this is not what the biology suggests.</b> Think about what this change does to the cells. You can change it, or keep it and test it in Step 3: your results will show whether it is supported, and the explanation will appear then.`;
+      const rLine = rOK ? `<b>&#10003; Reason: correct.</b> It uses biology to link the independent variable to the dependent variable.` : `<b>&#10007; Reason: not quite.</b> ${H.whyWrong[c]}`;
+      html = `<div class="fb ${ok?'ok':'bad'}" style="display:grid;gap:8px"><span>${ok?'<b>Strong hypothesis.</b> It is testable, names both variables, predicts a direction and gives a biological reason.':'You can change the part marked &#10007; and check again, or press Next to test your hypothesis as it is.'}</span><span>${dirLine}</span><span>${rLine}</span></div>`;
+    } else {
+      const r = ($('hReason').value||'').trim().replace(/\.$/,'');
+      if(r.length < 15){ fb.innerHTML = '<div class="fb bad">Write your reason in at least one full clause, using biology.</div>'; return; }
+      const rOK = H.reasonRe.test(r); ok = rOK;
+      text = `If ${H.ivs[a]}, then ${H.subj} will ${H.dvs[+b]}, because ${r}.`;
+      html = `<div class="fb ${rOK?'ok':'bad'}" style="display:grid;gap:8px"><span>${rOK?'<b>&#10003; Your reason uses biology.</b>':'<b>&#10007; Your reason needs more biology.</b> '+H.reasonHint}</span><span>Your prediction will be tested in Step 3. Whether your results support it will appear once you have enough data.</span></div>`;
+    }
+    C.hyp = { text, pred, ok, sel, reason: $('hReason') ? $('hReason').value : '' };
+  } else {
+    const raw = ($('hText').value||'').trim(); pred = $('hPred').value;
+    if(raw.length < 25){ fb.innerHTML = '<div class="fb bad">Write your hypothesis as a full sentence first.</div>'; return; }
+    if(pred === ''){ fb.innerHTML = `<div class="fb bad">Answer the question under your hypothesis: ${H.pred.q.toLowerCase()}</div>`; return; }
+    if(LV >= 5 && (C.w.aim||'').trim().length < 15){ fb.innerHTML = '<div class="fb bad">Write your aim as well. Begin with "To investigate…".</div>'; return; }
+    const cl = hypChecklist(raw); const n = cl.filter(x=>x[1]).length; ok = n === 4;
+    if(LV === 3) html = `<div class="fb ${ok?'ok':'bad'}">${ok?'<b>Strong hypothesis.</b> All four parts are there.':'<b>Nearly.</b> Check the parts without a tick in the checklist, or press Next to test it as it is.'}</div>`;
+    else if(LV === 4) html = `<div class="fb ${ok?'ok':'bad'}" style="display:grid;gap:6px"><span><b>${n} of 4 parts found.</b></span>${cl.filter(x=>!x[1]).map(x=>`<span>&#10007; Missing: ${x[0]}.</span>`).join('')}${ok?'<span>Strong hypothesis.</span>':''}</div>`;
+    else html = `<div class="fb info">Saved. Your teacher will give feedback on your aim and hypothesis.</div>`;
+    C.hyp = { text: raw, raw, pred:+pred, ok: LV>=5 ? null : ok };
+  }
+  C.hyp.fb = html; fb.innerHTML = html; renderVerdict(); changed();
+}
+function verdictInfo(){
+  if(!C.hyp || C.hyp.pred == null) return null;
+  const ob = L.observed(C.iv); if(!ob) return { wait:true };
+  return { sup: ob.dir === C.hyp.pred, text: ob.text, why: ob.why || '' };
+}
+function renderVerdict(){
+  const el = $('verdict'), v2 = $('verdict2'); if(v2) v2.innerHTML = '';
+  if(!el) return; el.innerHTML = '';
+  if(LV >= 4 || !C.hyp) return;
+  const v = verdictInfo(); if(!v) return;
+  if(v.wait){ el.innerHTML = `<div class="fb info">${L.verdictWait || 'Collect complete results for at least three values, then come back to see whether your results support your hypothesis.'}</div>`; return; }
+  const h = `<div class="fb ${v.sup?'ok':'bad'}" style="display:grid;gap:6px"><span>${v.text} Your results <b>${v.sup?'support':'do not support'}</b> your hypothesis. (Results support or do not support a hypothesis. One experiment never proves it.)</span>${v.why?`<span><b>Why:</b> ${v.why}</span>`:''}${v.sup?'':'<span>That is fine: a hypothesis that is not supported is still a useful result. Explain why in your write-up.</span>'}</div>`;
+  el.innerHTML = h; if(v2) v2.innerHTML = h;
+}
+
+/* ---------------- results panel ---------------- */
+function renderProgress(){
+  const st = L.stats(); const items = st.progress.slice();
+  items.unshift([LV>=5?'Aim and hypothesis saved':'Hypothesis written', !!C.hyp]);
+  items.push(['Write-up done', writingDone()]);
+  const done = items.filter(i=>i[1]).length;
+  $('progress').innerHTML = items.map(([t,d]) => `<span class="chk ${d?'done':''}">${t}</span>`).join('');
+  $('progBar').style.width = (done/items.length*100) + '%';
+}
+function renderFair(){
+  const st = L.stats(), el = $('fair');
+  if(LV >= 5){ el.innerHTML = ''; return; }
+  if(LV === 4 && !C.dataChecked){ el.innerHTML = st.nValues ? `<div class="row"><button id="chkData">Check my data for problems</button><span class="hint">Scientists check their own data before analysing it.</span></div>` : ''; const b=$('chkData'); if(b) b.onclick = () => { C.dataChecked = true; changed(); }; return; }
+  el.innerHTML = !st.nValues ? '' : st.issues.length ? st.issues.map(i => `<div class="flag bad">&#9888; ${i}</div>`).join('') : `<div class="flag good">&#10003; No problems found so far: your controlled variables were kept the same.</div>`;
+}
+function renderResults(){
+  const gw = $('graphWrap'), tw = $('tableWrap');
+  L.renderTable(tw);
+  const st = L.stats();
+  if(LV >= 4 && st.nValues >= 2 && !(C.graph && C.graph.ok)){ graphGate(gw); return; }
+  L.renderGraph(gw);
+}
+function graphGate(gw){
+  const right = L.graphType(C.iv);
+  const types = [['line','Line graph','Join the means with lines: shows how the DV changes across a continuous range'],['column','Column graph','Separate bars: compares categories or groups'],['pie','Pie chart','Slices of a whole: shows proportions that add to 100%']];
+  gw.innerHTML = `<div class="gate"><h3>Choose the right graph</h3><p class="hint">${LV>=5?'Which type of graph should you draw for these results?':'Your independent variable is <b>'+esc(L.ivPhrase(C.iv))+'</b>. Which type of graph suits it?'}</p><div class="seg gatebtns">${types.map(([k,n,d])=>`<button data-g="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div><div id="gateFb"></div></div>`;
+  gw.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    const g = b.dataset.g, ok = g === right;
+    C.graph = { ok, tries: (C.graph ? C.graph.tries : 0) + 1 };
+    if(ok){ save(); renderResults(); status('Correct graph type. Your graph has been drawn.'); return; }
+    $('gateFb').innerHTML = `<div class="fb bad">${g==='pie' ? 'A pie chart shows parts of a whole. Your results are not parts of a whole.' : right==='line' ? 'Your independent variable is continuous (it can take any value in a range), so the points should be joined to show the trend.' : 'Your independent variable is categorical (separate groups), so each group gets its own bar.'} Try again.</div>`;
+  });
+}
+function changed(){
+  renderProgress(); renderFair(); renderResults(); renderVerdict(); updateSend(); updateNext(); save();
+  if(C.step === 4) refreshReport();
+}
+
+/* ---------------- write-up (scaffolded by level) ---------------- */
+const GEN = {
+  trend: /(increas|decreas|higher|lower|greater|fewer|less|rose|rise|fell|fall|drop|peak|levelled|plateau|more|slower|faster|longer|shorter)/i,
+  hyp: t => /(support|consistent with|agree)/i.test(t) && !/\bprove/i.test(t),
+  prec: /(precis|close together|close to each other|spread|consistent|outlier|repeatab|similar|varied|variation|range|anomal)/i,
+  err: /(limitation|error|uncertain|inaccura|could have|may have|might have|systematic|random)/i,
+  imp: /(improv|instead|next time|could use|should use|more trials|more repeats|repeat|larger sample|more values|in future)/i,
+};
+function cleanStarters(t){
+  const parts = String(t||'').split(/(?<=[.!?])\s+/); let removed = 0;
+  const kept = parts.filter(p => { const bad = /_{2,}/.test(p) || /support\s*\/\s*do not support/i.test(p) || /\b(are|was|is)\s*\/\s*(were|not|is not)\b/i.test(p); if(bad && p.trim()) removed++; return !bad; });
+  return { text: kept.join(' '), removed };
+}
+function checks(t0, co0){
+  const t = cleanStarters(t0).text, co = cleanStarters(co0||'').text, P = L.prompts;
+  const nums = (t.match(/\d+(\.\d+)?/g) || []).length;
+  return { trend: (P.trendRe || GEN.trend).test(t), data: nums >= 2, hyp: GEN.hyp(t), bio: P.bioRe.test(t),
+    ctrl: P.ctrlRe ? P.ctrlRe.test(t) : true, prec: GEN.prec.test(t), err: GEN.err.test(t) || P.errRe.test(t), imp: GEN.imp.test(t) || P.impRe.test(t),
+    concl: co.trim().length > 20 && /(increas|decreas|higher|lower|highest|lowest|peak|affect|faster|slower|more|less|greater|fewer|no effect|did not)/i.test(co) };
+}
+function PROMPTS(){
+  const P = L.prompts, iv = C.iv, ivn = L.ivShort ? L.ivShort(iv) : L.ivPhrase(iv), dv = L.dvPhrase(iv);
+  const all = [
+    { k:'trend', q:'Describe the trend.', help:` What happened to the ${dv} as ${ivn} changed? Was the change steady, or did it level off or peak?`, starter:P.trendStarter(iv) },
+    { k:'data', q:'Use your data.', help:' Quote at least two means from your table, with units.', starter:'For example, at ___ the mean was ___, compared with ___ at ___.' },
+    { k:'hyp', q:'Link to your hypothesis.', help:' Do your results support or not support your hypothesis? Never say "prove".', starter:'These results support / do not support my hypothesis that ___.' },
+    { k:'bio', q:'Explain the biology.', help:` Explain why the trend happened, using ${P.bioHelp(iv)}.`, starter:'This is because ___.' },
+  ];
+  if(P.ctrlHelp && P.ctrlHelp(iv)) all.push({ k:'ctrl', q:'Use your control.', help:' ' + P.ctrlHelp(iv), starter:P.ctrlStarter(iv) });
+  all.push(
+    { k:'prec', q:'Comment on precision.', help:' Were your repeats close together for each value? Were there any outliers? What does this say about how precise your results are?', starter:'The repeats for each value were ___, which suggests the results were ___ precise.' },
+    { k:'err', q:'Identify errors and limitations.', help:` Name a source of error (random or systematic) or a limitation of the method${P.errHint?', such as '+P.errHint:''}, and how it affected your results.`, starter:'One limitation was that ___, which may have ___.' },
+    { k:'imp', q:'Suggest an improvement.', help:' Give one specific change and explain how it would make the results more accurate, precise or valid.', starter:'To improve the investigation, ___. This would ___.' });
+  if(LV === 3){
+    const m = all.filter(p => p.k !== 'data').map(p => ({...p}));
+    m[0] = { ...m[0], q:'Describe the trend, using data.', help:` Describe what happened to the ${dv} as ${ivn} changed, quoting at least two means with units.`, k:'trend+data' };
+    return m.map(p => ({ ...p, starter:null }));
+  }
+  if(LV === 2) return all.map((p,i) => ({ ...p, starter: i < 3 ? p.starter : null }));
+  return all;
+}
+function promptMet(k, c){ return k.split('+').every(x => c[x]); }
+function writingDone(){
+  const w = C.w, len = k => (w[k]||'').trim().length;
+  if(LV <= 3) return len('cc') > 60 && len('co') > 20 && (LV < 3 || !!(C.vars && C.vars.checked));
+  if(LV === 4) return len('an') > 40 && len('ex') > 30 && len('ev') > 30 && len('co') > 20 && len('vIV') > 3 && len('vDV') > 3 && len('vCV') > 5 && C.mok !== null;
+  return len('cc') > 120 && len('co') > 20 && len('vIV') > 3 && len('vDV') > 3 && len('vCV') > 5 && len('method') > 80;
+}
+function discussionText(){ return LV === 4 ? [C.w.an, C.w.ex, C.w.ev].filter(Boolean).join(' ') : (C.w.cc||''); }
+let reportBuilt = false;
+function ta(id, label, ph, rows, hint){ return `<label class="lab-lbl" for="w-${id}"><b>${label}</b>${hint?` <span class="hint">${hint}</span>`:''}</label><textarea id="w-${id}" data-w="${id}" class="ta" rows="${rows||5}" placeholder="${esc(ph||'')}">${esc(C.w[id]||'')}</textarea>`; }
+function buildReport(){
+  const el = $('tab-rep'); const st = L.stats();
+  if(!st.enough){ el.innerHTML = `<div class="empty">Your lab report builds itself as you work. ${L.enoughText || 'Finish at least two values in Step 3'} and it will appear here.</div>`; reportBuilt = false; return; }
+  const iv = C.iv;
+  let h = `<div class="report"><div id="doneBanner"></div>`;
+  // aim and hypothesis
+  h += `<section><h4>Aim</h4><p>${LV>=5 ? (esc(C.w.aim)||'<span class="no">Not written yet: go back to Step 2.</span>') : L.aim(iv)}</p></section>`;
+  h += `<section><h4>Hypothesis</h4><p>${C.hyp ? esc(C.hyp.text) : '<span class="no">Not written yet: go back to Step 2.</span>'}</p></section>`;
+  // variables
+  if(LV <= 2){
+    h += `<section><h4>Variables</h4><ul><li><b>Independent:</b> ${L.ivPhrase(iv)}</li><li><b>Dependent:</b> ${L.dvPhrase(iv)}</li><li><b>Controlled:</b> ${L.cvList(iv).join(', ')}</li>${L.controlGroup(iv)?`<li><b>Control:</b> ${L.controlGroup(iv)}</li>`:''}</ul></section>`;
+  } else if(LV === 3){
+    h += `<section><h4>Variables</h4><div id="varQ"></div></section>`;
+  } else {
+    h += `<section><h4>Variables</h4>${ta('vIV','Independent variable','',1)}${ta('vDV','Dependent variable (include units)','',1)}${ta('vCV','Controlled variables','List at least three, and how each was kept the same',3)}${L.controlGroup(iv)?ta('vCG','Control (if you used one)','',2):''}</section>`;
+  }
+  // method
+  if(LV <= 3) h += `<section><h4>Method</h4><ol id="methodList"></ol></section>`;
+  else if(LV === 4) h += `<section><h4>Method</h4><p class="hint">The steps of the method are jumbled. Use the arrows to put them in order, then press Check order.</p><ol class="morder" id="mOrder"></ol><div class="row"><button id="mCheck">Check order</button></div><div id="mFb"></div></section>`;
+  else h += `<section><h4>Method</h4>${ta('method','Write your method as numbered steps','1. …\n2. …', 8, 'Another student should be able to repeat your experiment exactly. Include quantities, the values of your independent variable and the number of repeats.')}</section>`;
+  // results
+  h += `<section><h4>Results</h4><div id="repResults"></div></section>`;
+  // discussion
+  if(LV <= 3){
+    const ps = PROMPTS();
+    h += `<section><h4>Discussion</h4><p class="hint">${LV===1?'Work through the prompts in order. Each one ticks when your writing covers it. Press <b>Add starter</b> to put a sentence starter into the box, then finish it in your own words.':LV===2?'Work through the prompts in order. Each one ticks when your writing covers it. Only the first three have sentence starters this time.':'Answer each question in your discussion, in order. Each one ticks when your writing covers it.'}</p>
+      <p class="score" id="promptCount" style="margin:2px 0 6px"></p><ol class="prompts" id="prompts">${ps.map((p,i)=>`<li data-p="${p.k}"><span class="pt"></span><div><b>${i+1}. ${p.q}</b><span class="hint">${p.help}</span></div>${p.starter?`<button class="ghostbtn" data-starter="${i}">Add starter</button>`:''}</li>`).join('')}</ol>
+      <textarea id="w-cc" data-w="cc" class="ta" rows="9" aria-label="Discussion">${esc(C.w.cc||'')}</textarea></section>`;
+  } else if(LV === 4){
+    h += `<section><h4>Discussion</h4>${ta('an','Analysis','',4,'Describe the trend and quote data. Do the results support your hypothesis?')}${ta('ex','Explanation','',4,'Explain the results using biology.')}${ta('ev','Evaluation','',4,'Precision, sources of error, limitations and improvements.')}</section>`;
+  } else {
+    h += `<section><h4>Discussion</h4>${ta('cc','Discussion','',10)}</section>`;
+  }
+  h += `<section><h4>Conclusion</h4>${LV<=3?`<p class="hint">In one or two sentences, answer the aim: ${L.aimQ(iv)}</p>`:''}<textarea id="w-co" data-w="co" class="ta" rows="2" aria-label="Conclusion">${esc(C.w.co||'')}</textarea>
+    <div class="row">${LV<=4?'<button id="showModel">Compare with a model write-up</button>':''}<button class="primary" id="copyRep">Copy my lab report</button></div>
+    <div class="model" id="model" hidden></div><textarea id="copyBox" hidden aria-label="Report text to copy"></textarea></section></div>`;
+  el.innerHTML = h; reportBuilt = true;
+  el.querySelectorAll('textarea[data-w]').forEach(t => t.addEventListener('input', () => { C.w[t.dataset.w] = t.value; if(t.id==='w-cc') updatePrompts(); renderProgress(); updateNext(); updateSend(); save(); }));
+  el.querySelectorAll('[data-starter]').forEach(b => b.onclick = () => { const t = $('w-cc'); const s = PROMPTS()[+b.dataset.starter].starter;
+    t.value = (t.value.trim() ? t.value.trimEnd() + ' ' : '') + s; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event('input')); });
+  if(LV === 3) buildVarQ();
+  if(LV === 4) buildMOrder();
+  const sm = $('showModel'); if(sm) sm.onclick = showModel;
+  $('copyRep').onclick = () => copyText(reportText(), 'Lab report copied. Paste it into your logbook.');
+  refreshReport(); updatePrompts();
+}
+function refreshReport(){
+  if(!reportBuilt){ buildReport(); return; }
+  const st = L.stats();
+  const rr = $('repResults'); if(rr) rr.innerHTML = `<div class="tablewrap">${$('tableWrap').innerHTML}</div><div style="max-width:560px">${$('graphWrap').querySelector('svg') ? $('graphWrap').innerHTML : '<p class="hint">Your graph appears here once it has been drawn in Step 3.</p>'}</div>`;
+  const ml = $('methodList'); if(ml) ml.innerHTML = L.method(C.iv).map(m=>`<li>${m}</li>`).join('');
+  const db = $('doneBanner'); if(db) db.innerHTML = st.complete ? `<div class="done-banner">Experiment complete. ${LV<=3?'Check your report below, then write your discussion and conclusion.':'Now complete each section of your report.'}</div>` : '';
+}
+function updatePrompts(){ const t = $('w-cc'), box = $('prompts'); if(!t || !box) return;
+  const c = checks(t.value, C.w.co); let n = 0, total = 0;
+  box.querySelectorAll('li').forEach(li => { const ok = promptMet(li.dataset.p, c); li.classList.toggle('met', ok); li.querySelector('.pt').textContent = ok ? '\u2713' : ''; if(ok) n++; total++; });
+  const h = $('promptCount'); if(h) h.innerHTML = `${n} of ${total} prompts covered` + (/_{2,}|support\s*\/\s*do not/i.test(t.value) ? ' <span style="color:var(--warn)">· Finish the blanks (___) and choices in your starters: unfinished sentences earn no marks.</span>' : ''); }
+function buildVarQ(){
+  const iv = C.iv, el = $('varQ'); const D = L.varChoices(iv);
+  const V = C.vars || (C.vars = { iv:'', dv:'', cv:[], checked:false });
+  el.innerHTML = `<div class="vq"><label><span class="pill iv">IV</span> Independent variable <select id="vqIV"><option value="">choose…</option>${D.ivOpts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></label>
+    <label><span class="pill dv">DV</span> Dependent variable <select id="vqDV"><option value="">choose…</option>${D.dvOpts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></label>
+    <div><span class="pill cv">CV</span> Tick every controlled variable (things you kept the same):<div class="cvgrid">${D.cvOpts.map((o,i)=>`<label class="cvopt"><input type="checkbox" value="${i}" ${V.cv.includes(i)?'checked':''}> ${o}</label>`).join('')}</div></div>
+    <div class="row"><button id="vqCheck">Check my variables</button></div><div id="vqFb"></div></div>`;
+  $('vqIV').value = V.iv; $('vqDV').value = V.dv;
+  const sync = () => { V.iv = $('vqIV').value; V.dv = $('vqDV').value; V.cv = [...el.querySelectorAll('.cvopt input:checked')].map(x=>+x.value); save(); };
+  el.querySelectorAll('select,input').forEach(x => x.addEventListener('change', sync));
+  $('vqCheck').onclick = () => { sync();
+    const ivOK = +V.iv === D.ivA && V.iv !== '', dvOK = +V.dv === D.dvA && V.dv !== '';
+    const right = D.cvA, picked = V.cv; const missed = right.filter(i => !picked.includes(i)), wrong = picked.filter(i => !right.includes(i));
+    V.checked = true; V.ok = ivOK && dvOK && !missed.length && !wrong.length;
+    $('vqFb').innerHTML = `<div class="fb ${V.ok?'ok':'bad'}" style="display:grid;gap:6px">${V.ok?'<span><b>All correct.</b></span>':''}
+      <span>${ivOK?'&#10003; Independent variable correct.':'&#10007; Independent variable: the IV is the one thing you deliberately changed.'}</span>
+      <span>${dvOK?'&#10003; Dependent variable correct.':'&#10007; Dependent variable: the DV is what you measured to see the effect of the IV.'}</span>
+      <span>${!missed.length && !wrong.length ? '&#10003; Controlled variables correct.' : `&#10007; Controlled variables: ${missed.length?missed.length+' missing':''}${missed.length&&wrong.length?' and ':''}${wrong.length?wrong.map(i=>'"'+D.cvOpts[i]+'" is not a controlled variable ('+D.cvWhy[i]+')').join('; '):''}.`}</span></div>`;
+    renderProgress(); updateNext(); save(); };
+  if(V.checked) $('vqCheck').click();
+}
+function buildMOrder(){
+  const steps = L.method(C.iv).map(s => s.replace(/<[^>]+>/g,''));
+  if(!C.mord || C.mord.length !== steps.length){ const idx = steps.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; } if(idx.every((v,i)=>v===i)) idx.reverse(); C.mord = idx; }
+  const draw = () => { $('mOrder').innerHTML = C.mord.map((k,p) => `<li><span>${esc(steps[k])}</span><span class="mbtns"><button data-up="${p}" aria-label="Move up" ${p===0?'disabled':''}>&uarr;</button><button data-dn="${p}" aria-label="Move down" ${p===C.mord.length-1?'disabled':''}>&darr;</button></span></li>`).join('');
+    $('mOrder').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const p=+b.dataset.up; [C.mord[p-1],C.mord[p]]=[C.mord[p],C.mord[p-1]]; draw(); save(); });
+    $('mOrder').querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const p=+b.dataset.dn; [C.mord[p+1],C.mord[p]]=[C.mord[p],C.mord[p+1]]; draw(); save(); }); };
+  draw();
+  $('mCheck').onclick = () => { const wrong = C.mord.filter((k,p) => k !== p).length; const first = C.mok === null;
+    if(first) C.mok = wrong === 0; else if(wrong === 0 && C.mok === false) C.mok = 'fixed';
+    $('mFb').innerHTML = wrong === 0 ? `<div class="fb ok"><b>Correct order.</b> Each step happens before the steps that depend on it.</div>` : `<div class="fb bad">${wrong} step${wrong>1?'s are':' is'} in the wrong place. Think about what has to be set up before you can measure anything.</div>`;
+    renderProgress(); updateNext(); save(); };
+}
+function showModel(){ const m = $('model');
+  if(LV === 2 && (C.w.cc||'').trim().length < 150){ m.hidden = false; m.innerHTML = '<p>Write at least a few sentences of your own discussion first, then compare.</p>'; return; }
+  if(LV === 3 && !writingDone()){ m.hidden = false; m.innerHTML = '<p>Finish your discussion, conclusion and variables first, then compare.</p>'; return; }
+  if(LV === 4 && !C.sent){ m.hidden = false; m.innerHTML = '<p>The model write-up unlocks after you send your results in Step 5.</p>'; return; }
+  m.hidden = !m.hidden; const md = L.model(C.iv);
+  m.innerHTML = `<b>Model discussion (based on your data)</b><p style="margin-top:6px">${md.disc}</p><b style="display:block;margin-top:10px">Model conclusion</b><p style="margin-top:6px">${md.concl}</p><p class="hint" style="margin-top:8px">Compare: did you use numbers from your table, say "support" rather than "prove", explain with biology, and give a limitation and an improvement? Does your conclusion answer the aim?</p>`; }
+function strip(h){ return String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&deg;/g,'°'); }
+function reportText(){
+  const iv = C.iv, w = C.w; const out = [`${L.title} report`, ''];
+  out.push('Aim: ' + (LV>=5 ? (w.aim||'') : strip(L.aim(iv))), '', 'Hypothesis: ' + (C.hyp ? C.hyp.text : '(not written yet)'), '');
+  if(LV <= 3){ out.push('Independent variable: ' + strip(L.ivPhrase(iv)), 'Dependent variable: ' + strip(L.dvPhrase(iv)), 'Controlled variables: ' + strip(L.cvList(iv).join(', '))); if(L.controlGroup(iv)) out.push('Control: ' + strip(L.controlGroup(iv))); }
+  else { out.push('Independent variable: ' + (w.vIV||''), 'Dependent variable: ' + (w.vDV||''), 'Controlled variables: ' + (w.vCV||'')); if(w.vCG) out.push('Control: ' + w.vCG); }
+  out.push('', 'Method:'); if(LV <= 4) L.method(iv).forEach((m,i) => out.push(`${i+1}. ${strip(m)}`)); else out.push(w.method||'');
+  out.push('', 'Results:', L.tableTSV(), '');
+  if(LV === 4) out.push('Analysis:', w.an||'', '', 'Explanation:', w.ex||'', '', 'Evaluation:', w.ev||'');
+  else out.push('Discussion:', (w.cc||'').trim() || '(not written yet)');
+  out.push('', 'Conclusion:', (w.co||'').trim() || '(not written yet)');
+  return out.join('\n');
+}
+function copyText(t, ok){ try { navigator.clipboard.writeText(t).then(() => status(ok), () => fallbackCopy(t)); } catch(e){ fallbackCopy(t); } }
+function fallbackCopy(t){ const b = $('copyBox'); if(!b) return; b.hidden = false; b.value = t; b.focus(); b.select(); }
+$('copyTable').onclick = () => copyText(L.tableTSV(), 'Table copied. Paste it into a spreadsheet or your logbook.');
+$('clearBtn').onclick = () => { if(!L.hasResults()) return; if(!confirmClear){ confirmClear = true; $('clearBtn').textContent = 'Press again to clear'; setTimeout(()=>{ confirmClear=false; $('clearBtn').textContent='Clear results'; }, 2500); return; }
+  confirmClear = false; $('clearBtn').textContent='Clear results'; L.clear(); C.graph = null; C.dataChecked = false; changed(); status('Results cleared.'); };
+let confirmClear = false;
+
+/* ---------------- marking ---------------- */
+function CRIT(lv){ const c = [
+  { k:'trend', label: L.trendLabel || 'Describes the trend', tip: L.trendTip || 'describe the overall trend (what happened to the dependent variable as your independent variable changed)' },
+  { k:'data', label:'Uses data from the table', tip:'quote numbers from your results table, with units' },
+  { k:'hyp', label:'Supports / does not support hypothesis', tip:'say whether your results support or do not support your hypothesis' },
+  { k:'bio', label:'Explains the biology', tip:'explain the result using biology' },
+  { k:'eval', label:'Limitation or improvement', tip:'name a limitation and suggest a specific improvement' },
+  { k:'concl', label:'Conclusion answers the aim', tip:'finish with a one or two sentence conclusion that answers the aim' } ];
+  if(lv >= 3) c.push({ k:'vars', label:'Variables identified', tip:'identify the independent, dependent and controlled variables correctly' });
+  if(lv >= 4) c.push({ k:'meth', label: lv>=5 ? 'Method is repeatable' : 'Method in order', tip: lv>=5 ? 'write a method another student could repeat, with quantities, values and repeats' : 'put the steps of the method in a logical order' });
+  return c; }
+function autoChecks(s){
+  const c = checks(s.cc, s.co); const o = { trend:c.trend, data:c.data, hyp:c.hyp, bio:c.bio, eval: c.err || c.imp, concl:c.concl };
+  if((s.L||1) >= 3) o.vars = !!s.vk;
+  if((s.L||1) >= 4) o.meth = !!s.mk;
+  return o; }
+function markKey(s){ return KEY + 'mark-' + s.n + '|' + s.iv + '|' + (s.cc||'').length + '|' + (s.co||'').length; }
+function markOf(s){
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(markKey(s)) || 'null'); } catch(e){}
+  const cr = CRIT(s.L||1); const c = saved && saved.c ? saved.c : autoChecks(s);
+  const total = cr.filter(x => c[x.k]).length;
+  const removed = cleanStarters(s.cc).removed + cleanStarters(s.co).removed;
+  const feedback = saved && saved.fb ? saved.fb : autoFeedback(c, cr, total, removed);
+  return { c, total, out: cr.length, feedback, src: saved ? 'teacher' : 'quick', removed };
+}
+function autoFeedback(c, cr, total, removed){
+  const miss = cr.filter(x => !c[x.k]).map(x => x.tip);
+  const note = removed ? ' Some sentence starters were left unfinished, so those sentences could not earn marks: complete them in your own words.' : '';
+  if(total === cr.length) return 'Strong write-up: you described the trend with data, linked it to your hypothesis, explained the biology and evaluated the method.' + note + ' YAY';
+  if(total >= cr.length - 2) return `Solid write-up. To improve, ${miss.join(' and ')}.` + note;
+  return `A good start. Next time, ${miss.slice(0,3).join(', ')}.` + note;
+}
+function saveMark(s, data){ try { localStorage.setItem(markKey(s), JSON.stringify(data)); } catch(e){} }
+
+/* ---------------- results codes and sending ---------------- */
+const FORM = { url:'https://docs.google.com/forms/d/e/1FAIpQLSfW6zeozFT-iZa_Yiph_PKhzGiCeoQKeH6jIhmQ8eJ27KzfNQ/viewform', name:'entry.2074138908', code:'entry.1215033056' };
+function formLink(n, code){ return FORM.url + '?usp=pp_url&' + FORM.name + '=' + encodeURIComponent(n) + '&' + FORM.code + '=' + encodeURIComponent(code); }
+function methodOK(t){ const s = String(t||''); return s.trim().length > 120 && (s.match(/\n\s*\d|\d\.\s|\d\)/g)||[]).length >= 3 && /\d+\s*(%|cm|mm|m?L|°C|g|min|s|mg|hours?|days?|minutes?|seconds?)/i.test(s) && /(repeat|trial|three times|replicat|each)/i.test(s); }
+function varsOK(){ if(LV <= 2) return true; if(LV === 3) return !!(C.vars && C.vars.ok);
+  const H = L.hyp(C.iv); return H.ivRe.test(C.w.vIV||'') && H.dvRe.test(C.w.vDV||'') && (C.w.vCV||'').split(/[,;\n]|\band\b/).filter(x=>x.trim().length>2).length >= 2; }
+function resultsCode(name){
+  const st = L.stats(); const w = C.w, cut = (t,n) => String(t||'').trim().slice(0,n);
+  const o = { n:cut(name,40), iv:C.iv, L:LV, t:new Date().toISOString().slice(0,10), hy:C.hyp?cut(C.hyp.text,300):'', h: C.hyp ? (verdictInfo() && !verdictInfo().wait ? (verdictInfo().sup?1:0) : -1) : -1,
+    cc: cut(discussionText(), 1200), co: cut(w.co, 300), f: st.issues.length ? 0 : 1, i: st.issues.slice(0,4), ...L.payload() };
+  if(LV >= 3) o.vk = varsOK() ? 1 : 0;
+  if(LV === 4) o.mk = C.mok === true || C.mok === 'fixed' ? 1 : 0;
+  if(LV >= 4){ o.vI = cut(w.vIV,80); o.vD = cut(w.vDV,100); o.vC = cut(w.vCV,250); }
+  if(LV >= 5){ o.am = cut(w.aim,200); o.me = cut(w.method,800); o.mk = methodOK(w.method) ? 1 : 0; }
+  return L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+function parseCodes(text){
+  const out = []; const re = new RegExp(L.prefix + ':[A-Za-z0-9+/=]+', 'g'); let other = 0;
+  (text.match(/\b[A-Z]{2}\d:[A-Za-z0-9+/=]{20,}/g) || []).forEach(c => { if(!c.startsWith(L.prefix + ':')) other++; });
+  (text.match(re) || []).forEach(c => { try { const o = JSON.parse(decodeURIComponent(escape(atob(c.slice(L.prefix.length+1)))));
+    if(o && o.iv){ const k = out.findIndex(x => x.n === o.n && x.iv === o.iv); if(k >= 0) out[k] = o; else out.push(o); } } catch(e){} });
+  out.other = other; return out;
+}
+function updateSend(){
+  const st = L.stats(), sf = $('sendForm'); sf.setAttribute('aria-disabled', String(!st.enough));
+  $('sendReady').innerHTML = st.enough ? 'Type your full name, then press <b>Send</b>. The form opens in a new tab with your name and results already filled in. Check them, then press <b>Submit</b>.' : `You can send your results once you have enough data (${L.enoughText || 'at least two complete values'}).`;
+}
+function sendMsg(t){ const m = $('sendMsg'); m.hidden = false; m.innerHTML = t; }
+(function wireSend(){
+  const nm = $('stuName'), sf = $('sendForm');
+  try { nm.value = localStorage.getItem('vl-name') || localStorage.getItem('pl-name') || ''; } catch(e){}
+  nm.addEventListener('input', () => { try { localStorage.setItem('vl-name', nm.value); } catch(e){} });
+  sf.href = FORM.url;
+  sf.addEventListener('click', e => {
+    if(!L.stats().enough){ e.preventDefault(); sendMsg('Not yet: collect more results first.'); return; }
+    const n = nm.value.trim(); if(!n){ e.preventDefault(); sendMsg('Type your full name first so Ms Almberg knows whose results these are.'); nm.focus(); return; }
+    const code = resultsCode(n); sf.href = formLink(n, code); C.sent = true; save();
+    sendMsg('The form has opened in a new tab with your name and results filled in. Check them and press <b>Submit</b>. If the tab did not open, press <b>Copy my results code</b> and paste it into the form.');
+    try { navigator.clipboard.writeText(code).catch(()=>{}); } catch(err){}
+    updateNext();
+  });
+  $('copyCode').onclick = () => { const n = nm.value.trim(); if(!n){ sendMsg('Type your full name first.'); nm.focus(); return; }
+    const t = resultsCode(n); try { navigator.clipboard.writeText(t).then(() => sendMsg('Results code copied. Paste it into the Results code box on the form.'), () => sendMsg('Copy this code, then paste it into the form: <code style="word-break:break-all">' + t + '</code>')); } catch(err){ sendMsg('Copy this code: ' + t); } };
+})();
+
+/* ---------------- steps ---------------- */
+const STEPS = () => [
+  { n:1, name:'Choose', title:'Step 1: Choose your variable', text: LV<=2 ? 'Read about the organism, then pick the one thing you will change. This is your <b>independent variable (IV)</b>. You will measure the <b>dependent variable (DV)</b> and keep everything else the same (the <b>controlled variables</b>).' : 'Read the background, then choose your independent variable.' },
+  { n:2, name: LV>=5?'Aim':'Hypothesis', title: LV>=5?'Step 2: Write your aim and hypothesis':'Step 2: Write your hypothesis', text: [null,'Predict what will happen and why. Choose an option in each box, then press <b>Check my hypothesis</b>.','Choose the first two parts of your hypothesis and write the biological reason yourself.','Write your own hypothesis. Use the checklist to make sure it has all four parts.','Write a testable hypothesis, then check it has all the parts.','Write your aim and hypothesis. Use the self-check before you save.'][LV] },
+  { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
+  { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
+  { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+];
+function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
+function goStep(n, noScroll){
+  C.step = Math.max(1, Math.min(6, n)); save();
+  document.querySelectorAll('#labView [data-step]').forEach(el => el.classList.toggle('on', +el.dataset.step === C.step));
+  const st = STEPS()[C.step-1]; $('stepIntro').innerHTML = `<h2>${st.title}</h2><p>${st.text}</p>`;
+  if(C.step === 4){ reportBuilt = false; buildReport(); }
+  if(C.step === 3 && L.onShow) L.onShow();
+  renderStepper(); updateNext();
+  if(!noScroll) window.scrollTo({ top:0, behavior: reduced() ? 'auto' : 'smooth' });
+}
+function renderStepper(){
+  $('stepper').innerHTML = STEPS().map(st => `<button data-go="${st.n}" class="${stepDone(st.n)?'done':''}" ${st.n===C.step?'aria-current="step"':''}><span class="n">${stepDone(st.n)?'&#10003;':st.n}</span>${st.name}</button>`).join('');
+  document.querySelectorAll('#stepper [data-go]').forEach(b => b.onclick = () => goStep(+b.dataset.go));
+}
+function updateNext(){
+  const txt = $('nextText'), next = $('nextGo'), back = $('backBtn'); if(!C.step) return;
+  renderStepper(); const running = L.running && L.running();
+  back.disabled = C.step === 1 || running; next.disabled = running;
+  next.innerHTML = C.step === 6 ? 'Back to start' : 'Next: ' + STEPS()[C.step].name + ' &rarr;';
+  if(running){ txt.textContent = L.runningText || 'Trial running…'; return; }
+  let t; const st = L.stats();
+  if(C.step === 1) t = `You chose: ${L.ivs[C.iv].name.toLowerCase()}. Press Next when you are ready.`;
+  else if(C.step === 2) t = !C.hyp ? (LV>=5?'Write your aim and hypothesis, then press Save.':'Write your hypothesis, then press Check my hypothesis.') : 'Hypothesis done. Press Next to start the experiment.';
+  else if(C.step === 3) t = st.complete ? 'Experiment finished. Press Next to write up your report.' : L.nextHint(LV);
+  else if(C.step === 4) t = writingDone() ? 'Write-up done. Press Next to send your results.' : !st.enough ? 'Go back to the experiment and collect more results first.' : (LV===3 && !(C.vars&&C.vars.checked)) ? 'Start by checking your variables, then write your discussion.' : 'Complete each section of your report.';
+  else if(C.step === 5) t = C.sent ? 'Sent. Well done! Press Next for extra challenges.' : 'Type your name and press Send to Ms Almberg.';
+  else t = 'Try the challenges, or go back to any step using the buttons at the top.';
+  txt.textContent = t;
+}
+$('nextGo').onclick = () => goStep(C.step === 6 ? 1 : C.step + 1);
+$('backBtn').onclick = () => goStep(C.step - 1);
+
+/* ---------------- extras ---------------- */
+document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
+  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
+});
+let qScore = 0;
+function buildQuiz(){
+  const items = L.quiz(C.iv).map(place); const el = $('tab-quiz'); qScore = 0;
+  el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
+  items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
+}
+function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
+
+/* ---------------- picture zoom ---------------- */
+function wireZoom(){ document.querySelectorAll('.photos figure, .figrow figure').forEach(f => { f.tabIndex = 0; f.setAttribute('role','button');
+  const open = () => { const z = document.createElement('div'); z.className = 'zoom'; z.setAttribute('role','dialog'); z.setAttribute('aria-label','Enlarged picture');
+    const box = document.createElement('div'); box.className = 'box'; const media = f.querySelector('img, svg').cloneNode(true); media.removeAttribute('style'); box.appendChild(media);
+    const cap = document.createElement('p'); cap.innerHTML = f.querySelector('figcaption').innerHTML + ' <span style="opacity:.7">(click anywhere or press Esc to close)</span>'; box.appendChild(cap); z.appendChild(box);
+    const close = () => { z.remove(); document.removeEventListener('keydown', k); f.focus(); }; const k = e => { if(e.key==='Escape') close(); };
+    z.addEventListener('click', close); document.addEventListener('keydown', k); document.body.appendChild(z); };
+  f.addEventListener('click', open); f.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); open(); } }); }); }
+
+/* ---------------- teacher view ---------------- */
+function route(){ const t = location.hash === '#teacher'; $('nextbar').hidden = t; $('teacherView').hidden = !t; $('labView').hidden = t;
+  if(t){ window.scrollTo(0,0); try { const c = localStorage.getItem(KEY+'codes'); if(c && !$('codes').value){ $('codes').value = c; renderClass(); } } catch(e){} } }
+window.addEventListener('hashchange', route);
+function renderClass(){
+  const raw = $('codes').value; try { localStorage.setItem(KEY+'codes', raw); } catch(e){}
+  const subs = parseCodes(raw), out = $('classOut');
+  $('codeCount').textContent = subs.length + (subs.length===1?' code found':' codes found') + (subs.other ? ` · ${subs.other} from other labs ignored` : '');
+  if(!subs.length){ out.innerHTML = `<div class="empty">No ${L.title} codes found yet. Codes for this lab start with ${L.prefix}: and come from Step 5.</div>`; return; }
+  const pct = n => Math.round(n/subs.length*100) + '%';
+  let h = subs.some(s => s.demo) ? '<div class="fb info">Example class: these are simulated students, not real results.</div>' : '';
+  h += `<div class="stats"><div class="stat"><b>${subs.length}</b><span>students submitted</span></div><div class="stat"><b>${pct(subs.filter(s=>s.f).length)}</b><span>ran a fair test</span></div>${L.classStats(subs, pct)}</div>`;
+  h += L.classHTML(subs);
+  const sorted = subs.slice().sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true}));
+  h += `<h2 style="margin-top:8px">Students</h2><div class="tablewrap"><table><thead><tr><th>Name</th><th>Investigation</th><th>${L.valuesLabel||'Values tested'}</th><th>Fair test</th><th>Hypothesis</th><th>Write-up</th><th>Problems flagged</th></tr></thead><tbody>${sorted.map(s => { const m = markOf(s); return `<tr><td style="text-align:left">${esc(s.n)}</td><td>${L.ivs[s.iv]?L.ivs[s.iv].name:'?'}</td><td>${L.valuesCount(s)}</td><td>${s.f?'<span class="yes">Yes</span>':'<span class="no">No</span>'}</td><td>${s.h===1?'supported':s.h===0?'not supported':'–'}</td><td>${(s.cc||s.co)?`<b>${m.total} / ${m.out}</b>`:'<span class="no">none</span>'}</td><td style="text-align:left;font-size:13px">${(s.i||[]).map(esc).join('; ')}</td></tr>`; }).join('')}</tbody></table></div>`;
+  h += writeupsHTML(sorted);
+  h += `<div class="q"><h3>Questions to talk about with the class</h3><ul style="margin:0;padding-left:20px;display:grid;gap:4px">${L.classQs.map(q=>`<li>${q}</li>`).join('')}</ul></div>`;
+  out.innerHTML = h; wireWriteups(sorted);
+}
+function writeupsHTML(sorted){
+  const list = sorted.filter(s => s.cc || s.co);
+  if(!list.length) return `<h2 style="margin-top:8px">Write-ups</h2><div class="empty">No write-ups yet.</div>`;
+  return `<h2 style="margin-top:8px">Write-ups</h2><p class="hint">Each write-up has a quick automatic check against the criteria. Click a criterion to change it, and edit the feedback if you like. Your changes are saved in this browser and appear on the printed reports.</p>` +
+  list.map((s,i) => { const m = markOf(s), id = 'cc'+i, cr = CRIT(s.L||1);
+    return `<div class="concl" id="${id}"><div class="head"><b>${esc(s.n)}</b><button class="ghostbtn" data-print="${i}">Print report</button><span class="hint">${L.ivs[s.iv]?L.ivs[s.iv].name:''} · Level ${s.L||1} · ${m.src==='teacher'?'edited by you':'quick check'}</span><span class="score">${m.total} / ${m.out}</span></div>
+      ${s.am ? `<p class="hint"><b>Aim:</b> ${esc(s.am)}</p>` : ''}${s.hy ? `<p class="hint"><b>Hypothesis:</b> ${esc(s.hy)}</p>` : ''}
+      ${s.vI ? `<p class="hint"><b>Variables:</b> IV: ${esc(s.vI)} · DV: ${esc(s.vD)} · CVs: ${esc(s.vC)}</p>` : ''}
+      ${s.me ? `<p class="hint"><b>Method</b></p><blockquote>${esc(s.me)}</blockquote>` : ''}
+      ${m.removed ? `<p class="flagnote">${m.removed} unfinished sentence starter${m.removed>1?'s':''} left in. These sentences earn no marks.</p>` : ''}
+      <p class="hint"><b>Discussion</b></p><blockquote>${esc(s.cc||'(none)')}</blockquote><p class="hint"><b>Conclusion</b></p><blockquote>${esc(s.co||'(none)')}</blockquote>
+      <div class="crit">${cr.map(x => `<button data-k="${x.k}" class="${m.c[x.k]?'met':'miss'}" aria-pressed="${!!m.c[x.k]}">${m.c[x.k]?'&#10003;':'&#10007;'} ${x.label}</button>`).join('')}</div>
+      <div class="fbk"><label class="hint" for="${id}-fb">Feedback for ${esc(s.n.split(' ')[0])}</label><textarea id="${id}-fb">${esc(m.feedback)}</textarea></div></div>`; }).join('');
+}
+function wireWriteups(sorted){
+  const list = sorted.filter(s => s.cc || s.co);
+  list.forEach((s,i) => { const box = $('cc'+i); if(!box) return;
+    box.querySelectorAll('.crit button').forEach(b => b.onclick = () => { const m = markOf(s); m.c[b.dataset.k] = !m.c[b.dataset.k]; const cr = CRIT(s.L||1); const tot = cr.filter(x=>m.c[x.k]).length; saveMark(s, { c:m.c, fb: m.src==='teacher' ? m.feedback : autoFeedback(m.c, cr, tot, m.removed) }); renderClass(); });
+    const fb = $('cc'+i+'-fb'); fb.addEventListener('change', () => { const m = markOf(s); saveMark(s, { c:m.c, fb:fb.value }); }); });
+  document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => printReports([list[+b.dataset.print]], list[+b.dataset.print].n));
+}
+let classTimer = null;
+$('codes').addEventListener('input', () => { clearTimeout(classTimer); classTimer = setTimeout(renderClass, 250); });
+$('printAll').onclick = () => printReports(parseCodes($('codes').value).sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true})));
+$('clearCodes').onclick = () => { $('codes').value = ''; renderClass(); };
+$('demoClass').onclick = () => { $('codes').value = L.demo().map(o => L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...o, demo:1, L: o.L || LV }))))).join('\n'); renderClass(); };
+$('copyClass').onclick = () => { const subs = parseCodes($('codes').value); if(!subs.length) return;
+  const lines = [['Name','Investigation','Level','Fair test','Hypothesis','Write-up mark','Out of','Feedback','Problems flagged','Hypothesis text','Discussion','Conclusion'].join('\t')];
+  subs.slice().sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true})).forEach(s => { const m = markOf(s); lines.push([s.n, L.ivs[s.iv]?L.ivs[s.iv].name:'?', s.L||1, s.f?'Yes':'No', s.h===1?'supported':s.h===0?'not supported':'', m.total, m.out, m.feedback, (s.i||[]).join('; '), s.hy||'', (s.cc||'').replace(/\s+/g,' '), (s.co||'').replace(/\s+/g,' ')].join('\t')); });
+  try { navigator.clipboard.writeText(lines.join('\n')).then(() => { const c = $('copyClass'); c.textContent = 'Copied: paste into Sheets'; setTimeout(()=>c.textContent='Copy class summary', 2500); }); } catch(e){} };
+
+/* ---------------- printable lab reports ---------------- */
+function reportPage(s){
+  const m = markOf(s), cr = CRIT(s.L||1), lv = s.L||1, iv = s.iv;
+  const vars = lv >= 4 ? `<b>Independent:</b> ${esc(s.vI||'')}. <b>Dependent:</b> ${esc(s.vD||'')}. <b>Controlled:</b> ${esc(s.vC||'')}.`
+    : `<b>Independent:</b> ${L.ivPhrase(iv)}. <b>Dependent:</b> ${L.dvPhrase(iv)}. <b>Controlled:</b> ${L.cvList(iv).join(', ')}.${lv===3?` <i>(Variables identified correctly in the lab: ${s.vk?'yes':'no'}.)</i>`:''}`;
+  const method = lv >= 5 ? `<p class="ans">${esc(s.me||'Not written.').replace(/\n/g,'<br>')}</p>` : `<ol>${L.method(iv, s).map(x=>`<li>${x}</li>`).join('')}</ol>${lv===4?`<p><i>Method steps put in the correct order: ${s.mk?'yes':'no'}.</i></p>`:''}`;
+  return `<section class="page">
+  <header><div><h1>${L.title} report</h1><p>${L.eyebrow} · Level ${lv}</p></div><div class="who"><b>${esc(s.n)}</b><br>${esc(s.t||'')}</div></header>
+  <h2>Aim</h2><p>${lv>=5 ? esc(s.am||'Not written.') : L.aim(iv)}</p>
+  <h2>Hypothesis</h2><p>${s.hy ? esc(s.hy) : 'Not recorded.'}</p>
+  <h2>Variables</h2><p>${vars}</p>
+  <h2>Method</h2>${method}
+  <h2>Results</h2>${L.reportResults(s)}
+  ${s.i && s.i.length ? `<p class="flag"><b>Fair test problems recorded:</b> ${s.i.map(esc).join('; ')}.</p>` : ''}
+  <h2>Discussion</h2><p class="ans">${s.cc ? esc(s.cc).replace(/\n/g,'<br>') : 'Not written.'}</p>
+  <h2>Conclusion</h2><p class="ans">${s.co ? esc(s.co) : 'Not written.'}</p>
+  <div class="fb"><div><h2>Write-up mark: ${m.total} / ${m.out}</h2><table class="crit"><tbody>${cr.map(x => `<tr><td>${m.c[x.k] ? '&#10003;' : '&#10007;'}</td><td>${x.label}</td></tr>`).join('')}</tbody></table></div><div><h2>Feedback</h2><p>${esc(m.feedback)}</p><p class="sig">Ms Almberg</p></div></div>
+</section>`;
+}
+function reportsDoc(list){
+  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><title>${L.title} reports</title><style>
+@page{size:A4;margin:10mm 12mm}body{font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#111;margin:0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.page{break-after:page;padding:0 2mm}.page:last-child{break-after:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}
+h1{font-size:15pt;margin:0}header p{margin:2px 0 0;color:#555}.who{text-align:right;font-size:12pt}
+h2{font-size:10.5pt;margin:7px 0 2px;text-transform:uppercase;letter-spacing:.04em}p{margin:0 0 4px}ol{margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;font-size:8.5pt;margin:2px 0}th,td{border:1px solid #888;padding:2px 4px;text-align:center}th{background:#eee}
+svg text{fill:#333;font:14px Arial}svg .grid{stroke:#ddd}svg .axis{stroke:#333}.cap{font-size:9pt;color:#444}
+.ans{border:1px solid #bbb;border-radius:4px;padding:6px 8px;min-height:30px}.flag{font-size:10pt;color:#8a1c12}
+.fb{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;border:2px solid #111;border-radius:6px;padding:6px 10px;margin-top:10px;break-inside:avoid}
+.crit td{text-align:left;border:none;padding:1px 4px}.crit td:first-child{width:16px;font-weight:700}.sig{margin-top:10px;font-style:italic;color:#444}
+.bar{position:sticky;top:0;background:#1F7A4F;color:#fff;padding:10px 14px;font:13pt Arial;display:flex;justify-content:space-between;align-items:center}
+.bar button{font:bold 12pt Arial;padding:6px 14px;border-radius:6px;border:0;cursor:pointer}@media print{.bar{display:none}}
+</style></head><body><div class="bar"><span>${list.length} lab report${list.length===1?'':'s'}: one per page</span><button onclick="window.print()">Print</button></div>
+${list.map(reportPage).join('\n')}
+<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400));<\/script></body></html>`;
+}
+async function printReports(list, who){
+  const msg = $('printMsg'); const show = (cls,t) => { msg.innerHTML = `<div class="fb ${cls}" style="margin-top:8px">${t}</div>`; };
+  if(!list.length){ show('bad','Paste some results codes first.'); return; }
+  const html = reportsDoc(list), name = who ? `${L.title} report - ${who.replace(/[^A-Za-z0-9 '-]/g,'')}.html` : `${L.title} reports (${list.length}).html`;
+  const w = window.open('', '_blank');
+  if(w){ w.document.open(); w.document.write(html); w.document.close(); show('ok','The reports opened in a new tab, one per page, and the print window opens by itself.'); return; }
+  try { const url = URL.createObjectURL(new Blob([html], {type:'text/html'})); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    show('ok','Downloaded. Open the file: the print window opens by itself, with one report per page.'); }
+  catch(e){ show('bad','The reports could not open here. Allow pop-ups for this page and try again.'); }
+}
+
+/* ---------------- start ---------------- */
+load();
+document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iv === C.iv)));
+L.mount($('benchCard'), $('ctrlCard'));
+L.setIV(C.iv, true);
+$('tab-sci').innerHTML = L.science;
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+L.buildMystery($('tab-myst'));
+goStep(C.step || 1, true); changed(); route();
+})();
+
+</script>
+</body>
+</html>
