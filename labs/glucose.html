@@ -291,6 +291,41 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 <body>
 <div id="app"></div>
 <script>
+/* Shared canvas art helpers for the virtual labs. */
+window.ART = (function(){
+  function rng(seed){ let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
+  const cache = {};
+  function wood(ctx, x, y, w, h, dark){
+    const key = [x,y,w,h,dark].join();
+    if(!cache[key]){ const c = document.createElement('canvas'); const s = 2; c.width = w*s; c.height = h*s; const g = c.getContext('2d'); g.scale(s, s);
+      const base = g.createLinearGradient(0, 0, 0, h); base.addColorStop(0, dark ? '#4A3D2B' : '#CDB48E'); base.addColorStop(0.15, dark ? '#3E3324' : '#C2A57A'); base.addColorStop(1, dark ? '#2C241A' : '#A88A60'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+      const R = rng(7); g.lineWidth = 1;
+      for(let i = 0; i < 26; i++){ const yy = R()*h, amp = 1 + R()*3, ph = R()*6.28; g.strokeStyle = dark ? `rgba(0,0,0,${0.12+R()*0.15})` : `rgba(110,75,35,${0.10+R()*0.18})`; g.beginPath();
+        for(let xx = 0; xx <= w; xx += 8){ const yv = yy + Math.sin(xx/(60+R()*40) + ph)*amp; xx ? g.lineTo(xx, yv) : g.moveTo(xx, yv); } g.stroke(); }
+      g.fillStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.35)'; g.fillRect(0, 0, w, 2); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 2, w, 2);
+      cache[key] = c; }
+    ctx.drawImage(cache[key], x, y, w, h);
+  }
+  function shadow(ctx, cx, cy, rx, ry, a){ const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx); g.addColorStop(0, `rgba(0,0,0,${a||0.28})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry/rx); ctx.translate(-cx, -cy); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rx, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+  function metal(ctx, x0, y0, x1, y1, dark, hue){ const g = ctx.createLinearGradient(x0, y0, x1, y1); const c = hue || (dark ? ['#9FB0A8','#E3EBE7','#7F918A','#5A6A63'] : ['#4A5852','#8A9B94','#3B4742','#252F2B']); g.addColorStop(0, c[0]); g.addColorStop(0.35, c[1]); g.addColorStop(0.7, c[2]); g.addColorStop(1, c[3]); return g; }
+  function glass(ctx, x, y, w, h, r, dark, tint){
+    ctx.save(); rr(ctx, x, y, w, h, r); const g = ctx.createLinearGradient(x, 0, x+w, 0);
+    const t = tint || (dark ? '140,190,210' : '190,225,240');
+    g.addColorStop(0, `rgba(${t},.45)`); g.addColorStop(0.18, `rgba(255,255,255,${dark?0.10:0.55})`); g.addColorStop(0.32, `rgba(${t},.18)`); g.addColorStop(0.85, `rgba(${t},.22)`); g.addColorStop(1, `rgba(${t},.5)`);
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = dark ? 'rgba(170,210,225,.55)' : 'rgba(110,150,165,.75)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore(); }
+  function highlight(ctx, x, y, w, h, dark){ ctx.save(); const g = ctx.createLinearGradient(x, 0, x+w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${dark?0.18:0.7})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore(); }
+  function backdrop(ctx, W, H, dark){ const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, dark ? '#18241F' : '#EEF3F0'); g.addColorStop(1, dark ? '#0F1714' : '#DCE6E1'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const v = ctx.createRadialGradient(W*0.45, H*0.35, 60, W*0.5, H*0.5, W*0.75); v.addColorStop(0, 'rgba(255,255,255,' + (dark ? 0.03 : 0.35) + ')'); v.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
+  function eyepiece(ctx, FX, FY, FR){ // dark ring and vignette for a microscope field of view, drawn after contents
+    ctx.save(); const vg = ctx.createRadialGradient(FX, FY, FR*0.62, FX, FY, FR); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.85, 'rgba(0,0,0,.18)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(FX, FY, FR, 0, Math.PI*2); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.arc(FX, FY, FR-1.5, 0, Math.PI*2); ctx.stroke(); ctx.restore(); }
+  function eyepieceRing(ctx, FX, FY, FR){ ctx.save(); const g = ctx.createRadialGradient(FX, FY, FR, FX, FY, FR+20); g.addColorStop(0, '#050807'); g.addColorStop(0.6, '#1D2723'); g.addColorStop(1, '#0B100E'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(FX, FY, FR+18, 0, Math.PI*2); ctx.fill(); ctx.restore(); }
+  return { rng, rr, wood, shadow, metal, glass, highlight, backdrop, eyepiece, eyepieceRing };
+})();
+
+</script>
+<script>
 /* Blood Glucose Lab: virtual oral glucose tolerance test (Unit 1 AoS2, homeostasis: blood glucose, type 1 diabetes, hypoglycaemia). Level 4. */
 (function(){
 const U = () => window.Core;
@@ -322,20 +357,67 @@ const GX0 = 470, GX1 = 878, GY0 = 50, GY1 = 452, TMAX = 180, YMAX = 22;
 const X = t => GX0 + t/TMAX*(GX1-GX0), Y = g => GY1 - g/YMAX*(GY1-GY0);
 const dark = () => U().css('--panel').toLowerCase() !== '#ffffff';
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function drawPerson(x, y, active, label, col){ const D = dark(); ctx.save();
-  ctx.fillStyle = D?'#2A3A33':'#D7E0DB'; rr(x-30, y+20, 60, 70, 10); ctx.fill();
-  ctx.fillStyle = col; ctx.globalAlpha = active || view.phase!=='run' ? 1 : 0.45; ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x-28, y+66); ctx.quadraticCurveTo(x-28, y+22, x, y+22); ctx.quadraticCurveTo(x+28, y+22, x+28, y+66); ctx.closePath(); ctx.fill();
-  ctx.globalAlpha = 1; if(active){ ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y+30, 44, 0, Math.PI*2); ctx.globalAlpha = 0.25; ctx.stroke(); ctx.globalAlpha = 1; }
-  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '700 12px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, x, y+104); ctx.restore(); }
+const SKIN = ['#F1C7A5','#C68E62','#8D5A3B','#E3B48A','#A8714A'], HAIR = ['#2B1D14','#1A1A1A','#6B4423','#3B2A20','#B8873E'];
+function drawPerson(x, y, active, label, col, i){ const D = dark(); ctx.save();
+  const floor = 284, seat = 236;
+  ART.shadow(ctx, x, floor, 34, 5, 0.22);
+  // chair
+  ctx.fillStyle = D?'#3C4A44':'#9AA8A2'; ART.rr(ctx, x-26, 168, 52, 74, 8); ctx.fill();
+  ctx.fillStyle = D?'#2F3B36':'#7F8D87'; ctx.fillRect(x-24, seat+4, 4, floor-seat-4); ctx.fillRect(x+20, seat+4, 4, floor-seat-4);
+  if(active){ const gl = ctx.createRadialGradient(x, 200, 10, x, 200, 70); gl.addColorStop(0, col+'55'); gl.addColorStop(1, col+'00'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, 200, 70, 0, Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha = active || view.phase!=='run' ? 1 : 0.6;
+  // legs and shoes
+  ctx.fillStyle = D?'#33404A':'#3E4C5E'; ART.rr(ctx, x-15, seat-6, 13, floor-seat+2, 4); ctx.fill(); ART.rr(ctx, x+2, seat-6, 13, floor-seat+2, 4); ctx.fill();
+  ctx.fillStyle = '#1E2522'; ART.rr(ctx, x-18, floor-6, 17, 7, 3); ctx.fill(); ART.rr(ctx, x+1, floor-6, 17, 7, 3); ctx.fill();
+  // torso (shirt in group colour)
+  const tg = ctx.createLinearGradient(x-22, 0, x+22, 0); tg.addColorStop(0, col); tg.addColorStop(0.5, shade(col, 22)); tg.addColorStop(1, col);
+  ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(x-20, 240); ctx.lineTo(x-19, 196); ctx.quadraticCurveTo(x-18, 182, x-6, 180); ctx.lineTo(x+6, 180); ctx.quadraticCurveTo(x+18, 182, x+19, 196); ctx.lineTo(x+20, 240); ctx.closePath(); ctx.fill();
+  // arms and hands resting on the lap, one holding a cup
+  ctx.strokeStyle = shade(col, -18); ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x-19, 192); ctx.quadraticCurveTo(x-24, 218, x-10, 232); ctx.moveTo(x+19, 192); ctx.quadraticCurveTo(x+24, 218, x+10, 232); ctx.stroke();
+  const sk = SKIN[i%5]; ctx.fillStyle = sk; ctx.beginPath(); ctx.arc(x-9, 233, 4.2, 0, Math.PI*2); ctx.arc(x+9, 233, 4.2, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#F7F3EA'; ART.rr(ctx, x+6, 220, 10, 13, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,214,120,.9)'; ctx.fillRect(x+7, 224, 8, 6);
+  if(view.phase !== 'idle' || view.curves.length){ ctx.fillStyle = '#E8C9A0'; ctx.fillRect(x-12, 230, 5, 3); }
+  if(active && view.drop > 0){ ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(x-10, 239 + (1-view.drop)*4, 2.4*view.drop + 0.6, 0, Math.PI*2); ctx.fill(); }
+  // neck, head, hair
+  ctx.fillStyle = shade(sk, -10); ctx.fillRect(x-4, 170, 8, 12);
+  const hg = ctx.createRadialGradient(x-4, 152, 2, x, 158, 17); hg.addColorStop(0, shade(sk, 12)); hg.addColorStop(1, sk); ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(x, 158, 13, 15, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = HAIR[i%5]; ctx.beginPath(); if(i%2){ ctx.ellipse(x, 150, 14.5, 10, 0, Math.PI, 0); ctx.lineTo(x+14, 172); ctx.quadraticCurveTo(x+10, 160, x+12, 152); ctx.lineTo(x-12, 152); ctx.quadraticCurveTo(x-10, 160, x-14, 172); ctx.closePath(); } else { ctx.ellipse(x, 151, 14, 9, 0, Math.PI, 0); ctx.closePath(); } ctx.fill();
+  ctx.fillStyle = '#2B2622'; ctx.beginPath(); ctx.arc(x-4.5, 159, 1.4, 0, Math.PI*2); ctx.arc(x+4.5, 159, 1.4, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(80,40,30,.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, 163, 4, 0.2*Math.PI, 0.8*Math.PI); ctx.stroke();
+  // number badge
+  ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ART.rr(ctx, x-11, 200, 22, 14, 4); ctx.fill(); ctx.fillStyle = '#16231E'; ctx.font = '700 10px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, x, 211);
+  ctx.restore(); }
+function shade(hex, amt){ const n = parseInt(hex.slice(1), 16); const c = k => Math.max(0, Math.min(255, ((n >> k) & 255) + amt)); return '#' + ((1<<24) | (c(16)<<16) | (c(8)<<8) | c(0)).toString(16).slice(1); }
+function drawRoom(){ const D = dark();
+  const wg = ctx.createLinearGradient(0, 0, 0, 284); wg.addColorStop(0, D?'#1D2A26':'#F4F1EA'); wg.addColorStop(1, D?'#18231F':'#E9E4D9'); ctx.fillStyle = wg; ctx.fillRect(0, 0, 412, 284);
+  ctx.fillStyle = D?'#24332E':'#D9D2C3'; ctx.fillRect(0, 120, 412, 3);
+  // window
+  const sx = 22, sy = 18; const sky = ctx.createLinearGradient(0, sy, 0, sy+86); sky.addColorStop(0, D?'#1B2B45':'#9CCBEA'); sky.addColorStop(1, D?'#2D3F5E':'#DDF0FA'); ctx.fillStyle = sky; ctx.fillRect(sx, sy, 110, 86);
+  ctx.fillStyle = D?'#2A4A2E':'#8BC48A'; ctx.beginPath(); ctx.moveTo(sx, sy+86); ctx.quadraticCurveTo(sx+30, sy+60, sx+60, sy+74); ctx.quadraticCurveTo(sx+85, sy+58, sx+110, sy+72); ctx.lineTo(sx+110, sy+86); ctx.fill();
+  ctx.strokeStyle = D?'#C9D3CE':'#FFFFFF'; ctx.lineWidth = 5; ctx.strokeRect(sx, sy, 110, 86); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx+55, sy); ctx.lineTo(sx+55, sy+86); ctx.stroke();
+  // clock showing minutes since the drink
+  const cx = 372, cy = 52, r = 26; ART.shadow(ctx, cx+2, cy+4, r+4, r+2, 0.18);
+  ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = D?'#8FA79C':'#3F4B46'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#33413B'; ctx.lineWidth = 1.2; for(let k=0;k<12;k++){ const a = k*Math.PI/6; ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*(r-6), cy+Math.sin(a)*(r-6)); ctx.lineTo(cx+Math.cos(a)*(r-2), cy+Math.sin(a)*(r-2)); ctx.stroke(); }
+  const tmin = view.phase === 'run' ? view.t : (view.curves.length ? 180 : 0); const ma = -Math.PI/2 + tmin/60*Math.PI*2, ha = -Math.PI/2 + (9 + tmin/60)/12*Math.PI*2;
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#16231E'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx+Math.cos(ha)*13, cy+Math.sin(ha)*13); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx+Math.cos(ma)*20, cy+Math.sin(ma)*20); ctx.stroke();
+  ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = D?'#C9D3CE':'#33413B'; ctx.font = '600 11px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(tmin)} min`, cx, cy+r+16);
+  // floor
+  ctx.fillStyle = D?'#2C3A35':'#CBD5CF'; ctx.fillRect(0, 284, 412, 6); ctx.fillStyle = D?'#24302C':'#DDE5E0'; ctx.fillRect(0, 290, 412, 10);
+}
 function drawMeter(x, y, val){ const D = dark(); ctx.save();
-  ctx.fillStyle = D?'#C9D3CE':'#2F3B36'; rr(x, y, 120, 150, 22); ctx.fill(); ctx.fillStyle = '#13201B'; rr(x+14, y+18, 92, 56, 8); ctx.fill();
+  ART.shadow(ctx, x+60, y+190, 60, 8, 0.2);
+  ctx.fillStyle = ART.metal(ctx, x, 0, x+120, 0, D, ['#2B3632','#4F5F58','#2B3632','#1A2220']); ART.rr(ctx, x, y, 120, 150, 22); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; ART.rr(ctx, x+6, y+6, 108, 40, 16); ctx.fill();
+  ctx.fillStyle = '#0B140F'; ART.rr(ctx, x+14, y+18, 92, 58, 8); ctx.fill();
   const hypo = val != null && val < 4, hi = val != null && val > 11.1;
   ctx.fillStyle = hypo ? '#FF8A80' : hi ? '#FFB46B' : '#7CF0B5'; ctx.font = '500 28px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText(val==null ? '--.-' : val.toFixed(1), x+60, y+54);
-  ctx.fillStyle = '#8FA79C'; ctx.font = '600 9px Inter, system-ui'; ctx.fillText('mmol/L', x+60, y+68);
-  ctx.fillStyle = D?'#5B6B64':'#9AA5A0'; rr(x+40, y+150, 40, 34, 4); ctx.fill(); ctx.fillStyle = '#E8E2D0'; ctx.fillRect(x+48, y+150, 24, 30);
-  if(view.drop > 0){ ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(x+60, y+194 + (1-view.drop)*6, 5*view.drop, 0, Math.PI*2); ctx.fill(); }
-  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '600 11px Inter, system-ui'; ctx.fillText('glucometer', x+60, y+102); if(!S.calib){ ctx.fillStyle = '#D9382A'; ctx.fillText('not calibrated', x+60, y+118); }
+  ctx.fillStyle = '#8FA79C'; ctx.font = '600 9px Inter, system-ui'; ctx.fillText('mmol/L', x+60, y+69);
+  ctx.fillStyle = '#5B6B64'; ctx.beginPath(); ctx.arc(x+40, y+108, 9, 0, Math.PI*2); ctx.arc(x+80, y+108, 9, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#E8E2D0'; ctx.fillRect(x+50, y+150, 20, 34); ctx.fillStyle = '#C9A227'; ctx.fillRect(x+54, y+150, 3, 26); ctx.fillRect(x+63, y+150, 3, 26);
+  if(view.drop > 0){ ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(x+60, y+186, 4.5*view.drop+0.5, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = '#C9D3CE'; ctx.font = '600 10px Inter, system-ui'; ctx.fillText('glucometer', x+60, y+136); if(!S.calib){ ctx.fillStyle = '#FF8A80'; ctx.fillText('not calibrated', x+60, y+90); }
   ctx.restore(); }
 function drawChart(){
   const D = dark(), ink = D?'#E6EFEA':'#16231E', mut = D?'#9AAEA5':'#5B6B64', grid = D?'#2A3A33':'#D7E0DB';
@@ -362,14 +444,15 @@ function drawChart(){
 function condLabel(){ return S.iv==='group' ? GN[S.group] : S.iv==='dose' ? `${S.dose} g glucose drink` : `${S.ex} min of exercise after a 75 g drink`; }
 function drawScene(){
   const D = dark(); ctx.clearRect(0,0,W,H);
-  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0, D?'#16211D':'#EAF0EC'); g.addColorStop(1, D?'#101814':'#DCE6E0'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ART.backdrop(ctx, W, H, D); drawRoom();
   const col = S.iv==='group' ? GC[S.group] : '#2563C9';
-  for(let i=0;i<S.n;i++){ const x = 54 + (i%3)*118, y = 52 + Math.floor(i/3)*150; drawPerson(x+18, y, i===view.active && view.phase==='run', 'P'+(i+1), col); }
+  const gap = S.n > 1 ? Math.min(78, 300/(S.n-1)) : 0, x0 = 196 - gap*(S.n-1)/2;
+  for(let i=0;i<S.n;i++) drawPerson(x0 + i*gap, 0, i===view.active && view.phase==='run', 'P'+(i+1), col, i);
   const cur = view.curves[view.active]; let val = null; if(cur){ const pts = cur.pts.filter(q=>q[0] <= view.t+1e-6); if(pts.length) val = pts[pts.length-1][1]; }
-  drawMeter(300, 300, val);
-  ctx.save(); ctx.fillStyle = D?'rgba(23,34,30,.92)':'rgba(255,255,255,.92)'; rr(20, 340, 262, 128, 12); ctx.fill(); ctx.strokeStyle = D?'#2A3A33':'#D7E0DB'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '700 13px Inter, system-ui'; ctx.textAlign = 'left'; ctx.fillText('Ethics checklist', 34, 362);
-  ['Informed consent given','Free to withdraw at any time','Numbered, not named','Plan to treat hypoglycaemia'].forEach((t,i) => { ctx.fillStyle = '#18794E'; ctx.beginPath(); ctx.arc(42, 382+i*22, 7, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(38.5, 382+i*22); ctx.lineTo(41, 385+i*22); ctx.lineTo(45.5, 379+i*22); ctx.stroke(); ctx.fillStyle = D?'#C9D3CE':'#33413B'; ctx.font = '500 12px Inter, system-ui'; ctx.fillText(t, 56, 386+i*22); });
+  drawMeter(296, 306, val);
+  ctx.save(); ctx.fillStyle = D?'rgba(23,34,30,.92)':'rgba(255,255,255,.92)'; rr(20, 316, 262, 128, 12); ctx.fill(); ctx.strokeStyle = D?'#2A3A33':'#D7E0DB'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '700 13px Inter, system-ui'; ctx.textAlign = 'left'; ctx.fillText('Ethics checklist', 34, 338);
+  ['Informed consent given','Free to withdraw at any time','Numbered, not named','Plan to treat hypoglycaemia'].forEach((t,i) => { ctx.fillStyle = '#18794E'; ctx.beginPath(); ctx.arc(42, 358+i*22, 7, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(38.5, 358+i*22); ctx.lineTo(41, 361+i*22); ctx.lineTo(45.5, 355+i*22); ctx.stroke(); ctx.fillStyle = D?'#C9D3CE':'#33413B'; ctx.font = '500 12px Inter, system-ui'; ctx.fillText(t, 56, 362+i*22); });
   ctx.restore();
   ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '600 12px Inter, system-ui'; ctx.textAlign = 'left';
   ctx.fillText(`${S.fasted?'Fasted overnight':'Not fasted'} · ${S.rest||S.iv==='ex'?'Resting':'Walking around'} · sampling every ${S.interval} min`, 24, 496);
