@@ -283,6 +283,9 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 .factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
 .factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
 
+.u34 p,.u34 li{font-size:14px}.u34 ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.u34 .q{align-content:start}
+
 </style>
 </head>
 <body>
@@ -558,7 +561,24 @@ ${[['Hypotonic','turgid',0],['Isotonic','flaccid',1],['Hypertonic','plasmolysed'
 </div>
 <div class="factbox"><div><b>Hypotonic</b>The solution outside has a lower solute concentration than the cell. Water moves in.</div><div><b>Isotonic</b>Equal solute concentrations. No net movement of water.</div><div><b>Hypertonic</b>The solution outside has a higher solute concentration than the cell. Water moves out.</div></div>`;
 
+const U34 = {
+  intro:'Osmosis comes back in Units 3 and 4 inside bigger ideas: the proteins that let water cross membranes, how cells export proteins and how the immune system destroys pathogens.',
+  cards:[
+    { tag:'Unit 3 · AoS 1', title:'Aquaporins are proteins', html:'<p>Most water crosses membranes through <b>aquaporins</b>. Each aquaporin is built from four polypeptide subunits (<b>quaternary structure</b>). The order of amino acids in each subunit (<b>primary structure</b>) is coded by a gene. It folds into alpha helices (<b>secondary structure</b>) and a 3D shape (<b>tertiary structure</b>) that forms a narrow pore. Water molecules pass through in single file, while ions are blocked.</p><p>A mutation that changes one amino acid in the pore can change its shape and stop water passing. Some inherited kidney conditions are caused by mutations in an aquaporin gene: the kidneys cannot reabsorb water, so the person makes large volumes of dilute urine.</p>' },
+    { tag:'Unit 3 · AoS 1', title:'The protein secretory pathway', html:'<p>Membrane proteins such as aquaporins are made by ribosomes on the <b>rough endoplasmic reticulum</b>, modified and packaged in the <b>Golgi apparatus</b>, then carried in <b>vesicles</b> to the plasma membrane. In the kidney, a hormone signal makes vesicles containing aquaporins fuse with the plasma membrane, so more water is reabsorbed by osmosis. This is the same pathway cells use to export proteins such as insulin and antibodies.</p>' },
+    { tag:'Unit 4 · AoS 1', title:'Bursting pathogens', html:'<p>Haemolysis is not only a lab result: the immune system uses the same idea. In the innate immune response, <b>complement proteins</b> assemble into a ring called the membrane attack complex, which punches a hole in the plasma membrane of a bacterium. Water and ions rush in, and the cell swells and bursts (lysis). Cytotoxic T cells and natural killer cells release <b>perforin</b>, which makes pores in infected cells so that enzymes can enter and trigger apoptosis.</p>' },
+    { tag:'Units 3 and 4 · Key science skills', title:'Accuracy, precision, repeatability, reproducibility, validity', html:'<ul><li><b>Precision:</b> how close your three fields of view are to each other.</li><li><b>Accuracy:</b> how close your result (for example, the concentration that plasmolyses half the cells) is to the true value.</li><li><b>Repeatability:</b> you get similar results when you repeat the method under the same conditions.</li><li><b>Reproducibility:</b> another class, with a different microscope and onion, gets similar results using your method.</li><li><b>Validity:</b> the experiment measures what it claims to, with controlled variables kept constant.</li></ul>' },
+  ],
+  qs:[
+    { stem:'A mutation changes one amino acid that lines the pore of an aquaporin, and water can no longer pass through. Which explanation is best?', opts:['The primary structure changed, which changed how the protein folded, so the shape of the pore changed','The gene was deleted, so no protein was made','The phospholipid bilayer became thicker','The quaternary structure was unaffected, so function cannot change'], a:0, why:'A change in the amino acid sequence (primary structure) can change the folding (secondary and tertiary structure), and the shape of a protein determines its function.' },
+    { stem:'In what order does a new aquaporin travel to the plasma membrane?', opts:['Rough ER → Golgi apparatus → vesicle → plasma membrane','Golgi apparatus → rough ER → nucleus → plasma membrane','Nucleus → vesicle → rough ER → plasma membrane','Ribosome in the cytosol → lysosome → plasma membrane'], a:0, why:'This is the protein secretory pathway: made on the rough ER, modified in the Golgi, then transported in vesicles that fuse with the plasma membrane.' },
+    { stem:'Why does the membrane attack complex made by complement proteins kill bacteria?', opts:['It forms a pore, so water and ions enter and the bacterium bursts','It digests the bacterial DNA','It blocks the bacterium\'s ribosomes','It coats the bacterium so it cannot divide'], a:0, why:'The pore lets water flood in by osmosis, so the cell swells and lyses, just like red blood cells in distilled water.' },
+    { stem:'Another school follows your method exactly and finds that half the onion cells are plasmolysed at about the same concentration. This shows that the result is', opts:['reproducible','repeatable','accurate but not precise','invalid'], a:0, why:'Reproducibility means similar results are obtained by different people, equipment or locations using the same method. Repeatability means the same person, same method and same conditions.' },
+  ],
+};
+
 window.LAB = {
+  u34: U34,
   id:'osmosis', prefix:'OS1', level:1, title:'Osmosis Lab', hubLink:'./',
   eyebrow:'VCE Biology · Unit 1 · AoS 1 · The plasma membrane',
   lead:'Put plant and animal cells into salt solutions and watch water move by osmosis under the microscope. Use the Next button at the bottom of the screen to move through the steps.',
@@ -738,7 +758,7 @@ window.LAB = {
   ],
   science:`<div class="sci">
   <div class="q"><h3>Why do the cells change?</h3><p>Water moves by osmosis towards the higher solute concentration. In a hypertonic solution water leaves the cell; in a hypotonic solution water enters. Ions like Na<sup>+</sup> and Cl<sup>−</sup> are charged, so they cannot pass through the hydrophobic core of the phospholipid bilayer.</p></div>
-  <div class="q"><h3>Plasmolysis</h3><p>When a plant cell loses water, the vacuole and cytoplasm shrink and the plasma membrane pulls away from the cell wall. The cellulose wall is fully permeable, so the gap fills with the outside solution. A plasmolysed plant is flaccid: this is why plants wilt.</p></div>
+  <div class="q"><h3>Plasmolysis</h3><p>When a plant cell loses water, the vacuole and cytoplasm shrink and the plasma membrane pulls away from the cell wall. The cellulose wall is fully permeable, so the gap fills with the outside solution. Plants wilt when their cells lose water and become flaccid; plasmolysis is the extreme stage, when the membrane actually pulls away from the wall.</p></div>
   <div class="q"><h3>Haemolysis and crenation</h3><p>Red blood cells have no cell wall. In a hypotonic solution water enters until the membrane ruptures (haemolysis), leaving faint "ghost" cells. In a hypertonic solution they lose water and shrink into spiky shapes (crenation). This is why intravenous drips use 0.9 % saline.</p></div>
   <div class="q"><h3>Aquaporins</h3><p>Some water crosses the bilayer directly, but most moves through channel proteins called aquaporins. Cells that move a lot of water, such as kidney and root cells, have many aquaporins. This is a form of facilitated diffusion.</p></div>
   <div class="q"><h3>Using the curve</h3><p>The concentration at which half the onion cells are plasmolysed (incipient plasmolysis) is roughly isotonic with the cell sap. Reading this value from your graph is a way to estimate the solute concentration inside the cells.</p></div>
@@ -828,11 +848,13 @@ app.innerHTML = `
       <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
       <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
       <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+      <button role="tab" aria-selected="false" data-tab="u34">Units 3 and 4</button>
     </div>
     <div class="panel" id="tab-myst" role="tabpanel"></div>
     <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
     <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
     <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-u34" role="tabpanel" hidden></div>
   </section>
   <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
 </div>
@@ -1314,7 +1336,7 @@ const STEPS = () => [
   { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
   { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
   { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
-  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself, read the science behind the experiment and see how it links to Units 3 and 4.' },
 ];
 function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
 function goStep(n, noScroll){
@@ -1351,7 +1373,7 @@ $('backBtn').onclick = () => goStep(C.step - 1);
 /* ---------------- extras ---------------- */
 document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
-  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  ['myst','spot','quiz','sci','u34'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
   if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
 });
 let qScore = 0;
@@ -1360,6 +1382,9 @@ function buildQuiz(){
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
   items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
 }
+function buildU34(){ const X = L.u34; if(!X) return; const qs = X.qs.map(place); const el = $('tab-u34');
+  el.innerHTML = `<h3>Going further: Units 3 and 4</h3><p class="hint">${X.intro}</p><div class="sci u34">${X.cards.map(c => `<div class="q"><span class="pill ctrl" style="justify-self:start">${c.tag}</span><h3>${c.title}</h3>${c.html}</div>`).join('')}</div><div id="u34Extra"></div><h3 style="margin-top:8px">Extension questions</h3><div class="qgrid">${qs.map((q,i)=>qHTML('u'+i,q)).join('')}</div>`;
+  qs.forEach((q,i)=>wireQ('u'+i,q)); if(X.build) X.build($('u34Extra')); }
 function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
 
 /* ---------------- picture zoom ---------------- */
@@ -1475,7 +1500,7 @@ document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pre
 L.mount($('benchCard'), $('ctrlCard'));
 L.setIV(C.iv, true);
 $('tab-sci').innerHTML = L.science;
-renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); buildU34(); wireZoom();
 L.buildMystery($('tab-myst'));
 goStep(C.step || 1, true); changed(); route();
 })();

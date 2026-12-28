@@ -283,6 +283,9 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 .factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
 .factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
 
+.u34 p,.u34 li{font-size:14px}.u34 ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.u34 .q{align-content:start}
+
 </style>
 </head>
 <body>
@@ -466,7 +469,25 @@ const MEET = `<h2 id="meet-h">How do plants lose water?</h2>
 <figure><svg viewBox="0 0 400 260" role="img" aria-label="Diagram of a bubble potometer"><rect width="400" height="260" fill="#fff"/><path d="M90 150 V40" stroke="#4E7A34" stroke-width="5"/>${[[70,60,-0.4],[112,80,0.4],[74,110,-0.5],[110,128,0.5]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="13" fill="#6FBF5A" transform="rotate(${a*57} ${x} ${y})"/>`).join('')}<rect x="82" y="148" width="16" height="30" rx="4" fill="#2F2A26"/><path d="M90 178 V200 H370" stroke="#7FA0AC" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M90 178 V200 H370" stroke="#CFE9F2" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="130" y="130" width="24" height="56" rx="5" fill="#CFE9F2" stroke="#7FA0AC" stroke-width="2"/><rect x="132" y="184" width="20" height="5" fill="#D9382A"/>${Array.from({length:11},(_,i)=>`<rect x="${200+i*16}" y="208" width="1.5" height="${i%5===0?10:6}" fill="#1F2D28"/>`).join('')}<rect x="244" y="196" width="12" height="8" rx="4" fill="#fff" stroke="#1F2D28"/><path d="M236 186 H290" stroke="#C2600F" stroke-width="2.5"/><path d="M290 186 l-8 -5 v10z" fill="#C2600F"/><text x="262" y="178" font-size="12" font-family="Inter,Arial" font-weight="700" fill="#C2600F" text-anchor="middle">bubble moves</text><text x="142" y="122" font-size="11" font-family="Inter,Arial" fill="#5B6B64" text-anchor="middle">reservoir</text><text x="290" y="236" font-size="11" font-family="Inter,Arial" fill="#5B6B64" text-anchor="middle">capillary tube with mm scale</text></svg><figcaption>A bubble potometer. The distance the bubble moves per minute measures the rate of water uptake, which is close to the rate of transpiration.</figcaption></figure>
 </div>`;
 
+const U34 = {
+  intro:'Stomata sit at the centre of a trade-off that you will study in detail in Unit 3: letting carbon dioxide in for photosynthesis while keeping water in.',
+  cards:[
+    { tag:'Unit 3 · AoS 2', title:'Stomata supply photosynthesis', html:'<p>Carbon dioxide for the <b>light-independent reactions</b> (Calvin cycle) in the stroma of chloroplasts diffuses into the leaf through open stomata. When a plant is short of water, it closes its stomata to reduce transpiration, but this also cuts off the supply of carbon dioxide. That is why <b>water availability</b> is one of the factors that affect the rate of photosynthesis, along with light availability, temperature and carbon dioxide concentration.</p>' },
+    { tag:'Unit 3 · AoS 2', title:'Rubisco, C₃, C₄ and CAM plants', html:'<p>The enzyme <b>Rubisco</b> fixes carbon dioxide, but it can also bind oxygen. When stomata close on a hot day, carbon dioxide falls and oxygen builds up in the leaf, so Rubisco binds oxygen more often (photorespiration) and photosynthesis becomes less efficient.</p><ul><li><b>C₃ plants</b> (most plants, such as wheat and rice) fix carbon dioxide directly with Rubisco.</li><li><b>C₄ plants</b> (such as maize, sugarcane and spinifex grasses) first fix carbon dioxide in mesophyll cells, then release it around Rubisco in bundle-sheath cells: the steps are separated in <b>space</b>.</li><li><b>CAM plants</b> (such as pineapple and many succulents) open their stomata at night, store carbon dioxide as an acid and close their stomata during the day: the steps are separated in <b>time</b>, which saves a lot of water.</li></ul>' },
+    { tag:'Unit 3 · AoS 2', title:'Gene editing for water-wise crops', html:'<p>Researchers have produced rice plants with fewer stomata that use less water and survive drought better, while still photosynthesising well. Gene-editing tools such as <b>CRISPR-Cas9</b> are being used to make changes like this, and to improve the efficiency of photosynthesis to increase crop yields.</p>' },
+    { tag:'Unit 4 · AoS 2', title:'Drought as a selection pressure', html:'<p>In dry environments, plants that lose less water are more likely to survive and reproduce. Alleles for traits such as thicker cuticles, sunken stomata or fewer stomata are passed on more often, so their frequency in the population\'s gene pool increases over many generations. Many Australian plants show the results of this natural selection.</p>' },
+    { tag:'Units 3 and 4 · Key science skills', title:'Uncertainty and validity', html:'<p>Reading the bubble position by eye has an uncertainty of about ±0.5 mm. Over a 5 minute trial the bubble moves further, so this uncertainty is a smaller fraction of the measurement than in a 1 minute trial. A potometer measures water <b>uptake</b>, not water loss, which limits the validity of using it as a measure of transpiration. Weighing a potted plant measures water loss directly.</p>' },
+  ],
+  qs:[
+    { stem:'On a hot, dry afternoon a plant closes its stomata. What is most likely to limit its rate of photosynthesis?', opts:['Carbon dioxide supply for the light-independent reactions','Light for the light-dependent reactions','The number of chloroplasts','The amount of glucose in the leaf'], a:0, why:'Closed stomata stop carbon dioxide diffusing in, so the Calvin cycle in the stroma slows down, even though there is plenty of light.' },
+    { stem:'Why do C₄ plants photosynthesise more efficiently than C₃ plants on hot days?', opts:['They concentrate carbon dioxide around Rubisco, so less photorespiration occurs','They have no Rubisco','They open their stomata only at night','They do not need light'], a:0, why:'C₄ plants fix carbon dioxide first in mesophyll cells and release it around Rubisco in bundle-sheath cells, keeping carbon dioxide high and photorespiration low.' },
+    { stem:'A CAM plant is placed in a potometer for 24 hours. When would the bubble move fastest?', opts:['At night','At midday','At sunrise only','It would not move at all'], a:0, why:'CAM plants open their stomata at night, when it is cooler and more humid, and keep them closed during the day.' },
+    { stem:'A long drought affects a population of plants over many generations. Which change is most likely?', opts:['Alleles for traits that reduce water loss increase in frequency','Every plant develops sunken stomata during its lifetime and passes this on','The population stops transpiring','Mutations for drought tolerance appear because the plants need them'], a:0, why:'Natural selection acts on existing variation. Plants with alleles that reduce water loss survive and reproduce more, so those alleles become more common. Mutations arise randomly, not because they are needed.' },
+  ],
+};
+
 window.LAB = {
+  u34: U34,
   id:'transpiration', prefix:'TR1', level:3, title:'Transpiration Lab', hubLink:'./',
   eyebrow:'VCE Biology · Unit 1 · AoS 2 · Water balance in plants',
   lead:'Use a potometer in an environment chamber to find out how conditions around a leafy shoot affect the rate of transpiration.',
@@ -527,7 +548,7 @@ window.LAB = {
   model(iv){ const rows = sorted().filter(r=>r.trials.length===3), a = rows[0], b = rows[rows.length-1], M = r => U().fmt(U().mean(r.trials)), rng = Math.max(...rows.map(r=>Math.max(...r.trials)-Math.min(...r.trials)));
     const up = U().mean(b.trials) > U().mean(a.trials);
     const lev = iv==='wind' || iv==='light' ? ` The increase was largest between the first two values and became smaller at higher ${iv==='wind'?'wind speeds':'light intensities'}.` : '';
-    const bio = { wind:'This is because wind removes the layer of humid air that builds up around the leaf. This keeps the concentration of water vapour outside the stomata low, so the concentration gradient stays steep and water vapour diffuses out faster. At high wind speeds the stomata themselves limit the rate, so the curve levels off.', light:'This is because stomata open in the light, so that carbon dioxide can diffuse in for photosynthesis. Open stomata also let water vapour diffuse out, so transpiration increases. In the dark most stomata close, so the rate is very low. Once the stomata are fully open, more light has little further effect.', hum:'This is because the air spaces inside the leaf are almost saturated with water vapour. In humid air there is a smaller concentration gradient between the inside of the leaf and the air, so water vapour diffuses out of the stomata more slowly.', temp:'This is because water evaporates faster from the surfaces of the mesophyll cells at higher temperatures, and the molecules of water vapour have more kinetic energy, so they diffuse out of the stomata faster. Warm air can also hold more water vapour, which steepens the concentration gradient.' }[iv];
+    const bio = { wind:'This is because wind removes the layer of humid air that builds up around the leaf. This keeps the concentration of water vapour outside the stomata low, so the concentration gradient stays steep and water vapour diffuses out faster. At high wind speeds the stomata themselves limit the rate, so the curve levels off.', light:'This is because stomata open in the light, so that carbon dioxide can diffuse in for photosynthesis. Open stomata also let water vapour diffuse out, so transpiration increases. In the dark most stomata close, so the rate is very low. Once the stomata are fully open, more light has little further effect.', hum:'This is because the air spaces inside the leaf are almost saturated with water vapour. In humid air there is a smaller concentration gradient between the inside of the leaf and the air, so water vapour diffuses out of the stomata more slowly.', temp:'This is because water evaporates faster from the surfaces of the mesophyll cells at higher temperatures, and the molecules of water vapour have more kinetic energy, so they diffuse out of the stomata faster. At the same relative humidity, warm air is further from being saturated, so the concentration gradient of water vapour between the leaf and the air is steeper.' }[iv];
     return { disc:`As ${({wind:'the wind speed',light:'the light intensity',hum:'the relative humidity',temp:'the air temperature'})[iv]} increased from ${fmtVal(iv,a.v)} to ${fmtVal(iv,b.v)}, the mean rate of water uptake ${up?'increased':'decreased'} from ${M(a)} to ${M(b)} mm per minute.${lev} These results support the hypothesis. ${bio} The three trials for each value varied by up to ${rng.toFixed(1)} mm per minute, so the results were ${rng<=1?'fairly':'not very'} precise. A limitation is that a potometer measures water uptake, not water loss: a small amount of the water taken up is used in photosynthesis or to keep cells turgid. Air leaks at the joints would also make the bubble move unreliably. Weighing the whole plant to measure water loss directly, and dividing the rate by the total leaf area, would make the results more valid and easier to compare.`,
       concl:`${({wind:'Increasing the wind speed increased',light:'Increasing the light intensity increased',hum:'Increasing the humidity decreased',temp:'Increasing the temperature increased'})[iv]} the rate of transpiration of the leafy shoot.` }; },
   stepText: () => 'Choose your own values of the independent variable, then press <b>Run 3 trials</b> for each. Test at least five values across a sensible range, and keep everything else the same.',
@@ -563,7 +584,7 @@ window.LAB = {
     { stem:'The shoot is cut and fitted under water to', opts:['stop air entering the xylem and blocking the flow of water','keep the leaves cool','make the stem softer','add minerals'], a:0, why:'An air bubble in the xylem breaks the continuous column of water, so the shoot cannot take up water properly.' },
     { stem:'Water moves up the xylem mainly because', opts:['transpiration from the leaves pulls a continuous column of water up the stem','the roots pump it by active transport','gravity pulls it up','phloem pushes it'], a:0, why:'Water molecules stick together (cohesion), so as water evaporates from the leaves the whole column is pulled up: the transpiration stream.' },
     { stem:'To compare shoots with different numbers of leaves fairly, you should', opts:['divide the rate by the total leaf area','use only the bubble distance','add more water to the reservoir','use a column graph'], a:0, why:'Rate per unit leaf area (for example mm³ per cm² per minute) removes the effect of shoot size.' },
-    { stem:'Which adaptation would help a plant in a hot, dry Australian environment reduce water loss?', opts:['Stomata sunk in pits and a thick waxy cuticle','Large, thin leaves with many stomata on the upper surface','No cuticle','Stomata that stay open at night only in wet weather'], a:0, why:'Sunken stomata trap humid air, reducing the concentration gradient, and a waxy cuticle reduces evaporation. Many eucalypts and grasses use these adaptations.' },
+    { stem:'Which adaptation would help a plant in a hot, dry Australian environment reduce water loss?', opts:['Stomata sunk in pits and a thick waxy cuticle','Large, thin leaves with many stomata on the upper surface','No cuticle','Stomata that stay open at night only in wet weather'], a:0, why:'Sunken stomata trap humid air, reducing the concentration gradient, and a waxy cuticle reduces evaporation. Many Australian plants, such as banksias and hakeas, have these adaptations.' },
   ],
   spot:[
     { stem:'Ella cut her shoot in the air, then fitted it into the potometer under water.', opts:['Air may have entered the xylem and blocked water flow, so her rates will be too low','Cutting in air makes the rate higher','There is nothing wrong'], a:0, why:'The stem must be cut under water so the column of water in the xylem stays continuous.' },
@@ -661,11 +682,13 @@ app.innerHTML = `
       <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
       <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
       <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+      <button role="tab" aria-selected="false" data-tab="u34">Units 3 and 4</button>
     </div>
     <div class="panel" id="tab-myst" role="tabpanel"></div>
     <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
     <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
     <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-u34" role="tabpanel" hidden></div>
   </section>
   <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
 </div>
@@ -1147,7 +1170,7 @@ const STEPS = () => [
   { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
   { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
   { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
-  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself, read the science behind the experiment and see how it links to Units 3 and 4.' },
 ];
 function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
 function goStep(n, noScroll){
@@ -1184,7 +1207,7 @@ $('backBtn').onclick = () => goStep(C.step - 1);
 /* ---------------- extras ---------------- */
 document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
-  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  ['myst','spot','quiz','sci','u34'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
   if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
 });
 let qScore = 0;
@@ -1193,6 +1216,9 @@ function buildQuiz(){
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
   items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
 }
+function buildU34(){ const X = L.u34; if(!X) return; const qs = X.qs.map(place); const el = $('tab-u34');
+  el.innerHTML = `<h3>Going further: Units 3 and 4</h3><p class="hint">${X.intro}</p><div class="sci u34">${X.cards.map(c => `<div class="q"><span class="pill ctrl" style="justify-self:start">${c.tag}</span><h3>${c.title}</h3>${c.html}</div>`).join('')}</div><div id="u34Extra"></div><h3 style="margin-top:8px">Extension questions</h3><div class="qgrid">${qs.map((q,i)=>qHTML('u'+i,q)).join('')}</div>`;
+  qs.forEach((q,i)=>wireQ('u'+i,q)); if(X.build) X.build($('u34Extra')); }
 function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
 
 /* ---------------- picture zoom ---------------- */
@@ -1308,7 +1334,7 @@ document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pre
 L.mount($('benchCard'), $('ctrlCard'));
 L.setIV(C.iv, true);
 $('tab-sci').innerHTML = L.science;
-renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); buildU34(); wireZoom();
 L.buildMystery($('tab-myst'));
 goStep(C.step || 1, true); changed(); route();
 })();

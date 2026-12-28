@@ -283,6 +283,9 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 .factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
 .factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
 
+.u34 p,.u34 li{font-size:14px}.u34 ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.u34 .q{align-content:start}
+
 </style>
 </head>
 <body>
@@ -467,9 +470,41 @@ const MEET = `<h2 id="meet-h">Meet <i>Drosophila melanogaster</i></h2>
 <figure><svg viewBox="0 0 420 220" role="img" aria-label="Male and female fruit flies, wild type and mutant phenotypes"><rect width="420" height="220" fill="#fff"/><g id="flyfig"></g><text x="70" y="206" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#1F2D28">wild-type female</text><text x="210" y="206" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#1F2D28">wild-type male</text><text x="350" y="206" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#1F2D28">mutant phenotypes</text></svg><figcaption>Males are smaller, with a rounded abdomen and a dark tip. Females have a larger, striped, pointed abdomen.</figcaption></figure>
 <figure><svg viewBox="0 0 420 220" role="img" aria-label="Life cycle of Drosophila"><rect width="420" height="220" fill="#fff"/>${[['egg','1 day',60],['larva','4–5 days',160],['pupa','4 days',260],['adult','lives for weeks',360]].map(([n,d,x],i)=>`<circle cx="${x}" cy="94" r="40" fill="#F2F5F3" stroke="#18794E" stroke-width="2"/>${i===0?`<ellipse cx="${x}" cy="94" rx="10" ry="4" fill="#fff" stroke="#9AA5A0"/>`:i===1?`<path d="M${x-18} 98 q18 -16 36 0" stroke="#E9E3D2" stroke-width="9" fill="none" stroke-linecap="round"/>`:i===2?`<ellipse cx="${x}" cy="94" rx="18" ry="7" fill="#8A5A2B"/>`:`<ellipse cx="${x-4}" cy="94" rx="12" ry="6" fill="#B5874E"/><circle cx="${x+10}" cy="94" r="5" fill="#B5874E"/><circle cx="${x+13}" cy="91" r="2.2" fill="#C8261C"/>`}<text x="${x}" y="156" text-anchor="middle" font-size="13" font-family="Inter,Arial" font-weight="700" fill="#1F2D28">${n}</text><text x="${x}" y="174" text-anchor="middle" font-size="11" font-family="Inter,Arial" fill="#5B6B64">${d}</text>${i<3?`<path d="M${x+44} 94 h12" stroke="#455A64" stroke-width="2"/><path d="M${x+58} 94 l-7 -4 v8z" fill="#455A64"/>`:''}`).join('')}<text x="210" y="30" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#5B6B64">About 10 days from egg to adult at 25 °C</text></svg><figcaption>Parents are removed on day 7, before any offspring emerge, so only the new generation is counted.</figcaption></figure>
 </div>
-<div class="factbox"><div><b>Symbols</b>Mutant alleles are written in lower case italics (<i>vg</i>), and the wild-type allele with a plus (<i>vg</i><sup>+</sup> or +). X-linked alleles are written on the X: X<sup><i>w</i></sup>.</div><div><b>Monohybrid and test crosses</b>An F1 × F1 cross for one gene gives a 3 : 1 ratio. A test cross with the homozygous recessive reveals the unknown genotype.</div><div><b>Two genes</b>Genes on different chromosomes assort independently, giving 9 : 3 : 3 : 1 in an F1 × F1 cross. Linked genes do not.</div></div>`;
+<div class="factbox"><div><b>Symbols</b>Recessive mutant alleles are written in lower case italics (<i>vg</i>), and the wild-type allele with a plus (<i>vg</i><sup>+</sup> or +). X-linked alleles are written on the X: X<sup><i>w</i></sup>.</div><div><b>Monohybrid and test crosses</b>An F1 × F1 cross for one gene gives a 3 : 1 ratio. A test cross with the homozygous recessive reveals the unknown genotype.</div><div><b>Two genes</b>Genes on different chromosomes assort independently, giving 9 : 3 : 3 : 1 in an F1 × F1 cross. Linked genes do not.</div></div>`;
+
+const GEL = `<svg viewBox="0 0 360 200" role="img" aria-label="Gel electrophoresis of PCR products from three flies" style="width:100%;max-width:360px;height:auto;border-radius:10px;background:#1F2A44"><rect x="0" y="0" width="360" height="200" fill="#1F2A44"/>${[['Ladder',40],['+/+',120],['+/vg',200],['vg/vg',280]].map(([l,x])=>`<rect x="${x-22}" y="26" width="44" height="8" fill="#3B4A6B"/><text x="${x}" y="18" text-anchor="middle" font-size="12" font-family="Inter,Arial" fill="#E6EFEA">${l}</text>`).join('')}${[60,80,100,120,140,160].map(y=>`<rect x="20" y="${y}" width="40" height="4" rx="2" fill="#9FE3C1" opacity=".75"/>`).join('')}<rect x="98" y="138" width="44" height="6" rx="3" fill="#B8F5D7"/><rect x="178" y="138" width="44" height="6" rx="3" fill="#B8F5D7"/><rect x="178" y="92" width="44" height="6" rx="3" fill="#B8F5D7"/><rect x="258" y="92" width="44" height="6" rx="3" fill="#B8F5D7"/><text x="320" y="98" font-size="10" font-family="Inter,Arial" fill="#E6EFEA">longer</text><text x="320" y="144" font-size="10" font-family="Inter,Arial" fill="#E6EFEA">shorter</text><path d="M342 40 V180" stroke="#E6EFEA"/><path d="M342 184 l-4 -8 h8z" fill="#E6EFEA"/><text x="180" y="194" text-anchor="middle" font-size="10" font-family="Inter,Arial" fill="#C9D3CE">DNA moves towards the positive electrode; shorter fragments travel further</text></svg>`;
+const U34 = {
+  intro:'Fruit fly genetics leads straight into Units 3 and 4: how a gene becomes a phenotype, how biologists read and edit DNA, and how allele frequencies change in populations.',
+  cards:[
+    { tag:'Unit 3 · AoS 1', title:'From gene to phenotype', html:'<p>Genes code for proteins, and proteins produce phenotypes. The <i>white</i> gene codes a transporter protein that carries pigment building blocks into the cells of the eye. The original white-eyed mutant had a piece of mobile DNA inserted into this gene, so no working transporter was made and no red pigment could build up. The <i>vestigial</i> gene codes a protein that helps switch on the genes needed to build a wing: it is a regulatory protein that controls whether other genes are transcribed. You will study gene regulation using the <i>trp</i> operon in bacteria.</p>' },
+    { tag:'Unit 3 · AoS 1', title:'Genotyping with PCR and gel electrophoresis', html:`<p>A test cross takes two weeks. A faster way to find a fly's genotype is to copy the gene using <b>PCR</b> and sort the DNA fragments by size with <b>gel electrophoresis</b>. If the mutant allele contains an inserted piece of DNA, its fragment is longer and travels a shorter distance. A homozygous fly shows one band; a heterozygote shows two.</p>${GEL}` },
+    { tag:'Unit 3 · AoS 1', title:'Making new mutants with CRISPR-Cas9', html:'<p>In bacteria, CRISPR-Cas9 is a defence against viruses. Biologists use it to edit genomes: a <b>guide RNA</b> leads the <b>Cas9</b> enzyme to a matching DNA sequence, where it cuts both strands. When the cell repairs the cut, it often adds or removes a few bases, which can knock out the gene. Researchers now make new fruit fly mutants this way in one generation, instead of searching for mutants that arise naturally.</p>' },
+    { tag:'Unit 4 · AoS 2', title:'Changing allele frequencies', html:'<p>An F1 × F1 cross gives a population in which half the alleles are <i>vg</i>. If vestigial flies, which cannot fly, are less likely to survive and reproduce, the <i>vg</i> allele becomes less common over generations: <b>natural selection</b>. In a small population, allele frequencies also change by chance: <b>genetic drift</b>. Adding flies from another population brings in new alleles: <b>gene flow</b>. Use the simulator below to compare selection and drift.</p>' },
+    { tag:'Units 3 and 4 · Key science skills', title:'Sample size and chance', html:'<p>Expected ratios are probabilities, so small samples often miss them. Pooling the class data gives a larger sample and a ratio closer to the expected one. In a SAC, explain differences from an expected ratio in terms of chance and sample size, and avoid claiming that a small sample "proves" a pattern.</p>' },
+  ],
+  qs:[
+    { stem:'PCR and gel electrophoresis of the <i>vg</i> gene from one fly show two bands of different sizes. The fly is most likely', opts:['heterozygous','homozygous wild type','homozygous vestigial','female'], a:0, why:'Each allele gives a fragment of a different length. Two bands means the fly carries two different alleles.' },
+    { stem:'In CRISPR-Cas9 gene editing, what determines where Cas9 cuts the DNA?', opts:['The guide RNA, which is complementary to the target sequence','The promoter of the gene','DNA ligase','The number of chromosomes'], a:0, why:'The guide RNA base-pairs with a matching DNA sequence, directing Cas9 to cut there.' },
+    { stem:'In a large population there is strong selection against vestigial flies. Why does the <i>vg</i> allele fall slowly rather than disappearing in one generation?', opts:['Most vg alleles are hidden in heterozygotes, which have normal wings and are not selected against','Selection only works on dominant alleles','New vg mutations appear every generation because they are needed','Vestigial flies reproduce faster'], a:0, why:'Recessive alleles in heterozygotes are not expressed, so selection cannot remove them. As the allele becomes rare, most copies are in heterozygotes.' },
+    { stem:'Genetic drift has the biggest effect on allele frequencies when', opts:['the population is small','the population is very large','there is strong natural selection','there is a lot of gene flow'], a:0, why:'In small populations, chance events (which individuals happen to reproduce) can change allele frequencies a lot, and alleles can be lost or fixed.' },
+  ],
+  build(el){
+    el.innerHTML = `<div class="q" style="margin-top:6px"><h3>Allele frequency simulator</h3><p class="hint">Start with an F2 population (frequency of <i>vg</i> = 0.5). Choose the population size and whether vestigial flies are selected against, then watch five populations over 40 generations.</p>
+      <div class="row" style="gap:16px"><label class="predq">Population size <select id="afN"><option value="10">10 flies</option><option value="100" selected>100 flies</option><option value="1000">1000 flies</option></select></label>
+      <label class="predq">Selection against vestigial flies <select id="afS"><option value="0" selected>None</option><option value="0.5">Moderate (half as many offspring)</option><option value="1">Strong (cannot reproduce)</option></select></label><button class="primary" id="afRun">Run</button></div><div id="afOut" style="margin-top:8px"></div><p class="hint" id="afNote"></p></div>`;
+    const run = () => { const N = +document.getElementById('afN').value, s = +document.getElementById('afS').value, cols = ['#2563C9','#C2600F','#18794E','#7B3FB8','#B42318'];
+      const series = cols.map(col => { let q = 0.5; const pts = [[0,q]];
+        for(let g=1; g<=40; g++){ const p = 1-q, wAA = 1, wAa = 1, waa = 1-s; const wbar = p*p*wAA + 2*p*q*wAa + q*q*waa; const qs = wbar > 0 ? (p*q*wAa + q*q*waa)/wbar : 0;
+          let k = 0; for(let i=0;i<2*N;i++) if(Math.random() < qs) k++; q = k/(2*N); pts.push([g,q]); }
+        return { pts, color:col, width:2, dots:false }; });
+      document.getElementById('afOut').innerHTML = U().lineGraph({ series, xdom:[0,40], xstep:5, xlabel:'Generation', ylabel:'Frequency of the vg allele', ymax:1, ystep:0.2 });
+      document.getElementById('afNote').innerHTML = N === 10 ? 'In a small population the lines wander apart by chance: this is <b>genetic drift</b>. Some populations lose or fix the allele even without selection.' : s > 0 ? 'Selection steadily reduces the <i>vg</i> allele, but it slows down as the allele becomes rare because most copies are hidden in heterozygotes.' : 'With a large population and no selection, the frequency stays close to 0.5.'; };
+    document.getElementById('afRun').onclick = run; run();
+  },
+};
 
 window.LAB = {
+  u34: U34,
   id:'flies', prefix:'FF1', level:5, title:'Fruit Fly Genetics Lab', hubLink:'./',
   eyebrow:'VCE Biology · Unit 2 · AoS 1 · Patterns of inheritance',
   lead:'Breed fruit flies, sort and count their offspring, and test predicted genetic outcomes for monohybrid, sex-linked and dihybrid crosses. You design and write up this investigation yourself.',
@@ -564,7 +599,7 @@ window.LAB = {
     { stem:'Two heterozygous flies (vg⁺vg × vg⁺vg) are crossed. What proportion of the offspring are expected to have vestigial wings?', opts:['25 %','50 %','75 %','0 %'], a:0, why:'1 vg⁺vg⁺ : 2 vg⁺vg : 1 vg vg. Only vg vg flies (1 in 4) show the recessive phenotype.' },
     { stem:'A wild-type fly of unknown genotype is crossed with a vestigial fly and half the offspring are vestigial. The unknown fly was', opts:['heterozygous (vg⁺vg)','homozygous dominant (vg⁺vg⁺)','homozygous recessive','impossible to tell'], a:0, why:'This is a test cross. A 1 : 1 ratio shows the unknown parent made two types of gamete, so it was heterozygous.' },
     { stem:'Why are white eyes much more common in male fruit flies?', opts:['Males have one X chromosome, so one recessive allele is enough to show the phenotype','The allele is on the Y chromosome','Females cannot inherit the allele','Males are smaller'], a:0, why:'X-linked recessive traits appear in males with a single copy (Xʷ Y). Females need two copies (Xʷ Xʷ).' },
-    { stem:'A white-eyed female is crossed with a red-eyed male. What do you expect in the offspring?', opts:['All females red-eyed, all males white-eyed','All offspring red-eyed','All offspring white-eyed','3 red : 1 white in both sexes'], a:0, why:'Daughters get Xᴿ from the father and Xʷ from the mother (red). Sons get their only X from the mother (white).' },
+    { stem:'A white-eyed female is crossed with a red-eyed male. What do you expect in the offspring?', opts:['All females red-eyed, all males white-eyed','All offspring red-eyed','All offspring white-eyed','3 red : 1 white in both sexes'], a:0, why:'Daughters get X⁺ (red) from the father and Xʷ from the mother (red). Sons get their only X from the mother (white).' },
     { stem:'An F1 × F1 cross for two genes on different chromosomes is expected to give', opts:['9 : 3 : 3 : 1','3 : 1','1 : 1 : 1 : 1','1 : 2 : 1'], a:0, why:'Independent assortment gives four gamete types in equal numbers; combining them gives 9 : 3 : 3 : 1.' },
     { stem:'Why must the female parents be virgins?', opts:['Females store sperm, so earlier matings could father some of the offspring','Virgin females lay larger eggs','Males will not mate with non-virgins','It makes the flies easier to count'], a:0, why:'Stored sperm from an unknown male would add offspring of the wrong genotype, making the cross invalid.' },
     { stem:'A student counted 40 offspring and got 2.3 : 1 instead of 3 : 1. The best explanation is', opts:['chance: with a small sample, random fertilisation gives ratios that differ from the expected ratio','the allele is not recessive','the student must have cheated','Mendel was wrong'], a:0, why:'Expected ratios are probabilities. Larger samples give ratios closer to the expected value.' },
@@ -587,7 +622,7 @@ window.LAB = {
     if(!this._my){ const linked = Math.random() < 0.5; const t = [0,0,0,0]; const n = 400; for(let i=0;i<n;i++){ const r = Math.random(); if(linked){ const rec = 0.17; const k = r < (1-rec)/2 ? 0 : r < (1-rec) ? 3 : r < (1-rec)+rec/2 ? 1 : 2; t[k]++; } else t[Math.floor(r*4)]++; } this._my = { linked, t }; }
     const my = this._my;
     const q = { stem:'Are these two genes linked or do they assort independently?', opts:['They assort independently: the four phenotypes appear in roughly equal numbers','They are linked: the parental combinations are much more common than the recombinants'], a: my.linked ? 1 : 0, why: my.linked ? 'In a test cross, unlinked genes give 1 : 1 : 1 : 1. Here wild type and black vestigial (the parental combinations) are far more common, so the genes are close together on the same chromosome. The small recombinant groups come from crossing over.' : 'A test cross of a double heterozygote gives 1 : 1 : 1 : 1 if the genes are on different chromosomes. These counts are close to equal, so the genes assort independently.' };
-    el.innerHTML = `<h3>Mystery: linked or not?</h3><p class="hint">A researcher test-crossed F1 flies (heterozygous for black body and vestigial wings) with black vestigial flies and counted 400 offspring.</p>
+    el.innerHTML = `<h3>Mystery: linked or not?</h3><p class="hint">A researcher crossed wild-type flies with black vestigial flies. The F1 offspring (heterozygous for both genes) were then test-crossed with black vestigial flies, and 400 offspring were counted.</p>
       <table style="max-width:620px"><thead><tr><th>Wild type</th><th>Vestigial only</th><th>Black only</th><th>Black and vestigial</th></tr></thead><tbody><tr>${my.t.map(x=>`<td>${x}</td>`).join('')}</tr></tbody></table>
       <div class="qgrid" style="margin-top:10px">${U().qHTML('myq',q)}</div><div class="row"><button id="myNew">New mystery cross</button></div>`;
     U().wireQ('myq', q); document.getElementById('myNew').onclick = () => { this._my = null; this.buildMystery(el); };
@@ -666,11 +701,13 @@ app.innerHTML = `
       <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
       <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
       <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+      <button role="tab" aria-selected="false" data-tab="u34">Units 3 and 4</button>
     </div>
     <div class="panel" id="tab-myst" role="tabpanel"></div>
     <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
     <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
     <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-u34" role="tabpanel" hidden></div>
   </section>
   <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
 </div>
@@ -1152,7 +1189,7 @@ const STEPS = () => [
   { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
   { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
   { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
-  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself, read the science behind the experiment and see how it links to Units 3 and 4.' },
 ];
 function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
 function goStep(n, noScroll){
@@ -1189,7 +1226,7 @@ $('backBtn').onclick = () => goStep(C.step - 1);
 /* ---------------- extras ---------------- */
 document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
-  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  ['myst','spot','quiz','sci','u34'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
   if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
 });
 let qScore = 0;
@@ -1198,6 +1235,9 @@ function buildQuiz(){
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
   items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
 }
+function buildU34(){ const X = L.u34; if(!X) return; const qs = X.qs.map(place); const el = $('tab-u34');
+  el.innerHTML = `<h3>Going further: Units 3 and 4</h3><p class="hint">${X.intro}</p><div class="sci u34">${X.cards.map(c => `<div class="q"><span class="pill ctrl" style="justify-self:start">${c.tag}</span><h3>${c.title}</h3>${c.html}</div>`).join('')}</div><div id="u34Extra"></div><h3 style="margin-top:8px">Extension questions</h3><div class="qgrid">${qs.map((q,i)=>qHTML('u'+i,q)).join('')}</div>`;
+  qs.forEach((q,i)=>wireQ('u'+i,q)); if(X.build) X.build($('u34Extra')); }
 function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
 
 /* ---------------- picture zoom ---------------- */
@@ -1313,7 +1353,7 @@ document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pre
 L.mount($('benchCard'), $('ctrlCard'));
 L.setIV(C.iv, true);
 $('tab-sci').innerHTML = L.science;
-renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); buildU34(); wireZoom();
 L.buildMystery($('tab-myst'));
 goStep(C.step || 1, true); changed(); route();
 })();

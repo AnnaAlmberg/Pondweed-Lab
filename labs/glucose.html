@@ -283,6 +283,9 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 .factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
 .factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
 
+.u34 p,.u34 li{font-size:14px}.u34 ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.u34 .q{align-content:start}
+
 </style>
 </head>
 <body>
@@ -456,7 +459,25 @@ ${[['Blood glucose rises (after a meal)',210,26,'#C2600F'],['Beta cells in pancr
 </div>
 <div class="factbox"><div><b>Type 1 diabetes</b>An autoimmune condition in which the immune system destroys the beta cells of the pancreas, so little or no insulin is made. It is managed with insulin injections or a pump.</div><div><b>Hypoglycaemia</b>Blood glucose below about 4 mmol/L. Symptoms include shakiness, sweating and confusion. It can happen if too much insulin is injected, and is treated with fast-acting glucose.</div><div><b>Why simulate it?</b>Testing people needs ethics approval, medical supervision, informed consent and many finger pricks, and it carries real risks such as hypoglycaemia. Here the participants are simulated.</div></div>`;
 
+const U34 = {
+  intro:'Insulin is one of the best examples in VCE Biology: you will meet it again as a secreted protein, as the first product of recombinant DNA technology, as fuel for cellular respiration and in autoimmune disease.',
+  cards:[
+    { tag:'Unit 3 · AoS 1', title:'How beta cells make and release insulin', html:'<p>Insulin is a small protein made of two polypeptide chains joined by disulfide bonds. It is made on ribosomes of the <b>rough ER</b> as a longer precursor, which is folded and trimmed in the rough ER and <b>Golgi apparatus</b>, then stored in <b>vesicles</b>. When blood glucose rises, the vesicles fuse with the plasma membrane and release insulin by <b>exocytosis</b>: the protein secretory pathway.</p>' },
+    { tag:'Unit 3 · AoS 1', title:'Recombinant human insulin', html:'<p>Since the 1980s, most insulin has been made by genetically modified bacteria or yeast. The human insulin gene sequences are inserted into <b>plasmids</b>: the plasmid and the gene are cut with the same <b>restriction endonuclease</b>, giving matching sticky ends, and joined with <b>DNA ligase</b>. The recombinant plasmids are used to <b>transform</b> bacteria, which are selected (for example, using an antibiotic resistance gene on the plasmid), grown in large tanks and made to produce the insulin chains, which are purified and joined.</p>' },
+    { tag:'Unit 3 · AoS 2', title:'Where the glucose goes', html:'<p>Glucose taken up by cells is used in <b>cellular respiration</b>. <b>Glycolysis</b> in the cytosol splits glucose into two pyruvate (net 2 ATP). With oxygen, pyruvate enters the mitochondria for the <b>Krebs cycle</b> (matrix) and the <b>electron transport chain</b> (inner membrane), which produces most of the ATP. Glucose availability is one of the factors that affect the rate of cellular respiration, along with temperature and oxygen concentration.</p>' },
+    { tag:'Unit 4 · AoS 1', title:'Type 1 diabetes is autoimmune', html:'<p>Normally the immune system does not attack <b>self-antigens</b>. In type 1 diabetes, antigen-presenting cells present beta-cell proteins to <b>helper T cells</b>, which activate <b>cytotoxic T cells</b> that destroy the beta cells. B cells also make antibodies against beta-cell proteins, which doctors test for when diagnosing the condition. A monoclonal antibody that targets T cells can now delay the onset of type 1 diabetes in some people at high risk: an example of immunotherapy for an autoimmune disease.</p>' },
+    { tag:'Units 3 and 4 · Key science skills', title:'Ethical concepts', html:'<p>VCE uses five ethical concepts. <b>Respect:</b> informed consent and the right to withdraw. <b>Non-maleficence:</b> minimising harm, such as treating hypoglycaemia immediately. <b>Beneficence:</b> the benefits of the research outweigh the risks. <b>Justice:</b> fair selection of participants and fair access to the benefits. <b>Integrity:</b> honest reporting of all results, including unexpected ones.</p>' },
+  ],
+  qs:[
+    { stem:'Which sequence shows how insulin leaves a beta cell?', opts:['Rough ER → Golgi apparatus → secretory vesicle → exocytosis','Golgi apparatus → nucleus → lysosome → diffusion','Smooth ER → mitochondria → vesicle → osmosis','Ribosome in the cytosol → vacuole → active transport'], a:0, why:'Insulin follows the protein secretory pathway and is released when vesicles fuse with the plasma membrane.' },
+    { stem:'Why are the plasmid and the insulin gene cut with the same restriction endonuclease?', opts:['So they have complementary sticky ends that can be joined by DNA ligase','So the bacteria cannot take up the plasmid','So the gene is copied by PCR','So the plasmid loses its antibiotic resistance'], a:0, why:'The same enzyme cuts at the same recognition sequence, leaving matching single-stranded ends that pair up and are sealed by ligase.' },
+    { stem:'Which cells directly destroy the beta cells in type 1 diabetes?', opts:['Cytotoxic T cells','Red blood cells','Plasma cells','Mast cells'], a:0, why:'Cytotoxic T cells recognise beta-cell self-antigens presented on the cells and kill them. Helper T cells activate them.' },
+    { stem:'Stopping a glucose tolerance test and giving glucose to a participant who becomes hypoglycaemic is an example of which ethical concept?', opts:['Non-maleficence','Justice','Integrity','Beneficence'], a:0, why:'Non-maleficence means avoiding or minimising harm to participants.' },
+  ],
+};
+
 window.LAB = {
+  u34: U34,
   id:'glucose', prefix:'BG1', level:4, title:'Blood Glucose Lab', hubLink:'./',
   eyebrow:'VCE Biology · Unit 1 · AoS 2 · Homeostasis',
   lead:'Run a virtual oral glucose tolerance test on simulated participants. Decide how many participants to test and how often to sample, then analyse how the body regulates blood glucose.',
@@ -565,7 +586,7 @@ window.LAB = {
   ],
   science:`<div class="sci">
   <div class="q"><h3>Stimulus–response model</h3><p><b>Stimulus:</b> rise in blood glucose. <b>Receptor:</b> beta cells in the pancreas. <b>Control centre:</b> pancreas. <b>Effector:</b> liver and muscle cells. <b>Response:</b> glucose taken up and stored as glycogen. <b>Feedback:</b> blood glucose falls, so insulin release slows.</p></div>
-  <div class="q"><h3>Insulin and glucagon</h3><p>Insulin binds to receptors on target cells and increases the number of glucose transporter proteins in their plasma membranes, so glucose enters by facilitated diffusion. Glucagon works on the liver to break glycogen down into glucose.</p></div>
+  <div class="q"><h3>Insulin and glucagon</h3><p>Insulin binds to receptors on target cells. In muscle and fat cells it increases the number of glucose transporter proteins in the plasma membrane, so glucose enters by facilitated diffusion. In liver cells it switches on the enzymes that build glycogen. Glucagon works on the liver to break glycogen down into glucose.</p></div>
   <div class="q"><h3>Type 1 diabetes</h3><p>The immune system destroys the beta cells, usually in childhood or early adulthood. People with type 1 diabetes monitor their blood glucose and inject insulin, matching the dose to their food and activity.</p></div>
   <div class="q"><h3>Hypoglycaemia</h3><p>Too much insulin, too little food or unplanned exercise can push blood glucose below 4 mmol/L. The brain depends on glucose, so symptoms include shaking, sweating, confusion and, if untreated, loss of consciousness.</p></div>
   <div class="q"><h3>Exercise and glucose</h3><p>Contracting muscles take up glucose without needing extra insulin, which is why exercise lowers blood glucose and why people with type 1 diabetes plan their insulin around activity.</p></div>
@@ -653,11 +674,13 @@ app.innerHTML = `
       <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
       <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
       <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+      <button role="tab" aria-selected="false" data-tab="u34">Units 3 and 4</button>
     </div>
     <div class="panel" id="tab-myst" role="tabpanel"></div>
     <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
     <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
     <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-u34" role="tabpanel" hidden></div>
   </section>
   <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
 </div>
@@ -1139,7 +1162,7 @@ const STEPS = () => [
   { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
   { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
   { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
-  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself, read the science behind the experiment and see how it links to Units 3 and 4.' },
 ];
 function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
 function goStep(n, noScroll){
@@ -1176,7 +1199,7 @@ $('backBtn').onclick = () => goStep(C.step - 1);
 /* ---------------- extras ---------------- */
 document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
-  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  ['myst','spot','quiz','sci','u34'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
   if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
 });
 let qScore = 0;
@@ -1185,6 +1208,9 @@ function buildQuiz(){
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
   items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
 }
+function buildU34(){ const X = L.u34; if(!X) return; const qs = X.qs.map(place); const el = $('tab-u34');
+  el.innerHTML = `<h3>Going further: Units 3 and 4</h3><p class="hint">${X.intro}</p><div class="sci u34">${X.cards.map(c => `<div class="q"><span class="pill ctrl" style="justify-self:start">${c.tag}</span><h3>${c.title}</h3>${c.html}</div>`).join('')}</div><div id="u34Extra"></div><h3 style="margin-top:8px">Extension questions</h3><div class="qgrid">${qs.map((q,i)=>qHTML('u'+i,q)).join('')}</div>`;
+  qs.forEach((q,i)=>wireQ('u'+i,q)); if(X.build) X.build($('u34Extra')); }
 function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
 
 /* ---------------- picture zoom ---------------- */
@@ -1300,7 +1326,7 @@ document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pre
 L.mount($('benchCard'), $('ctrlCard'));
 L.setIV(C.iv, true);
 $('tab-sci').innerHTML = L.science;
-renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); buildU34(); wireZoom();
 L.buildMystery($('tab-myst'));
 goStep(C.step || 1, true); changed(); route();
 })();

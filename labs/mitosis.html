@@ -283,6 +283,9 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 .factbox div{padding:12px;border-radius:12px;background:var(--leaf-soft);font-size:14px}
 .factbox b{display:block;font-family:var(--f-display);margin-bottom:2px}
 
+.u34 p,.u34 li{font-size:14px}.u34 ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.u34 .q{align-content:start}
+
 </style>
 </head>
 <body>
@@ -504,7 +507,25 @@ const ICONS = {
   colch:`<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="18" width="30" height="54" rx="5" fill="#EDE7F6" stroke="#7B6FA8" stroke-width="2"/><rect x="18" y="8" width="18" height="12" rx="2" fill="#7B6FA8"/><rect x="16" y="36" width="22" height="16" rx="2" fill="#fff"/><text x="27" y="47" font-size="7" font-family="Inter,Arial" font-weight="700" text-anchor="middle" fill="#2B1E5C">COLCH</text><rect x="56" y="18" width="56" height="52" rx="6" fill="#D6E2EE" stroke="#5C628C" stroke-width="1.5"/>${[-15,-8,-1,6,13].map(y=>`<path d="M84 ${44+y} m-6 0 q6 2 12 0" stroke="#2B1E5C" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}<text x="84" y="78" font-size="8" font-family="Inter,Arial" text-anchor="middle" fill="#5B6B64">stuck at metaphase</text></svg>`,
 };
 
+const U34 = {
+  intro:'The cell cycle links to Units 3 and 4 through enzymes, the drugs that act on proteins and the immunotherapies used against cancer.',
+  cards:[
+    { tag:'Unit 3 · AoS 2', title:'Temperature and enzymes', html:'<p>DNA replication and progress through the cell cycle depend on enzymes, such as DNA polymerase. Enzyme activity increases with temperature up to an <b>optimum</b>, because molecules collide more often. Above the optimum, the enzyme\'s tertiary structure changes (<b>denaturation</b>), the active site no longer fits the substrate and the rate falls. Your temperature graph for the mitotic index has the same rise-and-fall shape as an enzyme activity curve.</p>' },
+    { tag:'Unit 3 · AoS 2', title:'Molecules that block proteins', html:'<p>Colchicine binds to <b>tubulin</b>, the protein that builds microtubules, so spindle fibres cannot form. This is like enzyme inhibition: a <b>competitive inhibitor</b> binds to the active site and blocks the substrate, while a <b>non-competitive inhibitor</b> binds elsewhere and changes the shape of the active site. Many cancer drugs work by inhibiting the enzymes or structural proteins that dividing cells need.</p>' },
+    { tag:'Unit 3 · AoS 1', title:'DNA polymerase in the lab', html:'<p>In S phase, DNA polymerase copies each chromosome. Biologists use a heat-stable DNA polymerase from bacteria that live in hot springs to copy DNA in the <b>polymerase chain reaction (PCR)</b>. Cycles of heating (to separate the strands), cooling (so primers bind) and warming (so polymerase extends the new strands) make millions of copies of a DNA sequence.</p>' },
+    { tag:'Unit 4 · AoS 1', title:'Immunotherapy for cancer', html:'<p><b>Monoclonal antibodies</b> are identical antibodies that bind one specific antigen. Some bind receptors on cancer cells and block the signals that tell them to divide, such as antibodies against the HER2 receptor in some breast cancers. Others, called checkpoint inhibitors, block the "brakes" on cytotoxic T cells so the immune system can recognise and destroy cancer cells.</p>' },
+    { tag:'Units 3 and 4 · Key science skills', title:'Is the mitotic index a valid measure?', html:'<p>Colchicine raised the mitotic index while actually stopping division. The mitotic index measures the <b>proportion</b> of cells in mitosis, not how fast cells divide, so it is only a valid measure of division rate when cells can complete the cycle normally. Always check that your dependent variable really measures what your aim is about.</p>' },
+  ],
+  qs:[
+    { stem:'The mitotic index fell when roots were grown above 30 °C. Which Unit 3 explanation is best?', opts:['Enzymes that control the cell cycle began to denature, so their active sites changed shape','The enzymes stopped being made because the genes were deleted','High temperatures make DNA replicate faster','Microtubules grow faster at high temperatures'], a:0, why:'Above the optimum, heat disrupts the bonds holding the tertiary structure, so the active site changes shape and the reaction rate falls.' },
+    { stem:'A drug binds to an enzyme away from its active site and changes the shape of the active site. The drug is', opts:['a non-competitive inhibitor','a competitive inhibitor','a coenzyme','a substrate'], a:0, why:'Non-competitive inhibitors bind at another site (an allosteric site) and change the shape of the active site, so adding more substrate does not overcome them.' },
+    { stem:'Why is a heat-stable DNA polymerase used in PCR?', opts:['The reaction is heated to about 95 °C each cycle to separate the DNA strands, which would denature most enzymes','It works faster in the cold','It cuts DNA at specific sequences','It joins DNA fragments together'], a:0, why:'Each PCR cycle heats the DNA to separate the strands. A polymerase from heat-loving bacteria keeps its shape at these temperatures.' },
+    { stem:'A monoclonal antibody used to treat a cancer works mainly because it', opts:['binds specifically to one antigen, such as a receptor on the cancer cells','kills every dividing cell in the body','replaces the patient\'s DNA','is a vaccine that contains the cancer cells'], a:0, why:'Monoclonal antibodies are produced from one B cell clone, so they all bind the same specific antigen, which allows targeted treatment.' },
+  ],
+};
+
 window.LAB = {
+  u34: U34,
   id:'mitosis', prefix:'MI1', level:2, title:'Mitosis Lab', hubLink:'./',
   eyebrow:'VCE Biology · Unit 1 · AoS 1 · The cell cycle',
   lead:'Count dividing cells in onion root tips and calculate the mitotic index. Find out where, and under what conditions, cells divide fastest.',
@@ -653,7 +674,7 @@ window.LAB = {
     { stem:'In which phase are sister chromatids pulled to opposite poles?', opts:['Prophase','Metaphase','Anaphase','Interphase'], a:2, why:'Anaphase begins when the sister chromatids separate and are pulled apart by the shortening spindle fibres.' },
     { stem:'How is cytokinesis in a plant cell different from an animal cell?', opts:['Plant cells form a cell plate; animal cells form a cleavage furrow','Plant cells do not undergo cytokinesis','Animal cells form a cell wall','There is no difference'], a:0, why:'The rigid cell wall means plant cells cannot pinch in, so vesicles build a new cell plate across the middle.' },
     { stem:'Why is the root tip softened in warm hydrochloric acid?', opts:['To stain the chromosomes','To break down the material holding cells together so they can be squashed into one layer','To kill bacteria','To make the cells divide'], a:1, why:'The acid breaks down the middle lamella between cells, so the tissue spreads into a single layer when squashed.' },
-    { stem:'Cancer cells divide in an uncontrolled way. Compared with normal tissue, a tumour would most likely have', opts:['a higher mitotic index','a lower mitotic index','no cells in interphase','no chromosomes'], a:0, why:'Disrupted regulation of the cell cycle means more cells are dividing at any time, so the mitotic index is higher. This is used in diagnosing cancer.' },
+    { stem:'Cancer cells divide in an uncontrolled way. Compared with normal tissue, a tumour would most likely have', opts:['a higher mitotic index','a lower mitotic index','no cells in interphase','no chromosomes'], a:0, why:'Disrupted regulation of the cell cycle means more cells are dividing at any time, so the mitotic index is higher. Pathologists count dividing cells when grading some tumours.' },
     { stem:'Counting cells from three different fields of view improves', opts:['the accuracy of the stain','the precision of the mean, by reducing the effect of random variation','the magnification','the validity of the independent variable'], a:1, why:'Dividing cells are not spread evenly. More fields (and more cells) reduce the effect of random variation on the mean.' },
   ],
   spot:[
@@ -664,7 +685,7 @@ window.LAB = {
   ],
   science:`<div class="sci">
   <div class="q"><h3>The cell cycle</h3><p>Interphase (G1, S and G2) is when the cell grows and replicates its DNA. Mitosis (prophase, metaphase, anaphase, telophase) separates the copied chromosomes, and cytokinesis divides the cytoplasm to make two genetically identical daughter cells.</p></div>
-  <div class="q"><h3>What the mitotic index tells you</h3><p>If 10 % of cells are in mitosis, the cells spend roughly 10 % of the cycle in mitosis. A high mitotic index shows tissue with many dividing cells, such as a meristem or a tumour.</p></div>
+  <div class="q"><h3>What the mitotic index tells you</h3><p>If cells are dividing at random times, and 10 % are in mitosis, then cells spend roughly 10 % of the cycle in mitosis. A high mitotic index shows tissue with many dividing cells, such as a meristem or a tumour.</p></div>
   <div class="q"><h3>Checkpoints and cancer</h3><p>Checkpoints stop the cycle if DNA is damaged or chromosomes are not attached to the spindle. When the genes controlling checkpoints and apoptosis are mutated, cells can divide without control and form a tumour.</p></div>
   <div class="q"><h3>Spindle poisons</h3><p>Colchicine and some chemotherapy drugs (such as vincristine, from the Madagascar periwinkle) stop spindle fibres working. Cells cannot complete mitosis, which slows the growth of tumours but also affects healthy dividing cells, such as hair follicles.</p></div>
   <div class="q"><h3>Meristems</h3><p>Plants grow from meristems at the tips of roots and shoots. Cells produced in the meristem elongate and then differentiate into specialised cells such as root hair cells, xylem and phloem.</p></div>
@@ -673,7 +694,7 @@ window.LAB = {
     const cases = [ { k:'meristem', st:{ dist:1, temp:20, colch:0 }, a:0 }, { k:'mature', st:{ dist:6, temp:20, colch:0 }, a:1 }, { k:'colch', st:{ dist:1, temp:20, colch:0.1 }, a:2 }, { k:'cold', st:{ dist:1, temp:5, colch:0 }, a:3 } ];
     if(!this._my){ const c = cases[Math.floor(Math.random()*cases.length)]; const pr = phaseProbs({ ...c.st, tod:'9 am' }); const n = 180; const cnt = { P:Math.round(n*pr.P), M:Math.round(n*pr.M), A:Math.round(n*pr.A), T:Math.round(n*pr.T) }; cnt.I = n - cnt.P - cnt.M - cnt.A - cnt.T; this._my = { c, cnt, n }; }
     const my = this._my, mi = ((my.n - my.cnt.I)/my.n*100).toFixed(1);
-    const q = { stem:'Which sample is this most likely to be?', opts:['From the meristem of a normal root grown at 20 °C','From 6 mm behind the tip of a normal root','From the meristem of a root soaked in colchicine','From the meristem of a root grown at 5 °C'], a: my.c.a, why: ['A mitotic index around 13 % with most dividing cells in prophase is typical of an actively dividing meristem.','Very few cells are dividing: this is typical of the region where cells have stopped dividing and are elongating or differentiating.','The mitotic index is high and far more cells are in metaphase than in anaphase or telophase. Cells are trapped at metaphase: the spindle could not form.','Some cells are dividing, but far fewer than in a normal meristem at 20 °C, and the phases are in normal proportions: the cell cycle has slowed.'][my.c.a] };
+    const q = { stem:'Which sample is this most likely to be?', opts:['From the meristem of a normal root grown at 20 °C','From 6 mm behind the tip of a normal root','From the meristem of a root soaked in colchicine','From the meristem of a root grown at 5 °C'], a: my.c.a, why: ['A mitotic index of about 10 %, with most dividing cells in prophase, is typical of an actively dividing meristem.','Very few cells are dividing: this is typical of the region where cells have stopped dividing and are elongating or differentiating.','The mitotic index is high and far more cells are in metaphase than in anaphase or telophase. Cells are trapped at metaphase: the spindle could not form.','Some cells are dividing, but far fewer than in a normal meristem at 20 °C, and the phases are in normal proportions: the cell cycle has slowed.'][my.c.a] };
     el.innerHTML = `<h3>Mystery sample</h3><p class="hint">A technician counted 180 cells from an unlabelled root squash. Calculate the mitotic index, then use the counts to work out where the sample came from.</p>
       <table style="max-width:620px"><thead><tr>${PH.map(p=>`<th style="color:${PHC[p]}">${PHN[p]}</th>`).join('')}<th>Total</th></tr></thead><tbody><tr>${PH.map(p=>`<td>${my.cnt[p]}</td>`).join('')}<td>${my.n}</td></tr></tbody></table>
       <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Check your mitotic index</summary><p class="hint">(${my.n} − ${my.cnt.I}) ÷ ${my.n} × 100 = <b>${mi}%</b></p></details>
@@ -753,11 +774,13 @@ app.innerHTML = `
       <button role="tab" aria-selected="false" data-tab="spot">Spot the problem</button>
       <button role="tab" aria-selected="false" data-tab="quiz">Check yourself</button>
       <button role="tab" aria-selected="false" data-tab="sci">The science</button>
+      <button role="tab" aria-selected="false" data-tab="u34">Units 3 and 4</button>
     </div>
     <div class="panel" id="tab-myst" role="tabpanel"></div>
     <div class="panel" id="tab-spot" role="tabpanel" hidden></div>
     <div class="panel" id="tab-quiz" role="tabpanel" hidden></div>
     <div class="panel" id="tab-sci" role="tabpanel" hidden></div>
+    <div class="panel" id="tab-u34" role="tabpanel" hidden></div>
   </section>
   <footer class="foot"><span>${L.title} · ${L.footer}</span><a href="#teacher">Class results</a></footer>
 </div>
@@ -1239,7 +1262,7 @@ const STEPS = () => [
   { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
   { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
   { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
-  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself and read the science behind the experiment.' },
+  { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself, read the science behind the experiment and see how it links to Units 3 and 4.' },
 ];
 function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
 function goStep(n, noScroll){
@@ -1276,7 +1299,7 @@ $('backBtn').onclick = () => goStep(C.step - 1);
 /* ---------------- extras ---------------- */
 document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x===t)));
-  ['myst','spot','quiz','sci'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
+  ['myst','spot','quiz','sci','u34'].forEach(k => $('tab-'+k).hidden = k !== t.dataset.tab);
   if(t.dataset.tab === 'myst') L.buildMystery($('tab-myst'));
 });
 let qScore = 0;
@@ -1285,6 +1308,9 @@ function buildQuiz(){
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h3>Check yourself</h3><span class="score" id="qScore">0 / ${items.length} correct</span></div><div class="qgrid">` + items.map((q,i)=>qHTML('q'+i,q)).join('') + '</div>';
   items.forEach((q,i)=>wireQ('q'+i,q, r => { if(r){ qScore++; $('qScore').textContent = `${qScore} / ${items.length} correct`; } }));
 }
+function buildU34(){ const X = L.u34; if(!X) return; const qs = X.qs.map(place); const el = $('tab-u34');
+  el.innerHTML = `<h3>Going further: Units 3 and 4</h3><p class="hint">${X.intro}</p><div class="sci u34">${X.cards.map(c => `<div class="q"><span class="pill ctrl" style="justify-self:start">${c.tag}</span><h3>${c.title}</h3>${c.html}</div>`).join('')}</div><div id="u34Extra"></div><h3 style="margin-top:8px">Extension questions</h3><div class="qgrid">${qs.map((q,i)=>qHTML('u'+i,q)).join('')}</div>`;
+  qs.forEach((q,i)=>wireQ('u'+i,q)); if(X.build) X.build($('u34Extra')); }
 function buildSpot(){ const items = L.spot.map(place); $('tab-spot').innerHTML = `<h3>Spot the problem</h3><p class="hint">Each student made a mistake in their investigation. Can you find it?</p><div class="qgrid">${items.map((q,i)=>qHTML('s'+i,q)).join('')}</div>`; items.forEach((q,i)=>wireQ('s'+i,q)); }
 
 /* ---------------- picture zoom ---------------- */
@@ -1400,7 +1426,7 @@ document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pre
 L.mount($('benchCard'), $('ctrlCard'));
 L.setIV(C.iv, true);
 $('tab-sci').innerHTML = L.science;
-renderRoles(); buildHyp(); buildQuiz(); buildSpot(); wireZoom();
+renderRoles(); buildHyp(); buildQuiz(); buildSpot(); buildU34(); wireZoom();
 L.buildMystery($('tab-myst'));
 goStep(C.step || 1, true); changed(); route();
 })();
