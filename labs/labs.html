@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VCE Biology Virtual Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F3F6F4; --panel:#FFFFFF; --ink:#16231E; --muted:#5B6B64; --line:#D7E0DB;
+  --leaf:#1F7A4F; --leaf-soft:#E2F1E8;
+  --iv:#2563C9; --iv-soft:#E4EDFB;
+  --dv:#C2600F; --dv-soft:#FBEBDD;
+  --cv:#56635D; --cv-soft:#ECEFED;
+  --warn:#B42318; --warn-soft:#FDECEA; --ok:#18794E; --ok-soft:#E3F4EA;
+  --wall:#E7EEEA; --bench:#C9B79A; --bench-edge:#A89270; --water:#CFE9F2; --glass:#9FB8C2;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 60px;display:grid;gap:22px}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--f-display);margin:6px 0 8px;letter-spacing:-.01em}
+header p{color:var(--muted);max-width:72ch;margin:0}
+.ladder{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.ladder b{color:var(--ink);font-family:var(--f-display)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.lab{display:grid;gap:8px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.lab:hover{border-color:var(--leaf);transform:translateY(-2px)}
+.lab:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+.lab:first-child{border-color:var(--leaf);background:var(--leaf-soft)}
+.tag{justify-self:start;font:600 12px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--iv-soft);color:var(--iv)}
+.lab:first-child .tag{background:var(--leaf);color:#fff}
+.lab h2{font:700 22px/1.15 var(--f-display);margin:0}
+.lab p{margin:0}
+.ao{font-size:13px;font-weight:600;color:var(--leaf)}
+.lv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.dots{display:inline-flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}.dots i.on{background:var(--leaf)}
+.why{font-size:13px;color:var(--muted)}
+.go{font-weight:600;color:var(--iv);margin-top:4px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+summary{cursor:pointer;font:700 16px var(--f-display)}
+details ul,details ol{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+details a{color:var(--iv);font-weight:600}
+footer{color:var(--muted);font-size:13px}
+</style></head><body><style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sitenav .in{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.sitenav .brand{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f-display);color:var(--ink);text-decoration:none;margin-right:auto}
+.sitenav .brand svg{flex:none}
+.sitenav .links{display:flex;gap:4px;flex-wrap:wrap}
+.sitenav .links a{font:600 14px/1 var(--f-body);color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:999px;border:1px solid transparent}
+.sitenav .links a:hover{border-color:var(--line);background:var(--bg)}
+.sitenav .links a[aria-current="page"]{background:var(--leaf);color:#fff}
+.sitenav a:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+@media (max-width:520px){.sitenav .brand span{display:none}.sitenav .links a{padding:8px 10px;font-size:13px}}
+@media print{.sitenav{display:none}}</style><nav class="sitenav" aria-label="Site"><div class="in"><a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--leaf)"/><path d="M7 16c0-5 3.5-8.5 10-9-.4 6.5-4 10-9 10" fill="#fff"/><path d="M7.5 16.5 13 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round"/></svg><span>VCE Biology Labs</span></a><div class="links"><a href="index.html">Home</a><a href="labs.html" aria-current="page">Virtual labs</a><a href="study.html">Study Hub</a></div></div></nav><div class="wrap">
+<header><span class="eyebrow">VCE Biology · Units 1 and 2 · Ms Almberg</span><h1>Virtual Biology Labs</h1>
+<p>Experiments that are too expensive, too risky or too slow to run in a school lab. Work through them in order: each lab gives you a little less help with your lab report, until you are writing it on your own, the way you will in a SAC.</p></header>
+<div class="ladder"><b>Scaffolding ladder</b><span>Level 1: build your hypothesis from options, with sentence starters</span><span>→ Level 3: write your own hypothesis and identify the variables</span><span>→ Level 5: write the whole report yourself</span></div>
+<div class="ladder"><b>Going further</b><span>Every lab has a <b>Units 3 and 4</b> tab in its Extra challenges, linking the experiment to the Year 12 study design (proteins, DNA technology, photosynthesis, cellular respiration, immunity and changing allele frequencies), with extension questions.</span></div>
+<div class="grid">
+<a class="lab" href="../"><span class="tag">Start here</span><h2>Pondweed Lab</h2><p class="ao">Unit 1 · Key science skills</p><p>Independent, dependent and controlled variables, using photosynthesis in <i>Elodea</i>.</p>
+<div class="meta"><span class="lv"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Fully guided</span></div>
+<p class="why"><b>Why virtual?</b> Change a variable and see the effect straight away, without waiting for a real plant to adjust.</p><span class="go">Open Pondweed Lab &rarr;</span></a>
+<a class="lab" href="osmosis.html"><span class="tag">Lab 1</span><h2>Osmosis Lab</h2><p class="ao">Unit 1 · AoS 1 · Cellular structure and function</p><p>Onion and red blood cells in salt solutions: plasmolysis, haemolysis and the rate of osmosis.</p>
+<div class="meta"><span class="lv"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Level 1: Fully guided</span></div>
+<p class="why"><b>Why virtual?</b> Blood cannot be handled safely in most school labs.</p><span class="go">Open Osmosis Lab &rarr;</span></a>
+<a class="lab" href="mitosis.html"><span class="tag">Lab 2</span><h2>Mitosis Lab</h2><p class="ao">Unit 1 · AoS 1 · The cell cycle</p><p>Root tip squashes: identify the phases of mitosis and calculate the mitotic index.</p>
+<div class="meta"><span class="lv"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>Level 2: Guided</span></div>
+<p class="why"><b>Why virtual?</b> Needs hot acid, toxic stains and colchicine.</p><span class="go">Open Mitosis Lab &rarr;</span></a>
+<a class="lab" href="transpiration.html"><span class="tag">Lab 3</span><h2>Transpiration Lab</h2><p class="ao">Unit 1 · AoS 2 · Regulation of systems</p><p>A potometer in an environment chamber, with a live view of the stomata.</p>
+<div class="meta"><span class="lv"><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>Level 3: Partly guided</span></div>
+<p class="why"><b>Why virtual?</b> Potometers leak and take a long time to set up.</p><span class="go">Open Transpiration Lab &rarr;</span></a>
+<a class="lab" href="glucose.html"><span class="tag">Lab 4</span><h2>Blood Glucose Lab</h2><p class="ao">Unit 1 · AoS 2 · Homeostasis</p><p>A virtual glucose tolerance test: insulin, negative feedback, type 1 diabetes and hypoglycaemia.</p>
+<div class="meta"><span class="lv"><span class="dots"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>Level 4: Mostly independent</span></div>
+<p class="why"><b>Why virtual?</b> Testing people needs ethics approval and medical supervision.</p><span class="go">Open Blood Glucose Lab &rarr;</span></a>
+<a class="lab" href="flies.html"><span class="tag">Lab 5</span><h2>Fruit Fly Genetics Lab</h2><p class="ao">Unit 2 · AoS 1 · Patterns of inheritance</p><p>Breed <i>Drosophila</i>: monohybrid, test, sex-linked and two-gene crosses.</p>
+<div class="meta"><span class="lv"><span class="dots"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span>Level 5: Independent</span></div>
+<p class="why"><b>Why virtual?</b> Real crosses take a month and need virgin females.</p><span class="go">Open Fruit Fly Genetics Lab &rarr;</span></a>
+</div>
+<a class="lab study" href="study.html" style="border-color:var(--leaf);background:linear-gradient(135deg,var(--leaf-soft),var(--panel) 60%)"><span class="tag">New</span><h2>Study Hub</h2><p class="ao">Units 1 and 2 · Year 12 preview</p><p>Homework sets, extension challenges and Units 3 and 4 preview questions, all with instant feedback, worked answers and printable worksheets.</p><span class="go">Open the Study Hub &rarr;</span></a>
+<details><summary>For students: how to send your results</summary><ol><li>Finish the experiment and your write-up in each lab.</li><li>In Step 5, type your full name and press <b>Send to Ms Almberg</b>.</li><li>A Google Form opens with your name and results code already filled in. Press <b>Submit</b>.</li><li>Your work is saved in your browser, so you can close the lab and come back to it on the same device.</li></ol></details>
+<details><summary>For teachers: class results and marking</summary><ul><li>Every lab sends results through the same Google Form. Copy the results codes column from the responses spreadsheet and paste it into any lab's class results page: codes from other labs are ignored.</li><li><a href="../#teacher">Pondweed Lab: class results</a></li><li><a href="osmosis.html#teacher">Osmosis Lab: class results</a></li><li><a href="mitosis.html#teacher">Mitosis Lab: class results</a></li><li><a href="transpiration.html#teacher">Transpiration Lab: class results</a></li><li><a href="glucose.html#teacher">Blood Glucose Lab: class results</a></li><li><a href="flies.html#teacher">Fruit Fly Genetics Lab: class results</a></li><li>Each class results page shows class means and graphs, auto-marks write-ups against the criteria (unfinished sentence starters earn no marks) and prints one report per student with your feedback.</li></ul></details>
+<footer>All results come from models with random variation. They show realistic patterns, but real organisms are messier.</footer>
+</div></body></html>

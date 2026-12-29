@@ -286,9 +286,29 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 .u34 p,.u34 li{font-size:14px}.u34 ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .u34 .q{align-content:start}
 
+.restitle{font-size:14px;margin:0 0 6px}
+.titlebox{display:grid;gap:8px;margin-bottom:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}
+.titlebox label{display:grid;gap:4px;font-size:13px}
+.titlebox input{font:14px var(--f-body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.titlebox button.small{padding:7px 12px;font-size:13px}
+.titlebox .fb{font-size:13px}
+
+section,[id]{scroll-margin-top:64px}
+
 </style>
 </head>
 <body>
+<style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sitenav .in{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.sitenav .brand{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f-display);color:var(--ink);text-decoration:none;margin-right:auto}
+.sitenav .brand svg{flex:none}
+.sitenav .links{display:flex;gap:4px;flex-wrap:wrap}
+.sitenav .links a{font:600 14px/1 var(--f-body);color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:999px;border:1px solid transparent}
+.sitenav .links a:hover{border-color:var(--line);background:var(--bg)}
+.sitenav .links a[aria-current="page"]{background:var(--leaf);color:#fff}
+.sitenav a:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+@media (max-width:520px){.sitenav .brand span{display:none}.sitenav .links a{padding:8px 10px;font-size:13px}}
+@media print{.sitenav{display:none}}</style><nav class="sitenav" aria-label="Site"><div class="in"><a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--leaf)"/><path d="M7 16c0-5 3.5-8.5 10-9-.4 6.5-4 10-9 10" fill="#fff"/><path d="M7.5 16.5 13 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round"/></svg><span>VCE Biology Labs</span></a><div class="links"><a href="index.html">Home</a><a href="labs.html" aria-current="page">Virtual labs</a><a href="study.html">Study Hub</a></div></div></nav>
 <div id="app"></div>
 <script>
 /* Shared canvas art helpers for the virtual labs. */
@@ -639,6 +659,7 @@ window.LAB = {
   renderTable(el){ const rows = sorted(), cls = SYS[S.iv].classes; if(!rows.length){ el.innerHTML = '<div class="empty">No results yet. Breed a cross and count the offspring.</div>'; return; }
     el.innerHTML = `<table><thead><tr><th class="ivh">Cross</th>${cls.map((c,i)=>`<th style="color:${CC[i]}">${c}</th>`).join('')}<th>Total</th><th>Vials</th></tr></thead><tbody>${rows.map(r => { const s = r.tot.reduce((a,b)=>a+b,0); return `<tr><td style="text-align:left"><b>${shortName(S.iv,r.fem,r.male)}</b><br><span class="hint">${crossName(S.iv,r.fem,r.male)}</span></td>${r.tot.map((n,i)=>`<td>${n}<br><span class="hint">${pct(r.tot,i).toFixed(0)}%</span></td>`).join('')}<td><b>${s}</b></td><td>${r.vials.length}</td></tr>`; }).join('')}</tbody></table>
       <details style="margin-top:8px"><summary class="hint" style="cursor:pointer"><b>Counts for each vial</b></summary>${rows.map(r=>`<p class="hint" style="margin-top:6px"><b>${shortName(S.iv,r.fem,r.male)}:</b> ${r.vials.map((v,j)=>`vial ${j+1} (${v.join(', ')})`).join('; ')}</p>`).join('')}</details>`; },
+  tableTitle: iv => `Number of offspring of each phenotype from each ${({vg:'wing shape',w:'eye colour',di:'body colour and wing shape'})[iv]} cross in Drosophila melanogaster`,
   graphType: () => 'column',
   renderGraph(el){ const rows = sorted(), cls = SYS[S.iv].classes; if(!rows.length){ el.innerHTML = ''; return; }
     el.innerHTML = rows.map(r => `<p class="hint" style="margin:6px 0 0"><b>${shortName(S.iv,r.fem,r.male)}</b></p>` + U().colGraph({ cats: cls.map((c,i) => ({ label: c.replace('-eyed',''), value:r.tot[i], color:CC[i] })), xlabel:'Offspring phenotype', ylabel:'Number of offspring', ymax:Math.max(10,...r.tot), h:260 })).join(''); },
@@ -742,7 +763,7 @@ const LEVELTXT = ['',
   'You decide how many trials to run, choose the right graph, put the method in order and write up under headings.',
   'You work like a scientist: write your own aim, hypothesis, variables, method and write-up, as you would in a SAC.'];
 
-const C = { step:1, iv:L.defaultIV, hyp:null, w:{}, vars:null, mord:null, mok:null, graph:null, dataChecked:false, sent:false, celebrated:false };
+const C = { step:1, iv:L.defaultIV, hyp:null, w:{}, vars:null, mord:null, mok:null, graph:null, lab:{}, dataChecked:false, sent:false, celebrated:false };
 window.Core = { C, LV, css, mean, esc, gauss, poisson, reduced, status, changed, lineGraph, colGraph, place, qHTML, wireQ, goStep, goTo, fmt:(v,d=1)=>(+v).toFixed(d) };
 
 /* ---------------- page skeleton ---------------- */
@@ -750,7 +771,7 @@ const app = $('app');
 app.innerHTML = `
 <div class="wrap" id="labView">
   <header>
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><span class="eyebrow">${L.eyebrow}</span><a class="hub" href="${L.hubLink||'../'}">All virtual labs</a></div>
+    <span class="eyebrow">${L.eyebrow}</span>
     <h1>${L.title}</h1>
     <p>${L.lead}</p>
     <div class="lvl" title="${LEVELTXT[LV]}"><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=6-LV?'on':''}"></i>`).join('')}</span><b>${LEVELS[LV]}</b><span class="hint">${LEVELTXT[LV]}</span></div>
@@ -772,7 +793,7 @@ app.innerHTML = `
     <div class="progress" id="progress" aria-label="Investigation checklist"></div>
     <div class="fair" id="fair" style="margin-top:12px"></div>
     <div id="verdict2" style="margin-top:10px"></div>
-    <div class="results" style="margin-top:12px"><div class="tablewrap" id="tableWrap"></div><div id="graphWrap"></div></div>
+    <div class="results" style="margin-top:12px"><div><div id="tblTitle"></div><div class="tablewrap" id="tableWrap"></div></div><div><div id="grTitle"></div><div id="graphWrap"></div></div></div>
   </section>
   <section class="card" data-step="4" aria-labelledby="rep-h"><h2 id="rep-h">Your lab report</h2><div class="panel" id="tab-rep"></div></section>
   <section class="card" id="sendCard" aria-labelledby="send-h" data-step="5">
@@ -833,7 +854,10 @@ function wireQ(id,q,onRight){ const box = $(id); let done=false;
 
 /* ---------------- graphs ---------------- */
 function niceMax(v){ if(v<=0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))); for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]) if(m*p >= v) return m*p; return 10*p; }
+let AX = null;
+function axo(x, y){ if(!AX) return [x, y]; AX.dx = AX.dx || x; AX.dy = AX.dy || y; return [AX.x || 'x-axis label?', AX.y || 'y-axis label?']; }
 function lineGraph({ series, xdom, xstep, xfmt, xlabel, ylabel, ymax, ymin=0, ystep, legend, w=560, h=340, band }){
+  [xlabel, ylabel] = axo(xlabel, ylabel);
   const m={l:62,r:16,t:legend?34:18,b:54}, pw=w-m.l-m.r, ph=h-m.t-m.b;
   ymax = niceMax(ymax); const ys = ystep || ymax/5;
   const Y = v => m.t + ph - (v-ymin)/(ymax-ymin)*ph, X = v => m.l + (v-xdom[0])/(xdom[1]-xdom[0])*pw;
@@ -852,6 +876,7 @@ function lineGraph({ series, xdom, xstep, xfmt, xlabel, ylabel, ymax, ymin=0, ys
   return s;
 }
 function colGraph({ cats, xlabel, ylabel, ymax, w=560, h=340 }){
+  [xlabel, ylabel] = axo(xlabel, ylabel);
   const m={l:62,r:16,t:18,b:58}, pw=w-m.l-m.r, ph=h-m.t-m.b; ymax = niceMax(ymax);
   const Y = v => m.t + ph - v/ymax*ph, bw = pw/cats.length;
   let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(xlabel)} graph" class="graph" style="width:100%;height:auto;max-width:640px">`;
@@ -882,7 +907,7 @@ let pendingIV = null;
 $('ivYes').onclick = () => { $('ivConfirm').classList.remove('show'); if(pendingIV){ setIV(pendingIV); pendingIV = null; } };
 $('ivNo').onclick = () => { $('ivConfirm').classList.remove('show'); pendingIV = null; };
 function setIV(iv){
-  C.iv = iv; C.hyp = null; C.graph = null; C.dataChecked = false; C.mord = null; C.mok = null; C.vars = null; C.sent = false;
+  C.iv = iv; C.hyp = null; C.graph = null; C.dataChecked = false; C.mord = null; C.mok = null; C.vars = null; C.sent = false; C.lab = {};
   document.querySelectorAll('#ivSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.iv === iv)));
   L.setIV(iv); renderRoles(); buildHyp(); reportBuilt = false; changed(); buildQuiz();
 }
@@ -989,6 +1014,7 @@ function renderVerdict(){
 function renderProgress(){
   const st = L.stats(); const items = st.progress.slice();
   items.unshift([LV>=5?'Aim and hypothesis saved':'Hypothesis written', !!C.hyp]);
+  if(titleWrite() && st.nValues) items.push([axesWrite()?'Titles and axes checked':'Titles checked', !!(C.lab.tok && C.lab.gok)]);
   items.push(['Write-up done', writingDone()]);
   const done = items.filter(i=>i[1]).length;
   $('progress').innerHTML = items.map(([t,d]) => `<span class="chk ${d?'done':''}">${t}</span>`).join('');
@@ -1000,13 +1026,45 @@ function renderFair(){
   if(LV === 4 && !C.dataChecked){ el.innerHTML = st.nValues ? `<div class="row"><button id="chkData">Check my data for problems</button><span class="hint">Scientists check their own data before analysing it.</span></div>` : ''; const b=$('chkData'); if(b) b.onclick = () => { C.dataChecked = true; changed(); }; return; }
   el.innerHTML = !st.nValues ? '' : st.issues.length ? st.issues.map(i => `<div class="flag bad">&#9888; ${i}</div>`).join('') : `<div class="flag good">&#10003; No problems found so far: your controlled variables were kept the same.</div>`;
 }
+/* titles and axis labels: given at levels 1-3, students write titles at level 4, titles and axes at level 5 */
+const STOP = new Set(['the','of','on','and','in','a','an','to','at','for','each','from','with','effect','number','after','type','between','how','does','percentage','time','flies','fly','cells','cell']);
+function words(t){ return String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.replace(/s$/,'')); }
+function overlap(t, ref, not){ const a = new Set(words(t)), n = new Set(words(not)); return words(ref).some(w => !n.has(w) && a.has(w)); }
+function defaultTitle(){ if(L.tableTitle) return L.tableTitle(C.iv); const iv = (L.ivShort ? L.ivShort(C.iv) : L.ivPhrase(C.iv)).replace(/^the /,'').replace(/\s*\(.*$/,''); const dv = L.dvPhrase(C.iv).replace(/\s*\(.*$/,''); return `The effect of ${iv} on ${/^(mitotic|rate|percentage|time)/.test(dv)?'the ':''}${dv}`; }
+function titleCheck(t){ const H = L.hyp(C.iv), ivp = L.ivPhrase(C.iv) + ' ' + (L.ivShort ? L.ivShort(C.iv) : ''), dvp = L.dvPhrase(C.iv);
+  return { iv: H.ivRe.test(t) || overlap(t, ivp, dvp), dv: H.dvRe.test(t) || overlap(t, dvp, ivp), long: String(t||'').trim().split(/\s+/).length >= 5 }; }
+const SYN = { flie:'offspring', fly:'offspring', progeny:'offspring', count:'number', frequency:'number', amount:'number', conc:'concentration' };
+function awords(t){ return String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !['the','and','for','each','from','with','per'].includes(w)).map(w => w.replace(/s$/,'')).map(w => SYN[w] || w); }
+function axisCheck(t, ref, other){ const s = String(t||'').trim(), a = new Set(awords(s)), o = new Set(awords(other)); const distinct = awords(ref).filter(w => !o.has(w));
+  return s.length >= 3 && (distinct.length ? distinct.some(w => a.has(w)) : awords(ref).some(w => a.has(w))) && (!/\(/.test(ref) || /\(|\bin\b/.test(s)); }
+function titleWrite(){ return LV >= 4; }
+function axesWrite(){ return LV >= 5; }
+function titleBlock(kind){
+  const el = $(kind === 't' ? 'tblTitle' : 'grTitle'), lab = kind === 't' ? 'Table 1' : 'Figure 1', key = kind === 't' ? 'tt' : 'gt';
+  if(!titleWrite()){ el.innerHTML = `<p class="restitle"><b>${lab}:</b> ${esc(defaultTitle())}</p>`; return; }
+  const A = C.lab, axes = kind === 'g' && axesWrite();
+  el.innerHTML = `<div class="titlebox"><label><span><b>${lab}:</b> write a title for your ${kind==='t'?'table':'graph'}</span><input type="text" data-k="${key}" value="${esc(A[key]||'')}" placeholder="${kind==='t'?'e.g. The effect of … on …':'Title for your graph'}"></label>
+    ${axes ? `<label><span>x-axis label</span><input type="text" data-k="gx" value="${esc(A.gx||'')}" placeholder="What is on the horizontal axis?"></label><label><span>y-axis label</span><input type="text" data-k="gy" value="${esc(A.gy||'')}" placeholder="What is on the vertical axis? Include units"></label>` : ''}
+    <div class="row"><button class="small" data-chk="${kind}">Check ${axes?'title and axes':'title'}</button><span class="hint">${kind==='t'?'A good title names the independent and dependent variables.':axes?'Label each axis with the variable it shows, and its units if it has any.':'A good title names the independent and dependent variables.'}</span></div><div class="tfb"></div></div>`;
+  el.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { C.lab[i.dataset.k] = i.value; C.lab[kind+'ok'] = null; save();
+    if(i.dataset.k === 'gx' || i.dataset.k === 'gy'){ clearTimeout(titleBlock.tm); titleBlock.tm = setTimeout(drawGraph, 250); } }));
+  el.querySelector('[data-chk]').onclick = () => { const r = titleCheck(A[key]); const rows = [['names the independent variable', r.iv], ['names the dependent variable', r.dv], ['is a full, descriptive title', r.long]];
+    if(axes){ const AX = titleBlock.ax || {}; rows.push(['x-axis label matches what is plotted', axisCheck(A.gx, AX.dx||'', AX.dy||'')], ['y-axis label matches what is plotted' + (/\(/.test(AX.dy||'') ? ', with units' : ''), axisCheck(A.gy, AX.dy||'', AX.dx||'')]); }
+    const ok = rows.every(x => x[1]); A[kind+'ok'] = ok; A[kind+'n'] = (A[kind+'n']||0) + 1; save(); renderProgress();
+    el.querySelector('.tfb').innerHTML = `<div class="fb ${ok?'ok':'bad'}" style="display:grid;gap:4px">${rows.map(([t,g]) => `<span>${g?'&#10003;':'&#10007;'} Your ${t.includes('axis')?'':(kind==='t'?'table title ':'graph title ')}${t}</span>`).join('')}${ok?'<span><b>Clear and complete.</b> YAY</span>':''}${!ok && A[kind+'n'] >= 2 ? `<span class="hint">Example title: ${esc(defaultTitle())}${axes?`. Example axes: ${esc((titleBlock.ax||{}).dx||'')} (x) and ${esc((titleBlock.ax||{}).dy||'')} (y)`:''}.</span>` : ''}</div>`; };
+  if(A[kind+'ok'] != null) el.querySelector('[data-chk]').click(), A[kind+'n']--;
+}
+function drawGraph(){ const gw = $('graphWrap'); AX = axesWrite() ? { x: C.lab.gx, y: C.lab.gy } : null; try { L.renderGraph(gw); } finally { if(AX) titleBlock.ax = AX; AX = null; } }
 function renderResults(){
   const gw = $('graphWrap'), tw = $('tableWrap');
   L.renderTable(tw);
   const st = L.stats();
-  if(LV >= 4 && st.nValues >= 2 && !(C.graph && C.graph.ok)){ graphGate(gw); return; }
-  L.renderGraph(gw);
+  $('tblTitle').hidden = !st.nValues; if(st.nValues && !$('tblTitle').querySelector('input:focus')) titleBlock('t');
+  if(LV >= 4 && st.nValues >= 2 && !(C.graph && C.graph.ok)){ $('grTitle').hidden = true; graphGate(gw); return; }
+  drawGraph();
+  const drawn = !!gw.querySelector('svg'); $('grTitle').hidden = !drawn; if(drawn && !$('grTitle').querySelector('input:focus')) titleBlock('g');
 }
+function titlesText(kind){ const t = kind === 't' ? (titleWrite() ? C.lab.tt : defaultTitle()) : (titleWrite() ? C.lab.gt : defaultTitle()); return `${kind==='t'?'Table 1':'Figure 1'}: ${t && t.trim() ? t.trim() : '(no title yet)'}`; }
 function graphGate(gw){
   const right = L.graphType(C.iv);
   const types = [['line','Line graph','Join the means with lines: shows how the DV changes across a continuous range'],['column','Column graph','Separate bars: compares categories or groups'],['pie','Pie chart','Slices of a whole: shows proportions that add to 100%']];
@@ -1076,7 +1134,7 @@ let reportBuilt = false;
 function ta(id, label, ph, rows, hint){ return `<label class="lab-lbl" for="w-${id}"><b>${label}</b>${hint?` <span class="hint">${hint}</span>`:''}</label><textarea id="w-${id}" data-w="${id}" class="ta" rows="${rows||5}" placeholder="${esc(ph||'')}">${esc(C.w[id]||'')}</textarea>`; }
 function buildReport(){
   const el = $('tab-rep'); const st = L.stats();
-  if(!st.enough){ el.innerHTML = `<div class="empty">Your lab report builds itself as you work. ${L.enoughText || 'Finish at least two values in Step 3'} and it will appear here.</div>`; reportBuilt = false; return; }
+  if(!st.enough){ el.innerHTML = `<div class="empty">Your lab report builds itself as you work. ${(t => t.charAt(0).toUpperCase() + t.slice(1))(L.enoughText || 'finish at least two values in Step 3')} and it will appear here.<div style="margin-top:10px"><button id="toExp">&larr; Back to the experiment</button></div></div>`; $('toExp').onclick = () => goStep(3); reportBuilt = false; return; }
   const iv = C.iv;
   let h = `<div class="report"><div id="doneBanner"></div>`;
   // aim and hypothesis
@@ -1123,7 +1181,7 @@ function buildReport(){
 function refreshReport(){
   if(!reportBuilt){ buildReport(); return; }
   const st = L.stats();
-  const rr = $('repResults'); if(rr) rr.innerHTML = `<div class="tablewrap">${$('tableWrap').innerHTML}</div><div style="max-width:560px">${$('graphWrap').querySelector('svg') ? $('graphWrap').innerHTML : '<p class="hint">Your graph appears here once it has been drawn in Step 3.</p>'}</div>`;
+  const rr = $('repResults'); if(rr) rr.innerHTML = `<p class="restitle"><b>${esc(titlesText('t'))}</b></p><div class="tablewrap">${$('tableWrap').innerHTML}</div><div style="max-width:560px">${$('graphWrap').querySelector('svg') ? `<p class="restitle"><b>${esc(titlesText('g'))}</b></p>` + $('graphWrap').innerHTML : '<p class="hint">Your graph appears here once it has been drawn in Step 3.</p>'}</div>`;
   const ml = $('methodList'); if(ml) ml.innerHTML = L.method(C.iv).map(m=>`<li>${m}</li>`).join('');
   const db = $('doneBanner'); if(db) db.innerHTML = st.complete ? `<div class="done-banner">Experiment complete. ${LV<=3?'Check your report below, then write your discussion and conclusion.':'Now complete each section of your report.'}</div>` : '';
 }
@@ -1177,7 +1235,7 @@ function reportText(){
   if(LV <= 3){ out.push('Independent variable: ' + strip(L.ivPhrase(iv)), 'Dependent variable: ' + strip(L.dvPhrase(iv)), 'Controlled variables: ' + strip(L.cvList(iv).join(', '))); if(L.controlGroup(iv)) out.push('Control: ' + strip(L.controlGroup(iv))); }
   else { out.push('Independent variable: ' + (w.vIV||''), 'Dependent variable: ' + (w.vDV||''), 'Controlled variables: ' + (w.vCV||'')); if(w.vCG) out.push('Control: ' + w.vCG); }
   out.push('', 'Method:'); if(LV <= 4) L.method(iv).forEach((m,i) => out.push(`${i+1}. ${strip(m)}`)); else out.push(w.method||'');
-  out.push('', 'Results:', L.tableTSV(), '');
+  out.push('', 'Results:', titlesText('t'), L.tableTSV(), '', titlesText('g') + (axesWrite() ? ` (x-axis: ${C.lab.gx||'?'}; y-axis: ${C.lab.gy||'?'})` : ''), '');
   if(LV === 4) out.push('Analysis:', w.an||'', '', 'Explanation:', w.ex||'', '', 'Evaluation:', w.ev||'');
   else out.push('Discussion:', (w.cc||'').trim() || '(not written yet)');
   out.push('', 'Conclusion:', (w.co||'').trim() || '(not written yet)');
@@ -1237,7 +1295,8 @@ function resultsCode(name){
   if(LV >= 3) o.vk = varsOK() ? 1 : 0;
   if(LV === 4) o.mk = C.mok === true || C.mok === 'fixed' ? 1 : 0;
   if(LV >= 4){ o.vI = cut(w.vIV,80); o.vD = cut(w.vDV,100); o.vC = cut(w.vCV,250); }
-  if(LV >= 5){ o.am = cut(w.aim,200); o.me = cut(w.method,800); o.mk = methodOK(w.method) ? 1 : 0; }
+  if(LV >= 4){ o.tt = cut(C.lab.tt,120); o.gt = cut(C.lab.gt,120); o.tk = C.lab.tok && C.lab.gok ? 1 : 0; }
+  if(LV >= 5){ o.gx = cut(C.lab.gx,60); o.gy = cut(C.lab.gy,60); o.am = cut(w.aim,200); o.me = cut(w.method,800); o.mk = methodOK(w.method) ? 1 : 0; }
   return L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
 function parseCodes(text){
@@ -1398,7 +1457,7 @@ function reportPage(s){
   <h2>Hypothesis</h2><p>${s.hy ? esc(s.hy) : 'Not recorded.'}</p>
   <h2>Variables</h2><p>${vars}</p>
   <h2>Method</h2>${method}
-  <h2>Results</h2>${L.reportResults(s)}
+  <h2>Results</h2>${lv>=4 ? `<p><b>Table title:</b> ${esc(s.tt||'Not written.')} · <b>Graph title:</b> ${esc(s.gt||'Not written.')}${lv>=5?` · <b>Axes:</b> ${esc(s.gx||'?')} (x), ${esc(s.gy||'?')} (y)`:''} <i>(${s.tk?'checked in the lab':'not checked in the lab'})</i></p>` : ''}${L.reportResults(s)}
   ${s.i && s.i.length ? `<p class="flag"><b>Fair test problems recorded:</b> ${s.i.map(esc).join('; ')}.</p>` : ''}
   <h2>Discussion</h2><p class="ans">${s.cc ? esc(s.cc).replace(/\n/g,'<br>') : 'Not written.'}</p>
   <h2>Conclusion</h2><p class="ans">${s.co ? esc(s.co) : 'Not written.'}</p>
