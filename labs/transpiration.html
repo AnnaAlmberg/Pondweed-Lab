@@ -298,7 +298,30 @@ section,[id]{scroll-margin-top:64px}
 </style>
 </head>
 <body>
-<style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+<script>
+window.TGate = (function(){
+  const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
+  let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
+  async function hash(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vlab:' + t.trim().toLowerCase())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  function ask(onOk, onCancel){
+    if(document.getElementById('tgate')) return;
+    const d = document.createElement('div'); d.id = 'tgate';
+    d.innerHTML = '<div class="tg-box" role="dialog" aria-modal="true" aria-labelledby="tg-h"><h2 id="tg-h">Teacher area</h2><p>This part of the site is for teachers. Enter the teacher passcode to continue.</p><form><input type="password" autocomplete="off" aria-label="Teacher passcode" placeholder="Passcode"><p class="tg-err" role="alert"></p><div class="tg-row"><button type="button" class="tg-no">Back to the lab</button><button type="submit" class="tg-yes">Open</button></div></form></div>';
+    document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
+    d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
+    d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); } catch(err){} d.remove(); onOk && onOk(); }
+      else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
+  }
+  return { ok: () => ok, ask };
+})();
+</script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
+#tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#tgate h2{font:700 20px var(--f-display);margin:0}#tgate p{margin:0;color:var(--muted);font-size:14px}
+#tgate input{width:100%;font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+#tgate .tg-err{color:var(--warn);min-height:1.2em;margin-top:6px}#tgate .tg-row{display:flex;gap:8px;justify-content:flex-end}
+#tgate button{font:600 14px var(--f-body);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#tgate .tg-yes{background:var(--leaf);border-color:var(--leaf);color:#fff}</style><style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .sitenav .in{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .sitenav .brand{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f-display);color:var(--ink);text-decoration:none;margin-right:auto}
 .sitenav .brand svg{flex:none}
@@ -377,38 +400,42 @@ const dark = () => U().css('--panel').toLowerCase() !== '#ffffff';
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 // leaf placements: node height above the pot, side, petiole length, leaf radius, tilt
 const LEAVES = [[40,-1,62,34,-0.5],[62,1,66,35,0.45],[96,-1,58,32,-0.35],[124,1,56,31,0.4],[156,-1,52,29,-0.3],[182,1,50,28,0.35],[210,-1,44,26,-0.2],[232,1,42,25,0.25],[252,-1,36,22,-0.15],[268,1,32,20,0.1]];
-function leafShape(R){ ctx.beginPath(); const N = 96;
-  for(let i=0;i<=N;i++){ const a = -Math.PI/2 + i/N*Math.PI*2; let r = R*(0.9 + 0.1*Math.abs(Math.cos(6.5*(a+Math.PI/2))));
-    const d = Math.atan2(Math.sin(a - Math.PI/2), Math.cos(a - Math.PI/2)); r *= 1 - 0.5*Math.exp(-Math.pow(d/0.2, 2));
-    const x = r*Math.cos(a), y = r*Math.sin(a); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); }
+// a simple dicot leaf: base at (0,0), tip at (0,-L), slightly toothed margin
+function leafPath(L, w, k){ ctx.beginPath(); const N = 40, pts = [];
+  for(let i=0;i<=N;i++){ const t = i/N, y = -L*t; let x = w*Math.pow(Math.sin(Math.PI*Math.pow(t,0.85)),1.05)*(1 - 0.18*t);
+    if(i>2 && i<N-1) x *= 1 + 0.035*Math.sin(i*2.6 + k); pts.push([x, y]); }
+  ctx.moveTo(0, 0); pts.forEach(([x,y]) => ctx.lineTo(x, y)); for(let i=pts.length-1;i>=0;i--) ctx.lineTo(-pts[i][0]*0.96, pts[i][1]); ctx.closePath(); }
 function drawLeaf(R, D, k){
-  const att = R*0.5;
-  ctx.save(); ctx.scale(1, 0.86);
-  ctx.save(); ctx.translate(3, 5); leafShape(R); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill(); ctx.restore();
-  leafShape(R); const g = ctx.createLinearGradient(0, -R, 0, R); g.addColorStop(0, D?'#5DAA4B':'#7CC55F'); g.addColorStop(0.55, D?'#3C7E33':'#4E9A3E'); g.addColorStop(1, D?'#2A5E25':'#3A7A31'); ctx.fillStyle = g; ctx.fill();
-  ctx.save(); leafShape(R); ctx.clip();
-  ctx.strokeStyle = 'rgba(95,55,25,.30)'; ctx.lineWidth = R*0.16; ctx.beginPath(); ctx.arc(0, att*0.55, R*0.62, Math.PI*1.08, Math.PI*1.92 + Math.PI*0.95); ctx.stroke();
-  const hl = ctx.createRadialGradient(-R*0.35, -R*0.45, 1, -R*0.2, -R*0.3, R*0.9); hl.addColorStop(0, 'rgba(255,255,255,.28)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hl; ctx.fillRect(-R, -R, 2*R, 2*R);
-  ctx.strokeStyle = D?'rgba(200,235,180,.35)':'rgba(225,245,205,.75)'; ctx.lineWidth = 1.1;
-  for(let v=0; v<9; v++){ const a = -Math.PI/2 + (v-4)*0.38 + Math.PI; const ex = Math.cos(a+Math.PI)*R*0.95, ey = Math.sin(a+Math.PI)*R*0.95; ctx.beginPath(); ctx.moveTo(0, att); ctx.quadraticCurveTo(ex*0.5 + (v-4)*1.5, att + (ey-att)*0.45, ex, ey); ctx.stroke(); }
+  const L = R*2.15, w = R*0.82;
+  ctx.save(); ctx.translate(2.5, 4); leafPath(L, w, k); ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fill(); ctx.restore();
+  leafPath(L, w, k); const g = ctx.createLinearGradient(-w, 0, w, 0);
+  g.addColorStop(0, D?'#2F6A2A':'#3F8A36'); g.addColorStop(0.48, D?'#4C8E3E':'#64AE4E'); g.addColorStop(0.52, D?'#3A7A33':'#4E9A40'); g.addColorStop(1, D?'#2A5E25':'#3A7A31'); ctx.fillStyle = g; ctx.fill();
+  ctx.save(); leafPath(L, w, k); ctx.clip();
+  const hl = ctx.createRadialGradient(-w*0.3, -L*0.62, 1, -w*0.2, -L*0.55, L*0.55); hl.addColorStop(0, 'rgba(255,255,255,.30)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hl; ctx.fillRect(-w, -L, 2*w, L);
+  ctx.strokeStyle = D?'rgba(190,230,170,.35)':'rgba(220,245,200,.8)'; ctx.lineCap = 'round';
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(w*0.04, -L*0.5, 0, -L*0.97); ctx.stroke();
+  ctx.lineWidth = 0.9; for(let v=1; v<=6; v++){ const t = v/7.2, y = -L*t; for(const sd of [-1,1]){ const ex = sd*w*0.95*Math.sin(Math.PI*Math.pow(t+0.08,0.85)); ctx.beginPath(); ctx.moveTo(0, y); ctx.quadraticCurveTo(ex*0.5, y - L*0.06, ex, y - L*0.13); ctx.stroke(); } }
   ctx.restore();
-  leafShape(R); ctx.strokeStyle = D?'rgba(20,50,18,.8)':'rgba(40,80,30,.7)'; ctx.lineWidth = 1.1; ctx.stroke();
-  ctx.restore(); }
+  leafPath(L, w, k); ctx.strokeStyle = D?'rgba(20,50,18,.85)':'rgba(36,74,28,.75)'; ctx.lineWidth = 1; ctx.stroke();
+}
 function drawShoot(bx, by){
   const D = dark(); const sw = Math.sin(view.sway)*(1.2 + S.wind*3);
-  const top = by - 250; const stemX = t => bx + Math.sin(t*2.2)*5 + sw*0.25*t;
-  // stem
+  const top = by - 250; const stemX = t => bx + Math.sin(t*2.2)*4 + sw*0.25*t;
   ctx.save(); ctx.lineCap = 'round';
-  ctx.strokeStyle = D?'#3D6A2A':'#4F7E36'; ctx.lineWidth = 9; ctx.beginPath(); for(let i=0;i<=30;i++){ const t = i/30, x = stemX(t), y = by - t*(by-top); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); } ctx.stroke();
-  ctx.strokeStyle = D?'rgba(160,210,130,.35)':'rgba(190,230,160,.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(let i=0;i<=30;i++){ const t = i/30, x = stemX(t)-2.5, y = by - t*(by-top); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); } ctx.stroke();
+  // tapering stem
+  for(let i=0;i<30;i++){ const t0 = i/30, t1 = (i+1)/30; ctx.strokeStyle = D?'#3D6A2A':'#4C7D34'; ctx.lineWidth = 10 - 5.5*t0; ctx.beginPath(); ctx.moveTo(stemX(t0), by - t0*(by-top)); ctx.lineTo(stemX(t1), by - t1*(by-top)); ctx.stroke(); }
+  ctx.strokeStyle = D?'rgba(160,210,130,.30)':'rgba(200,236,170,.75)'; ctx.lineWidth = 2; ctx.beginPath(); for(let i=0;i<=30;i++){ const t = i/30, x = stemX(t) - (3 - 1.6*t), y = by - t*(by-top); i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); } ctx.stroke();
   // leaves from the bottom up; fewer leaves removes the lowest
-  const n = S.leaves, list = Array.from({length:n}, (_,i) => { const f = n===1 ? 0 : i/(n-1), side = i%2 ? 1 : -1; return [36 + f*232, side, 64 - f*30, 35 - f*13, side*0.35]; });
-  list.forEach(([h, side, pl, R, tilt], i) => {
-    const hh = h*0.86, t = hh/250, nx = stemX(t), ny = by - hh; const ang = side*(0.95 - t*0.35) - Math.PI/2 + tilt*0.2 + sw*0.012*(1+i%3);
-    const ex = nx + Math.cos(ang)*pl, ey = ny + Math.sin(ang)*pl*0.75;
-    ctx.strokeStyle = D?'#4F7E36':'#5F9442'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.quadraticCurveTo(nx + Math.cos(ang)*pl*0.5, ny - 16, ex, ey); ctx.stroke();
-    ctx.fillStyle = D?'#6E9A4E':'#86B55E'; ctx.beginPath(); ctx.ellipse(nx, ny, 5, 3.5, 0, 0, Math.PI*2); ctx.fill();
-    ctx.save(); ctx.translate(ex, ey); ctx.rotate(side*(0.6 - t*0.3) + sw*0.015); ctx.translate(0, -R*0.5*0.86); drawLeaf(R, D, i); ctx.restore(); });
+  const n = S.leaves, list = Array.from({length:n}, (_,i) => { const f = n===1 ? 0 : i/(n-1), side = i%2 ? 1 : -1; return [36 + f*232, side, 46 - f*22, 33 - f*12]; });
+  list.forEach(([h, side, pl, R], i) => {
+    const hh = h*0.86, t = hh/250, nx = stemX(t), ny = by - hh; const ang = side*(1.05 - t*0.4) - Math.PI/2 + sw*0.012*(1+i%3);
+    const ex = nx + Math.cos(ang)*pl, ey = ny + Math.sin(ang)*pl*0.8;
+    ctx.strokeStyle = D?'#4F7E36':'#5A8E3E'; ctx.lineWidth = 2.8 - t; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.quadraticCurveTo(nx + Math.cos(ang)*pl*0.5, ny + Math.sin(ang)*pl*0.5 - 8, ex, ey); ctx.stroke();
+    ctx.fillStyle = D?'#5E8A44':'#6E9E4C'; ctx.beginPath(); ctx.ellipse(nx, ny, 5.5 - 2*t, 3.5, 0, 0, Math.PI*2); ctx.fill();
+    const droop = side*(0.55 + (1-t)*0.35);
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang + Math.PI/2 + droop + sw*0.015); drawLeaf(R, D, i); ctx.restore(); });
+  // growing tip
+  const tx = stemX(1), ty = top; ctx.save(); ctx.translate(tx, ty); for(const sd of [-1,1]){ ctx.save(); ctx.rotate(sd*0.35); drawLeaf(9, D, 9+sd); ctx.restore(); } ctx.restore();
   ctx.restore();
 }
 function drawFan(x, y){ const D = dark(); ctx.save();
@@ -428,24 +455,43 @@ function drawFan(x, y){ const D = dark(); ctx.save();
   ctx.restore();
   if(S.wind > 0){ ctx.save(); ctx.lineCap = 'round'; for(let i=0;i<S.wind+2;i++){ const yy = y - 36 + i*16, off = (view.t*45*S.wind + i*41) % 110, a = Math.max(0, 1 - off/110); ctx.strokeStyle = `rgba(37,99,201,${0.45*a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x+58+off, yy); ctx.quadraticCurveTo(x+78+off, yy-5, x+98+off, yy); ctx.stroke(); } ctx.restore(); }
 }
+const PORES = [[-50,-40,0.35],[40,-55,-0.2],[0,10,0.15],[-60,50,-0.3],[55,45,0.25]];
+let epiCache = null;
+function epidermis(R, D){ const key = R + (D?'d':'l'); if(epiCache && epiCache.key === key) return epiCache.c;
+  const c = document.createElement('canvas'), sc = 2; c.width = c.height = (R*2)*sc; const g = c.getContext('2d'); g.scale(sc, sc);
+  g.fillStyle = D?'#C9D8BE':'#EEF5E6'; g.fillRect(0, 0, R*2, R*2);
+  const rnd = ART.rng(11); const cells = [];
+  for(let gx=-4; gx<=4; gx++) for(let gy=-4; gy<=4; gy++) cells.push([R + gx*46 + (gy%2)*23 + (rnd()-0.5)*10, R + gy*38 + (rnd()-0.5)*8, rnd()]);
+  cells.forEach(([x0,y0,v]) => { g.beginPath(); for(let i=0;i<=40;i++){ const a = i/40*Math.PI*2, r = 22 + 4.5*Math.sin(5*a + v*6) + 2*Math.sin(9*a + v*3); const x = x0 + r*1.05*Math.cos(a), y = y0 + r*0.86*Math.sin(a); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath();
+    g.fillStyle = `rgba(${D?'170,195,160':'225,238,214'},${0.5 + v*0.5})`; g.fill(); g.strokeStyle = D?'rgba(70,95,60,.9)':'rgba(120,150,100,.75)'; g.lineWidth = 1.6; g.stroke(); g.strokeStyle = D?'rgba(220,235,210,.25)':'rgba(255,255,255,.7)'; g.lineWidth = 0.6; g.stroke();
+    if(v > 0.55){ g.beginPath(); g.ellipse(x0 + 6*(v-0.5), y0 - 3, 4, 3, 0, 0, Math.PI*2); g.fillStyle = D?'rgba(110,130,100,.5)':'rgba(170,185,160,.55)'; g.fill(); } });
+  epiCache = { key, c }; return c; }
+function drawGuardPair(open, D, k){
+  const ow = 10 + 3.5*open, oh = 20, pw = Math.max(0.5, 4.2*open), ph = 9 + 6*open;
+  ctx.beginPath(); ctx.ellipse(0, 0, ow + 6, oh + 5, 0, 0, Math.PI*2); ctx.fillStyle = D?'rgba(200,215,190,.9)':'rgba(240,246,234,.95)'; ctx.fill(); ctx.strokeStyle = D?'rgba(70,95,60,.8)':'rgba(120,150,100,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, ow, oh, 0, 0, Math.PI*2); const g = ctx.createRadialGradient(-4, -6, 2, 0, 0, oh); g.addColorStop(0, D?'#7DBE62':'#A6DD86'); g.addColorStop(1, D?'#3B7A32':'#5DA34A'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = D?'#24501E':'#2F6427'; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.strokeStyle = D?'#24501E':'#2F6427'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, -oh); ctx.lineTo(0, -ph); ctx.moveTo(0, ph); ctx.lineTo(0, oh); ctx.stroke();
+  for(const sd of [-1,1]){ for(let c=0;c<6;c++){ const a = -1.25 + c*0.5, rx = (pw + ow)/2 + 0.5, x = sd*rx*Math.max(0.55, Math.cos(a)), y = oh*0.72*Math.sin(a); ctx.beginPath(); ctx.ellipse(x, y, 1.6, 2.2, 0, 0, Math.PI*2); ctx.fillStyle = D?'#2E6A2A':'#2E7D32'; ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(sd*(pw + (ow-pw)*0.55), 1, 1.8, 2.6, 0, 0, Math.PI*2); ctx.fillStyle = D?'rgba(160,175,150,.75)':'rgba(150,170,140,.7)'; ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(0, 0, pw + 1.6, ph + 1, 0, 0, Math.PI*2); ctx.fillStyle = D?'#C7E6B5':'#E4F5D7'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 0, pw, ph, 0, 0, Math.PI*2); ctx.fillStyle = '#18241F'; ctx.fill();
+}
 function drawStomata(cx, cy, R){
   const D = dark(), m = model(S); ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R+8, 0, Math.PI*2); ctx.fillStyle = '#0B0F0D'; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.clip();
-  ctx.fillStyle = '#E9F3DD'; ctx.fillRect(cx-R, cy-R, R*2, R*2);
-  ctx.strokeStyle = 'rgba(90,120,70,.55)'; ctx.lineWidth = 1.5;
-  for(let gx=-3; gx<=3; gx++) for(let gy=-3; gy<=3; gy++){ const x0 = cx + gx*44 + (gy%2)*22, y0 = cy + gy*36; ctx.beginPath(); for(let i=0;i<=24;i++){ const a = i/24*Math.PI*2, r = 22 + 4*Math.sin(5*a + gx + gy); i ? ctx.lineTo(x0+r*Math.cos(a), y0+r*0.82*Math.sin(a)) : ctx.moveTo(x0+r*Math.cos(a), y0+r*0.82*Math.sin(a)); } ctx.stroke(); }
+  ctx.drawImage(epidermis(R, D), cx - R, cy - R, R*2, R*2);
   const open = Math.max(0.05, Math.min(1, (m.gs-0.04)/0.9));
-  const pores = [[-50,-40],[40,-55],[0,10],[-60,50],[55,45]];
-  pores.forEach(([dx,dy], i) => { const x = cx+dx, y = cy+dy;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(0.3*(i%2?1:-1));
-    for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(s*(6+5*open), 0, 9, 17, 0, 0, Math.PI*2); const g = ctx.createRadialGradient(s*8,-4,2,s*8,0,16); g.addColorStop(0,'#9AD97C'); g.addColorStop(1,'#3E8A35'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#2C5E24'; ctx.lineWidth = 1.2; ctx.stroke();
-      for(let k=0;k<4;k++){ ctx.beginPath(); ctx.arc(s*(7+5*open), -9+k*6, 2, 0, Math.PI*2); ctx.fillStyle = '#2E7D32'; ctx.fill(); } }
-    ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.6, 4.5*open), 11*Math.max(0.3,open), 0, 0, Math.PI*2); ctx.fillStyle = '#20302A'; ctx.fill(); ctx.restore(); });
-  // water vapour
-  view.vap.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI*2); ctx.fillStyle = `rgba(37,99,201,${Math.max(0,p.life)})`; ctx.fill(); });
+  PORES.forEach(([dx,dy,rot], i) => { ctx.save(); ctx.translate(cx+dx, cy+dy); ctx.rotate(rot); drawGuardPair(open, D, i); ctx.restore(); });
+  // water vapour diffusing out of the pores
+  view.vap.forEach(p => { const a = Math.max(0, p.life), r = 3 + (1-a)*7; const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); g.addColorStop(0, `rgba(${D?'150,190,240':'60,120,210'},${0.55*a})`); g.addColorStop(1, 'rgba(60,120,210,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill(); });
+  const vg = ctx.createRadialGradient(cx, cy, R*0.75, cx, cy, R); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = vg; ctx.fillRect(cx-R, cy-R, 2*R, 2*R);
   ctx.restore();
   ctx.fillStyle = D?'#E6EFEA':'#16231E'; ctx.font = '600 12px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Lower leaf surface · ×400', cx, cy-R-14);
-  ctx.font = '500 11px Inter, system-ui'; ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.fillText(`stomata ${open > 0.6 ? 'open' : open > 0.25 ? 'partly open' : 'closed'} · blue dots: water vapour`, cx, cy+R+20);
+  ctx.font = '500 11px Inter, system-ui'; ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.fillText(open > 0.25 ? `Stomata ${open > 0.6 ? 'open' : 'partly open'} · blue haze: water vapour diffusing out` : 'Stomata closed · very little water vapour can escape', cx, cy+R+20);
+  ctx.font = '500 10px Inter, system-ui'; ctx.textAlign = 'right'; const lx = cx - R - 16; ctx.strokeStyle = D?'#9AAEA5':'#5B6B64'; ctx.lineWidth = 1;
+  ctx.fillText('guard cells', lx, cy + 44); ctx.fillText('(with chloroplasts)', lx, cy + 57); ctx.beginPath(); ctx.moveTo(lx + 4, cy + 48); ctx.lineTo(cx - 74, cy + 50); ctx.stroke();
+  ctx.fillText('stoma (pore)', lx, cy - 36); ctx.beginPath(); ctx.moveTo(lx + 4, cy - 39); ctx.lineTo(cx - 52, cy - 40); ctx.stroke();
+  ctx.fillText('epidermal cells', lx, cy - 92); ctx.beginPath(); ctx.moveTo(lx + 4, cy - 95); ctx.lineTo(cx - 70, cy - 88); ctx.stroke();
 }
 function drawScene(){
   const D = dark(); ctx.clearRect(0,0,W,H);
@@ -481,12 +527,12 @@ function drawScene(){
   tube(13, D?'rgba(160,200,215,.75)':'rgba(120,160,175,.85)'); tube(10, D?'rgba(45,85,100,.95)':'rgba(214,238,248,1)'); tube(4, D?'rgba(70,140,175,.9)':'rgba(140,195,225,.95)');
   ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(276, SY-3.5); ctx.lineTo(SX1+18, SY-3.5); ctx.stroke();
   // reservoir syringe and tap
-  ART.glass(ctx, 318, 344, 30, 86, 5, D, '150,200,225'); ctx.fillStyle = D?'rgba(70,140,175,.55)':'rgba(140,195,225,.6)'; ART.rr(ctx, 320, 372, 26, 56, 4); ctx.fill();
-  ctx.fillStyle = D?'#C9D3CE':'#2F3B36'; for(let k=0;k<6;k++) ctx.fillRect(320, 352+k*12, 8, 1);
-  ctx.fillStyle = ART.metal(ctx, 312, 0, 354, 0, D); ART.rr(ctx, 312, 334, 42, 8, 3); ctx.fill(); ctx.fillRect(330, 316, 6, 20);
-  ctx.strokeStyle = D?'rgba(160,200,215,.75)':'rgba(120,160,175,.85)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(333, 430); ctx.lineTo(333, SY); ctx.stroke(); ctx.strokeStyle = D?'rgba(70,140,175,.9)':'rgba(140,195,225,.95)'; ctx.lineWidth = 3.5; ctx.stroke();
-  ctx.fillStyle = '#C62828'; ART.rr(ctx, 324, 437, 18, 7, 2); ctx.fill(); ctx.fillStyle = '#E57373'; ctx.fillRect(326, 438, 14, 2);
-  ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.font = '500 10px Inter, system-ui'; ctx.textAlign='left'; ctx.fillText('reservoir', 358, 372);
+  ART.glass(ctx, 378, 344, 30, 86, 5, D, '150,200,225'); ctx.fillStyle = D?'rgba(70,140,175,.55)':'rgba(140,195,225,.6)'; ART.rr(ctx, 380, 372, 26, 56, 4); ctx.fill();
+  ctx.fillStyle = D?'#C9D3CE':'#2F3B36'; for(let k=0;k<6;k++) ctx.fillRect(380, 352+k*12, 8, 1);
+  ctx.fillStyle = ART.metal(ctx, 372, 0, 414, 0, D); ART.rr(ctx, 372, 334, 42, 8, 3); ctx.fill(); ctx.fillRect(390, 316, 6, 20);
+  ctx.strokeStyle = D?'rgba(160,200,215,.75)':'rgba(120,160,175,.85)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(393, 430); ctx.lineTo(393, SY); ctx.stroke(); ctx.strokeStyle = D?'rgba(70,140,175,.9)':'rgba(140,195,225,.95)'; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.fillStyle = '#C62828'; ART.rr(ctx, 384, 437, 18, 7, 2); ctx.fill(); ctx.fillStyle = '#E57373'; ctx.fillRect(386, 438, 14, 2);
+  ctx.fillStyle = D?'#9AAEA5':'#5B6B64'; ctx.font = '500 10px Inter, system-ui'; ctx.textAlign='center'; ctx.fillText('reservoir', 393, 308);
   // bubble
   const bx = SX0 + view.bubble*PXMM; const bub = ctx.createLinearGradient(0, SY-4, 0, SY+4); bub.addColorStop(0, '#FFFFFF'); bub.addColorStop(1, '#D7E3EA'); ctx.fillStyle = bub; ctx.strokeStyle = '#4A5A63'; ctx.lineWidth = 1; ART.rr(ctx, bx-7, SY-3.5, 14, 7, 3.5); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#C2600F'; ctx.beginPath(); ctx.moveTo(bx, SY-8); ctx.lineTo(bx-5, SY-16); ctx.lineTo(bx+5, SY-16); ctx.fill();
@@ -502,7 +548,7 @@ let job = null, last = 0;
 function loop(now){ const dt = Math.min(0.05, (now-(last||now))/1000); last = now; view.t += dt; view.fan += dt*S.wind*9; view.sway += dt*(1.5+S.wind*2.5);
   // vapour particles
   const m = model(S), open = Math.max(0.05, Math.min(1,(m.gs-0.04)/0.9)); const rate = m.rate;
-  if(Math.random() < dt*rate*3.2){ const pores = [[-50,-40],[40,-55],[0,10],[-60,50],[55,45]]; const [dx,dy] = pores[Math.floor(Math.random()*5)]; view.vap.push({ x:700+dx, y:190+dy, vx:(S.wind*14 + (Math.random()-0.5)*10), vy:(Math.random()-0.5)*14-4, life:1 }); }
+  if(Math.random() < dt*rate*3.2){ const [dx,dy] = PORES[Math.floor(Math.random()*5)]; view.vap.push({ x:700+dx, y:190+dy, vx:(S.wind*14 + (Math.random()-0.5)*10), vy:(Math.random()-0.5)*14-4, life:1 }); }
   view.vap.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt*(0.35 + S.wind*0.12 + (100-S.hum)/220); }); view.vap = view.vap.filter(p => p.life > 0);
   if(job) stepJob(dt); drawScene(); requestAnimationFrame(loop); }
 function stepJob(dt){
@@ -1370,7 +1416,7 @@ function wireZoom(){ document.querySelectorAll('.photos figure, .figrow figure')
   f.addEventListener('click', open); f.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); open(); } }); }); }
 
 /* ---------------- teacher view ---------------- */
-function route(){ const t = location.hash === '#teacher'; $('nextbar').hidden = t; $('teacherView').hidden = !t; $('labView').hidden = t;
+function route(){ const want = location.hash === '#teacher', t = want && (!window.TGate || TGate.ok()); if(want && !t) TGate.ask(route, () => { history.replaceState(null, '', location.pathname + location.search); route(); }); $('nextbar').hidden = t; $('teacherView').hidden = !t; $('labView').hidden = t;
   if(t){ window.scrollTo(0,0); try { const c = localStorage.getItem(KEY+'codes'); if(c && !$('codes').value){ $('codes').value = c; renderClass(); } } catch(e){} } }
 window.addEventListener('hashchange', route);
 function renderClass(){

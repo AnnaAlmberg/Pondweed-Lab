@@ -118,7 +118,32 @@ blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--leaf);backg
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
 .foot a{color:var(--leaf)}
 
-</style></head><body><style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tries{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+
+</style></head><body><script>
+window.TGate = (function(){
+  const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
+  let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
+  async function hash(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vlab:' + t.trim().toLowerCase())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  function ask(onOk, onCancel){
+    if(document.getElementById('tgate')) return;
+    const d = document.createElement('div'); d.id = 'tgate';
+    d.innerHTML = '<div class="tg-box" role="dialog" aria-modal="true" aria-labelledby="tg-h"><h2 id="tg-h">Teacher area</h2><p>This part of the site is for teachers. Enter the teacher passcode to continue.</p><form><input type="password" autocomplete="off" aria-label="Teacher passcode" placeholder="Passcode"><p class="tg-err" role="alert"></p><div class="tg-row"><button type="button" class="tg-no">Back to the lab</button><button type="submit" class="tg-yes">Open</button></div></form></div>';
+    document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
+    d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
+    d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); } catch(err){} d.remove(); onOk && onOk(); }
+      else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
+  }
+  return { ok: () => ok, ask };
+})();
+</script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
+#tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#tgate h2{font:700 20px var(--f-display);margin:0}#tgate p{margin:0;color:var(--muted);font-size:14px}
+#tgate input{width:100%;font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+#tgate .tg-err{color:var(--warn);min-height:1.2em;margin-top:6px}#tgate .tg-row{display:flex;gap:8px;justify-content:flex-end}
+#tgate button{font:600 14px var(--f-body);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#tgate .tg-yes{background:var(--leaf);border-color:var(--leaf);color:#fff}</style><style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .sitenav .in{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
 .sitenav .brand{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f-display);color:var(--ink);text-decoration:none;margin-right:auto}
 .sitenav .brand svg{flex:none}
@@ -282,7 +307,7 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIER = { core:['Homework','Core practice for everyone: about 15 minutes','core'], ext:['Extension','For students aiming for the top: data, explanation and evaluation','ext'], u34:['Year 12 preview','Units 3 and 4 content, to get ahead','u34'] };
 const KEY = 'vl-study';
-const TEACHER = location.hash === '#teacher';
+let TEACHER = location.hash === '#teacher' && (!window.TGate || TGate.ok());
 let ST = {}; try { ST = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} };
 let filter = 'all';
@@ -338,29 +363,48 @@ function fb(el, ok, html){ el.innerHTML = `<div class="fb ${ok===true?'ok':ok===
 function buildItem(set, it, i){
   const li = $(`it-${set.id}-${i}`), prev = (ST[set.id]||{})[i], seed = hash(set.id + i);
   const head = `<p class="stem">${it.q}</p>`;
+  const pend = (extra) => { ST[set.id] = ST[set.id] || {}; ST[set.id][i] = { s:null, ...extra }; save(); };
+  const tryAgain = (msg) => `<b>Not quite.</b> ${msg} <span class="tries">One more try before the answer is shown.</span>`;
   if(it.t === 'mcq'){
     const order = shuffle(it.opts.map((_,j)=>j), seed);
     li.innerHTML = head + `<div class="opts">${order.map((j,k)=>`<button data-j="${j}">${String.fromCharCode(65+k)}. ${it.opts[j]}</button>`).join('')}</div><div class="res"></div>`;
-    const show = (j) => { li.querySelectorAll('.opts button').forEach(b => { b.disabled = true; const v = +b.dataset.j; if(v === it.a) b.classList.add('right'); else if(v === j) b.classList.add('wrong'); }); fb(li.querySelector('.res'), j === it.a, `<b>${j===it.a?'Correct.':'Not quite.'}</b> ${it.why}`); };
-    li.querySelectorAll('.opts button').forEach(b => b.onclick = () => { const j = +b.dataset.j; record(set, i, j === it.a ? 1 : 0, { j }); show(j); });
-    if(prev) show(prev.j);
+    const btns = [...li.querySelectorAll('.opts button')];
+    const final = (j, n) => { btns.forEach(b => { b.disabled = true; const v = +b.dataset.j; if(v === it.a) b.classList.add('right'); else if(v === j || (prevW||[]).includes(v)) b.classList.add('wrong'); });
+      fb(li.querySelector('.res'), j === it.a, `<b>${j===it.a ? (n > 1 ? 'Correct on your second try.' : 'Correct.') : 'Not quite.'}</b> ${it.why}`); };
+    let prevW = prev && prev.w ? prev.w.slice() : [];
+    const firstMiss = (j) => { const b = btns.find(x => +x.dataset.j === j); b.disabled = true; b.classList.add('wrong'); fb(li.querySelector('.res'), false, tryAgain('Think about it again and choose another answer.')); };
+    btns.forEach(b => b.onclick = () => { const j = +b.dataset.j, n = prevW.length + 1;
+      if(j === it.a){ record(set, i, n === 1 ? 1 : 0.5, { j, w:prevW, n }); final(j, n); }
+      else if(n === 1){ prevW = [j]; pend({ w:prevW, n:1 }); firstMiss(j); }
+      else { prevW.push(j); record(set, i, 0, { j, w:prevW, n }); final(j, n); } });
+    if(prev){ if(prev.s != null) final(prev.j, prev.n || 1); else if(prevW.length) firstMiss(prevW[0]); }
   }
   if(it.t === 'num'){
-    li.innerHTML = head + `<div class="row"><input class="numin" type="text" inputmode="decimal" aria-label="Your answer" value="${prev ? esc(prev.v) : ''}"><span class="unit">${it.unit||''}</span><button class="primary">Check</button></div><div class="res"></div>`;
+    li.innerHTML = head + `<div class="row"><input class="numin" type="text" inputmode="decimal" aria-label="Your answer" value="${prev && prev.v != null ? esc(prev.v) : ''}"><span class="unit">${it.unit||''}</span><button class="primary">Check</button></div><div class="res"></div>`;
     const inp = li.querySelector('input'), go = li.querySelector('button');
-    const check = (rec) => { const v = parseFloat(String(inp.value).replace(',', '.').replace(/[^0-9.\-]/g,'')); if(isNaN(v)){ fb(li.querySelector('.res'), false, 'Type a number first.'); return; }
-      const ok = Math.abs(v - it.ans) <= (it.tol != null ? it.tol : 0.01*Math.abs(it.ans)) + 1e-9; if(rec) record(set, i, ok ? 1 : 0, { v:inp.value });
-      fb(li.querySelector('.res'), ok, `<b>${ok?'Correct.':'Not quite: the answer is '+it.ans+(it.unit&&it.unit[0]!==':'&&it.unit!=='%'?' ':'')+(it.unit||'')+'.'}</b> ${it.why}`); };
-    go.onclick = () => check(true); inp.onkeydown = e => { if(e.key === 'Enter') check(true); }; if(prev) check(false);
+    const ansTxt = it.ans + (it.unit && it.unit[0] !== ':' && it.unit !== '%' ? ' ' : '') + (it.unit || '');
+    const final = (ok, n) => { inp.disabled = true; go.disabled = true; fb(li.querySelector('.res'), ok, `<b>${ok ? (n > 1 ? 'Correct on your second try.' : 'Correct.') : 'Not quite: the answer is ' + ansTxt + '.'}</b> ${it.why}`); };
+    const check = () => { const v = parseFloat(String(inp.value).replace(',', '.').replace(/[^0-9.\-]/g,'')); if(isNaN(v)){ fb(li.querySelector('.res'), false, 'Type a number first.'); return; }
+      const ok = Math.abs(v - it.ans) <= (it.tol != null ? it.tol : 0.01*Math.abs(it.ans)) + 1e-9, n = ((ST[set.id]||{})[i] || {}).n + 1 || 1;
+      if(ok){ record(set, i, n === 1 ? 1 : 0.5, { v:inp.value, n }); final(true, n); }
+      else if(n === 1){ pend({ v:inp.value, n:1 }); fb(li.querySelector('.res'), false, tryAgain('Check your working, including the units, and try again.')); }
+      else { record(set, i, 0, { v:inp.value, n }); final(false, n); } };
+    go.onclick = check; inp.onkeydown = e => { if(e.key === 'Enter') check(); };
+    if(prev){ if(prev.s != null) final(prev.s > 0, prev.n || 1); else if(prev.n === 1) fb(li.querySelector('.res'), false, tryAgain('Check your working, including the units, and try again.')); }
   }
   if(it.t === 'match'){
     const defs = shuffle(it.pairs.map((_,j)=>j), seed);
     li.innerHTML = head + `<div class="match">${it.pairs.map(([term],k) => `<label><b>${term}</b><select data-k="${k}"><option value="">choose…</option>${defs.map(j=>`<option value="${j}">${it.pairs[j][1]}</option>`).join('')}</select></label>`).join('')}</div><div class="row"><button class="primary">Check</button></div><div class="res"></div>`;
-    const sels = [...li.querySelectorAll('select')]; if(prev && prev.v) sels.forEach((s,k) => s.value = prev.v[k] ?? '');
-    const check = (rec) => { const v = sels.map(s => s.value); if(v.some(x => x === '')){ fb(li.querySelector('.res'), false, 'Choose a match for every term first.'); return; }
-      let n = 0; sels.forEach((s,k) => { const ok = +s.value === k; if(ok) n++; s.closest('label').className = ok ? 'good' : 'badm'; });
-      if(rec) record(set, i, n/sels.length, { v }); fb(li.querySelector('.res'), n === sels.length, n === sels.length ? '<b>All correct.</b>' : `<b>${n} of ${sels.length} correct.</b> The correct matches: ${it.pairs.map(([a,b]) => `<br>• <b>${a}</b>: ${b}`).join('')}`); };
-    li.querySelector('button').onclick = () => check(true); if(prev) check(false);
+    const sels = [...li.querySelectorAll('select')], go = li.querySelector('.row button'); if(prev && prev.v) sels.forEach((s,k) => s.value = prev.v[k] ?? '');
+    const mark = () => { let n = 0; sels.forEach((s,k) => { const ok = +s.value === k; if(ok) n++; s.closest('label').className = ok ? 'good' : 'badm'; }); return n; };
+    const final = (n, tries) => { sels.forEach(s => s.disabled = true); go.disabled = true; fb(li.querySelector('.res'), n === sels.length, n === sels.length ? `<b>${tries > 1 ? 'All correct on your second try.' : 'All correct.'}</b>` : `<b>${n} of ${sels.length} correct.</b> The correct matches: ${it.pairs.map(([a,b]) => `<br>• <b>${a}</b>: ${b}`).join('')}`); };
+    const check = () => { const v = sels.map(s => s.value); if(v.some(x => x === '')){ fb(li.querySelector('.res'), false, 'Choose a match for every term first.'); return; }
+      const n = mark(), tries = (((ST[set.id]||{})[i] || {}).n || 0) + 1;
+      if(n === sels.length){ record(set, i, tries === 1 ? 1 : 0.5, { v, n:tries }); final(n, tries); }
+      else if(tries === 1){ pend({ v, n:1 }); fb(li.querySelector('.res'), false, tryAgain(`${n} of ${sels.length} are correct. Change the ones shaded red, then check again.`)); }
+      else { record(set, i, 0.5 * n / sels.length, { v, n:tries }); final(n, tries); } };
+    go.onclick = check;
+    if(prev){ const n = mark(); if(prev.s != null) final(n, prev.n || 1); else if(prev.n === 1) fb(li.querySelector('.res'), false, tryAgain(`${n} of ${sels.length} are correct. Change the ones shaded red, then check again.`)); }
   }
   if(it.t === 'order'){
     let ord = prev && prev.v ? prev.v.slice() : shuffle(it.items.map((_,j)=>j), seed);
@@ -391,6 +435,7 @@ function buildItem(set, it, i){
 
 /* ---------- printing ---------- */
 function printSet(set, key){
+  if(key && !TEACHER) return;
   const strip = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, m => m.replace(/currentColor/g, '#111'));
   const q = (it, i) => { let h = `<div class="pq"><p><b>${i+1}.</b> ${strip(it.q)}${it.marks?` <i>(${it.marks} mark${it.marks>1?'s':''})</i>`:''}</p>`;
     if(it.t === 'mcq') h += `<ol type="A">${it.opts.map((o,j)=>`<li${key&&j===it.a?' class="ans"':''}>${o}</li>`).join('')}</ol>`;
@@ -414,7 +459,9 @@ ${set.items.map(q).join('')}</main><script>window.addEventListener('load',()=>se
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type:'text/html'})); a.download = set.title + (key?' answers':'') + '.html'; document.body.appendChild(a); a.click(); a.remove();
 }
 render();
-if(location.hash){ const el = document.querySelector(location.hash); if(el) el.scrollIntoView(); }
+function teacherGate(){ if(location.hash !== '#teacher') return; if(TGate.ok()){ if(!TEACHER){ TEACHER = true; render(); } return; } TGate.ask(() => { TEACHER = true; render(); }, () => history.replaceState(null, '', location.pathname)); }
+teacherGate(); window.addEventListener('hashchange', teacherGate);
+if(location.hash && location.hash !== '#teacher'){ const el = document.querySelector(location.hash); if(el) el.scrollIntoView(); }
 })();
 
 </script></body></html>
