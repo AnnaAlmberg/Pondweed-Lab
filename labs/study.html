@@ -120,6 +120,24 @@ blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--leaf);backg
 
 .tries{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
 
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.tiers{grid-template-columns:1fr}}
+.tcard{display:grid;gap:8px;text-align:left;align-content:start;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font:400 14px/1.45 var(--f-body)}
+.tcard:hover{border-color:var(--muted)}
+.tcard .tc-top{display:flex;align-items:center;gap:8px}.tcard .tc-top b{font:700 18px var(--f-display)}
+.tcard .tc-d{color:var(--muted)}
+.tcard .tc-p{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.tcard .tc-p .bar{max-width:none}
+.tcard[aria-pressed="true"].core{border-color:var(--leaf);background:var(--leaf-soft)}
+.tcard[aria-pressed="true"].ext{border-color:var(--dv);background:var(--dv-soft)}
+.tcard[aria-pressed="true"].u34{border-color:var(--iv);background:var(--iv-soft)}
+.tcard.ext .bar i{background:var(--dv)}.tcard.u34 .bar i{background:var(--iv)}
+.setlist{display:grid;gap:12px}
+.sh-main{display:grid;gap:2px;flex:1 1 260px}
+.sh-topic{font:600 11px/1.3 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sh-main b{font:600 16px/1.3 var(--f-display)}
+.xtag{display:inline-block;font:700 10px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;background:var(--iv-soft);color:var(--iv);padding:3px 7px;border-radius:999px;margin-right:4px;vertical-align:1px}
+
 </style></head><body><script>
 window.TGate = (function(){
   const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
@@ -301,17 +319,69 @@ const TOPICS = [
 ]},
 ];
 
+/* Exam-style short answer questions added to the homework sets (and one Year 12 preview set). */
+const EXAM_SA = {
+  'cells-core': [
+    { t:'sa', marks:3, q:'Oxygen crosses the plasma membrane freely, but glucose does not. Explain how the structure of the plasma membrane accounts for this difference.',
+      model:'The plasma membrane is a phospholipid bilayer with a hydrophobic (non-polar) core. Oxygen is a small, non-polar molecule, so it passes straight through the bilayer by simple diffusion. Glucose is larger and polar, so it cannot pass through the hydrophobic core and must cross through specific channel or carrier proteins (facilitated diffusion).',
+      points:['States that the membrane is a phospholipid bilayer with a hydrophobic (non-polar) core','Oxygen is small and non-polar, so it diffuses directly through the bilayer','Glucose is large and polar, so it needs a channel or carrier protein to cross'] },
+    { t:'sa', marks:2, q:'Compare prokaryotic and eukaryotic cells by giving one similarity and one difference.',
+      model:'Similarity: both have a plasma membrane, cytosol, ribosomes and DNA. Difference: eukaryotic cells have a membrane-bound nucleus and membrane-bound organelles such as mitochondria, whereas prokaryotic cells have no membrane-bound organelles and their DNA is in a nucleoid region.',
+      points:['One correct similarity (e.g. both have ribosomes, a plasma membrane, cytosol or DNA)','One correct difference, stated for both cell types (e.g. membrane-bound nucleus in eukaryotes but not in prokaryotes)'] } ],
+  'cycle-core': [
+    { t:'sa', marks:2, q:'Describe what happens during the S phase of the cell cycle and explain why it must occur before mitosis.',
+      model:'During S phase the DNA is replicated, so each chromosome becomes two identical sister chromatids. This must happen before mitosis so that when the sister chromatids separate, each daughter cell receives a complete and identical set of chromosomes.',
+      points:['DNA is replicated, forming two identical sister chromatids for each chromosome','So that each daughter cell receives a complete, identical set of chromosomes'] },
+    { t:'sa', marks:3, q:'Apoptosis is programmed cell death. Describe two features of apoptosis and explain why apoptosis is important in a multicellular organism.',
+      model:'During apoptosis the cell shrinks and enzymes called caspases break down its proteins and DNA. The membrane forms blebs that break off as membrane-bound apoptotic bodies, which are engulfed by phagocytes, so the cell contents do not leak and cause inflammation. Apoptosis is important because it removes damaged or potentially cancerous cells, and it shapes tissues during development, such as separating the fingers of a developing embryo.',
+      points:['A correct feature of apoptosis (e.g. the cell shrinks, or caspase enzymes break down proteins and DNA)','A second correct feature (e.g. blebbing into apoptotic bodies that are engulfed by phagocytes, without inflammation)','A correct reason it is important (e.g. removes damaged or cancerous cells, or shapes tissues during development)'] } ],
+  'systems-core': [
+    { t:'sa', marks:3, q:'After a meal, a person\'s blood glucose concentration rises above the normal range. Explain how the body returns it to the normal range.',
+      model:'The rise in blood glucose is detected by beta cells in the pancreas, which secrete the hormone insulin into the blood. Insulin causes liver and muscle cells to take up glucose and convert it to glycogen, and increases glucose uptake by muscle and fat cells. Blood glucose falls back towards the normal range, and insulin secretion decreases. This is negative feedback, because the response reverses the original change.',
+      points:['The increase is detected by (beta cells in) the pancreas, which secretes insulin','Insulin causes cells (liver, muscle, fat) to take up glucose, with the liver and muscles storing it as glycogen','Identifies this as negative feedback: the response reverses the change and insulin secretion then falls'] },
+    { t:'sa', marks:2, q:'Explain why the rate of transpiration increases on a windy day.',
+      model:'Wind blows away the humid air that builds up next to the leaf surface. This keeps the concentration of water vapour outside the stomata low, so the concentration gradient between the air spaces inside the leaf and the outside air stays steep, and water vapour diffuses out of the stomata faster.',
+      points:['Wind removes humid air (water vapour) from around the leaf','This maintains a steep water vapour concentration gradient, so water vapour diffuses out of the stomata faster'] } ],
+  'skills-core': [
+    { t:'sa', marks:3, q:'A student investigated the effect of temperature on the rate of respiration in yeast by measuring the volume of carbon dioxide produced in 10 minutes. Identify the independent variable, the dependent variable and one controlled variable in this investigation.',
+      model:'Independent variable: the temperature of the yeast mixture. Dependent variable: the volume of carbon dioxide produced in 10 minutes. Controlled variable: for example, the mass of yeast, the volume and concentration of the sugar solution, or the time allowed.',
+      points:['Independent variable: temperature','Dependent variable: volume of carbon dioxide produced (in 10 minutes)','One appropriate controlled variable (e.g. mass of yeast, volume or concentration of sugar solution)'] },
+    { t:'sa', marks:2, q:'Distinguish between the accuracy and the precision of a set of measurements.',
+      model:'Accuracy is how close a measurement is to the true value. Precision is how close repeated measurements are to each other.',
+      points:['Accuracy: how close a measurement is to the true value','Precision: how close repeated measurements are to each other'] } ],
+  'genetics-core': [
+    { t:'sa', marks:2, q:'Distinguish between genotype and phenotype, using an example.',
+      model:'A genotype is the combination of alleles an organism has for a gene, for example Pp in a pea plant. A phenotype is the observable characteristic that results from the genotype and its interaction with the environment, for example purple flowers.',
+      points:['Genotype: the combination of alleles for a gene, with an example (e.g. Pp)','Phenotype: the observable characteristic (resulting from genotype and environment), with an example (e.g. purple flowers)'] },
+    { t:'sa', marks:3, q:'In pea plants, the allele for purple flowers (P) is dominant to the allele for white flowers (p). Describe how a test cross could be used to find out whether a purple-flowered plant is homozygous or heterozygous.',
+      model:'Cross the purple-flowered plant with a white-flowered plant, which must be homozygous recessive (pp). If all of the offspring have purple flowers, the purple plant is most likely homozygous (PP). If about half of the offspring have purple flowers and half have white flowers (a 1:1 ratio), the purple plant is heterozygous (Pp).',
+      points:['Cross the purple plant with a homozygous recessive (pp, white-flowered) plant','All purple offspring indicates the plant is homozygous (PP)','About half purple and half white offspring (1:1) indicates the plant is heterozygous (Pp)'] } ],
+  'adapt-core': [
+    { t:'sa', marks:3, q:'Compare asexual and sexual reproduction in terms of the genetic variation of the offspring, and give one advantage of each.',
+      model:'Asexual reproduction produces offspring that are genetically identical to the parent (clones). An advantage is that it is fast and does not need a mate, so a well-suited organism can quickly colonise a stable environment. Sexual reproduction produces genetically varied offspring because of crossing over and independent assortment in meiosis and random fertilisation. An advantage is that variation increases the chance that some offspring will survive if the environment changes or a new disease appears.',
+      points:['Asexual: offspring are genetically identical to the parent','Sexual: offspring are genetically varied (meiosis and fertilisation)','One correct advantage of each (e.g. asexual is fast with no mate needed; sexual variation helps survival in a changing environment)'] },
+    { t:'sa', marks:2, q:'Many Australian desert plants have small leaves with sunken stomata. Explain how these features help the plants survive in a hot, dry environment.',
+      model:'Small leaves have a smaller surface area, so less water is lost by transpiration. Sunken stomata trap a layer of humid air above the pores, which reduces the water vapour concentration gradient between the inside of the leaf and the air, so water vapour diffuses out more slowly.',
+      points:['Small leaves reduce the surface area for water loss by transpiration','Sunken stomata trap humid air, reducing the concentration gradient so less water vapour diffuses out'] } ],
+  'u3dna-1': [
+    { t:'sa', marks:3, q:'The trp operon in <i>E. coli</i> codes for the enzymes needed to make the amino acid tryptophan. Explain how the operon is switched off when tryptophan is plentiful.',
+      model:'When tryptophan is plentiful, tryptophan molecules bind to the trp repressor protein and activate it (tryptophan acts as a corepressor). The active repressor binds to the operator region of the operon. This blocks RNA polymerase from transcribing the structural genes, so the enzymes for making tryptophan are not produced and the cell does not waste energy making more.',
+      points:['Tryptophan binds to (and activates) the repressor protein','The active repressor binds to the operator','RNA polymerase is blocked, so the structural genes are not transcribed and the enzymes are not made'] } ]
+};
+TOPICS.forEach(t => t.sets.forEach(s => { const x = EXAM_SA[s.id]; if(x){ s.items.push(...x); s.mins = Math.round((s.mins + (s.tier === 'core' ? 8 : 4))/5)*5; } }));
+
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TIER = { core:['Homework','Core practice for everyone: about 15 minutes','core'], ext:['Extension','For students aiming for the top: data, explanation and evaluation','ext'], u34:['Year 12 preview','Units 3 and 4 content, to get ahead','u34'] };
+const TIER = { core:['Homework','Core practice on every Units 1 and 2 topic, with exam-style short answers.','core'], ext:['Extension','Harder data analysis, explanation and evaluation for students aiming for top marks.','ext'], u34:['Year 12 preview','Units 3 and 4 content, to get a head start on Year 12.','u34'] };
 const KEY = 'vl-study';
 let TEACHER = location.hash === '#teacher' && (!window.TGate || TGate.ok());
 let ST = {}; try { ST = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} };
-let filter = 'all';
-try { filter = localStorage.getItem(KEY+'-f') || 'all'; } catch(e){}
+let filter = 'core';
+try { filter = localStorage.getItem(KEY+'-f') || 'core'; } catch(e){}
+if(!TIER[filter]) filter = 'core';
 function seeded(seed){ let s = seed; return () => { s = (s*9301+49297)%233280; return s/233280; }; }
 function shuffle(arr, seed){ const a = arr.slice(), R = seeded(seed); for(let i=a.length-1;i>0;i--){ const j = Math.floor(R()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } if(a.length > 1 && a.every((v,i)=>v===arr[i])) a.push(a.shift()); return a; }
 const hash = s => [...s].reduce((h,c) => (h*31 + c.charCodeAt(0)) >>> 0, 7);
@@ -325,22 +395,19 @@ const app = $('app');
 app.innerHTML = `<div class="wrap">
 <header><span class="eyebrow">VCE Biology · Units 1 to 4 · Ms Almberg</span>
 <h1>Study Hub</h1><p>Extra practice to help you excel in VCE Biology. Pick a set, work through it and check your answers as you go. Your progress is saved on this device.</p>${TEACHER ? '<div class="fb info" style="margin-top:6px"><b>Teacher view.</b> Each set has a <b>Print answer key</b> button. Students do not see it: they get feedback on each question as they answer it.</div>' : ''}</header>
-<div class="tierbar card"><div class="chips" id="tierChips" role="group" aria-label="Show">${[['all','Everything'],['core','Homework'],['ext','Extension'],['u34','Year 12 preview']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join('')}</div>
-<div class="legend3">${Object.values(TIER).map(([n,d,k])=>`<span><i class="tdot ${k}"></i><b>${n}:</b> ${d}</span>`).join('')}</div>
-<div class="overall"><div class="bar"><i id="allBar"></i></div><span id="allTxt"></span></div></div>
-<nav class="toc" id="toc" aria-label="Topics"></nav>
-<div id="topics"></div>
+<div class="tiers" id="tierChips" role="group" aria-label="Choose a type of practice">${Object.entries(TIER).map(([k,[n,d]])=>`<button class="tcard ${k}" data-f="${k}" aria-pressed="${k===filter}"><span class="tc-top"><i class="tdot ${k}"></i><b>${n}</b></span><span class="tc-d">${d}</span><span class="tc-p"><span class="bar"><i id="tb-${k}"></i></span><span id="tt-${k}"></span></span></button>`).join('')}</div>
+<section class="card setlist"><div class="row" style="justify-content:space-between"><h2 id="listH"></h2><span class="hint" id="listN"></span></div><div class="sets" id="topics"></div></section>
 <footer class="foot"><span>Study Hub · answers and explanations written for the VCE Biology study design</span><a href="labs.html">Back to the virtual labs</a></footer></div>`;
 
 function render(){
-  $('toc').innerHTML = TOPICS.map(t => `<a href="#t-${t.id}"><span>${t.unit}</span>${(x=>x[0].toUpperCase()+x.slice(1))(t.title.replace('Year 12 preview: ',''))}</a>`).join('');
-  $('topics').innerHTML = TOPICS.map(t => `<section class="card topic" id="t-${t.id}"><div class="row" style="justify-content:space-between"><div><span class="eyebrow">${t.unit}</span><h2>${t.title}</h2></div>${t.lab ? `<a class="hub" href="${t.lab}">Related lab →</a>` : ''}</div><div class="sets">${t.sets.map(setCard).join('')}</div></section>`).join('');
+  $('topics').innerHTML = allSets().map(setCard).join('');
   allSets().forEach(set => { wireSetHead(set); refreshSet(set); });
   applyFilter(); refreshTop();
 }
-function setCard(set){ const [n] = TIER[set.tier];
-  return `<article class="set" id="s-${set.id}" data-tier="${set.tier}"><button class="sethead" aria-expanded="false" aria-controls="b-${set.id}"><span class="tag ${set.tier}">${n}</span><b>${set.title}</b><span class="meta">${set.items.length} questions · about ${set.mins} min</span><span class="prog" id="p-${set.id}"></span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="setbody" id="b-${set.id}" hidden><div class="row printrow"><button class="ghostbtn" data-print="${set.id}">Print as a worksheet</button>${TEACHER ? `<button class="ghostbtn" data-key="${set.id}">Print answer key</button>` : ''}<button class="ghostbtn" data-reset="${set.id}">Start again</button></div><ol class="items" id="i-${set.id}"></ol></div></article>`; }
+const topicName = t => (x => x[0].toUpperCase() + x.slice(1))(t.title.replace('Year 12 preview: ',''));
+function setCard(set){ const t = set.topic;
+  return `<article class="set" id="s-${set.id}" data-tier="${set.tier}"><button class="sethead" aria-expanded="false" aria-controls="b-${set.id}"><span class="sh-main"><span class="sh-topic">${t.unit} · ${topicName(t)}</span><b>${set.title}</b></span><span class="meta">${set.items.length} questions · about ${set.mins} min</span><span class="prog" id="p-${set.id}"></span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="setbody" id="b-${set.id}" hidden><div class="row printrow"><button class="ghostbtn" data-print="${set.id}">Print as a worksheet</button>${TEACHER ? `<button class="ghostbtn" data-key="${set.id}">Print answer key</button>` : ''}<button class="ghostbtn" data-reset="${set.id}">Start again</button>${t.lab ? `<a class="hub" href="${t.lab}" style="margin-left:auto">Related lab →</a>` : ''}</div><ol class="items" id="i-${set.id}"></ol></div></article>`; }
 function wireSetHead(set){ const h = document.querySelector(`#s-${set.id} .sethead`), b = $('b-'+set.id);
   h.onclick = () => { const open = b.hidden; b.hidden = !open; h.setAttribute('aria-expanded', String(open)); if(open && !b.dataset.built){ buildItems(set); b.dataset.built = 1; } };
   document.querySelector(`[data-print="${set.id}"]`).onclick = () => printSet(set, false);
@@ -350,10 +417,11 @@ function wireSetHead(set){ const h = document.querySelector(`#s-${set.id} .sethe
 function refreshSet(set){ const p = $('p-'+set.id); if(!p) return; const sc = setScore(set);
   p.innerHTML = sc.done === 0 ? '' : sc.done < sc.total ? `<span class="pill ctrl">${sc.done} of ${sc.total} done</span>` : `<span class="pill ${sc.pct>=80?'iv':'cv'}">&#10003; ${sc.pct}%</span>`;
   document.getElementById('s-'+set.id).classList.toggle('complete', sc.done === sc.total); }
-function refreshTop(){ const sets = allSets().filter(s => filter==='all' || s.tier===filter); const done = sets.filter(s => setScore(s).done === s.items.length).length;
-  $('allBar').style.width = (sets.length ? done/sets.length*100 : 0) + '%'; $('allTxt').textContent = `${done} of ${sets.length} sets completed` + (done && done === sets.length ? ' · amazing work!' : ''); }
-function applyFilter(){ document.querySelectorAll('.set').forEach(s => s.hidden = !(filter==='all' || s.dataset.tier===filter));
-  document.querySelectorAll('.topic').forEach(t => t.hidden = ![...t.querySelectorAll('.set')].some(s => !s.hidden));
+function refreshTop(){
+  Object.keys(TIER).forEach(k => { const sets = allSets().filter(s => s.tier === k), done = sets.filter(s => setScore(s).done === s.items.length).length;
+    const b = $('tb-'+k), t = $('tt-'+k); if(b) b.style.width = (sets.length ? done/sets.length*100 : 0) + '%'; if(t) t.textContent = `${done} of ${sets.length} done` + (done && done === sets.length ? ' · YAY' : ''); });
+  const n = allSets().filter(s => s.tier === filter).length; $('listH').textContent = TIER[filter][0]; $('listN').textContent = `${n} sets`; }
+function applyFilter(){ document.querySelectorAll('.set').forEach(s => s.hidden = s.dataset.tier !== filter);
   document.querySelectorAll('#tierChips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f===filter))); refreshTop(); }
 document.addEventListener('click', e => { const b = e.target.closest('#tierChips button'); if(!b) return; filter = b.dataset.f; try { localStorage.setItem(KEY+'-f', filter); } catch(err){} applyFilter(); });
 
@@ -419,7 +487,7 @@ function buildItem(set, it, i){
     li.querySelector('.row button').onclick = () => check(true); if(prev) check(false);
   }
   if(it.t === 'sa'){
-    li.innerHTML = head + `<p class="hint">${it.marks} mark${it.marks>1?'s':''}. Write your answer, then compare it with the model answer and tick the points you covered.</p><textarea class="ta" rows="4" aria-label="Your answer">${prev ? esc(prev.v||'') : ''}</textarea><div class="row"><button class="primary">Show model answer</button></div><div class="res"></div>`;
+    li.innerHTML = head + `<p class="hint"><span class="xtag">Exam-style</span> ${it.marks} mark${it.marks>1?'s':''}. Write your answer, then compare it with the model answer and tick the points you covered.</p><textarea class="ta" rows="4" aria-label="Your answer">${prev ? esc(prev.v||'') : ''}</textarea><div class="row"><button class="primary">Show model answer</button></div><div class="res"></div>`;
     const ta = li.querySelector('textarea'), btn = li.querySelector('.row button');
     ta.addEventListener('input', () => { ST[set.id] = ST[set.id] || {}; const r = ST[set.id][i] || { s:null }; r.v = ta.value; if(r.s === null && !r.shown) { /* draft only */ } ST[set.id][i] = r; save(); });
     const reveal = () => { const r = (ST[set.id]||{})[i] || {}; const ticks = r.t || [];
