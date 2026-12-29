@@ -282,6 +282,7 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIER = { core:['Homework','Core practice for everyone: about 15 minutes','core'], ext:['Extension','For students aiming for the top: data, explanation and evaluation','ext'], u34:['Year 12 preview','Units 3 and 4 content, to get ahead','u34'] };
 const KEY = 'vl-study';
+const TEACHER = location.hash === '#teacher';
 let ST = {}; try { ST = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} };
 let filter = 'all';
@@ -298,7 +299,7 @@ function record(set, i, s, extra){ ST[set.id] = ST[set.id] || {}; ST[set.id][i] 
 const app = $('app');
 app.innerHTML = `<div class="wrap">
 <header><span class="eyebrow">VCE Biology · Units 1 to 4 · Ms Almberg</span>
-<h1>Study Hub</h1><p>Extra practice to help you excel in VCE Biology. Pick a set, work through it and check your answers as you go. Your progress is saved on this device.</p></header>
+<h1>Study Hub</h1><p>Extra practice to help you excel in VCE Biology. Pick a set, work through it and check your answers as you go. Your progress is saved on this device.</p>${TEACHER ? '<div class="fb info" style="margin-top:6px"><b>Teacher view.</b> Each set has a <b>Print answer key</b> button. Students do not see it: they get feedback on each question as they answer it.</div>' : ''}</header>
 <div class="tierbar card"><div class="chips" id="tierChips" role="group" aria-label="Show">${[['all','Everything'],['core','Homework'],['ext','Extension'],['u34','Year 12 preview']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join('')}</div>
 <div class="legend3">${Object.values(TIER).map(([n,d,k])=>`<span><i class="tdot ${k}"></i><b>${n}:</b> ${d}</span>`).join('')}</div>
 <div class="overall"><div class="bar"><i id="allBar"></i></div><span id="allTxt"></span></div></div>
@@ -314,11 +315,11 @@ function render(){
 }
 function setCard(set){ const [n] = TIER[set.tier];
   return `<article class="set" id="s-${set.id}" data-tier="${set.tier}"><button class="sethead" aria-expanded="false" aria-controls="b-${set.id}"><span class="tag ${set.tier}">${n}</span><b>${set.title}</b><span class="meta">${set.items.length} questions · about ${set.mins} min</span><span class="prog" id="p-${set.id}"></span><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="setbody" id="b-${set.id}" hidden><div class="row printrow"><button class="ghostbtn" data-print="${set.id}">Print as a worksheet</button><button class="ghostbtn" data-key="${set.id}">Print answers</button><button class="ghostbtn" data-reset="${set.id}">Start again</button></div><ol class="items" id="i-${set.id}"></ol></div></article>`; }
+    <div class="setbody" id="b-${set.id}" hidden><div class="row printrow"><button class="ghostbtn" data-print="${set.id}">Print as a worksheet</button>${TEACHER ? `<button class="ghostbtn" data-key="${set.id}">Print answer key</button>` : ''}<button class="ghostbtn" data-reset="${set.id}">Start again</button></div><ol class="items" id="i-${set.id}"></ol></div></article>`; }
 function wireSetHead(set){ const h = document.querySelector(`#s-${set.id} .sethead`), b = $('b-'+set.id);
   h.onclick = () => { const open = b.hidden; b.hidden = !open; h.setAttribute('aria-expanded', String(open)); if(open && !b.dataset.built){ buildItems(set); b.dataset.built = 1; } };
   document.querySelector(`[data-print="${set.id}"]`).onclick = () => printSet(set, false);
-  document.querySelector(`[data-key="${set.id}"]`).onclick = () => printSet(set, true);
+  const kb = document.querySelector(`[data-key="${set.id}"]`); if(kb) kb.onclick = () => printSet(set, true);
   document.querySelector(`[data-reset="${set.id}"]`).onclick = e => { const btn = e.target; if(btn.dataset.sure){ delete ST[set.id]; save(); buildItems(set); refreshSet(set); refreshTop(); btn.textContent = 'Start again'; delete btn.dataset.sure; } else { btn.dataset.sure = 1; btn.textContent = 'Press again to clear'; setTimeout(() => { btn.textContent = 'Start again'; delete btn.dataset.sure; }, 2500); } };
 }
 function refreshSet(set){ const p = $('p-'+set.id); if(!p) return; const sc = setScore(set);
