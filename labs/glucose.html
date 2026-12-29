@@ -998,8 +998,8 @@ function renderFair(){
 const STOP = new Set(['the','of','on','and','in','a','an','to','at','for','each','from','with','effect','number','after','type','between','how','does','percentage','time','flies','fly','cells','cell']);
 function words(t){ return String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.replace(/s$/,'')); }
 function overlap(t, ref, not){ const a = new Set(words(t)), n = new Set(words(not)); return words(ref).some(w => !n.has(w) && a.has(w)); }
-function defaultTitle(){ if(L.tableTitle) return L.tableTitle(C.iv); const iv = (L.ivShort ? L.ivShort(C.iv) : L.ivPhrase(C.iv)).replace(/^the /,'').replace(/\s*\(.*$/,''); const dv = L.dvPhrase(C.iv).replace(/\s*\(.*$/,''); return `The effect of ${iv} on ${/^(mitotic|rate|percentage|time)/.test(dv)?'the ':''}${dv}`; }
-function titleCheck(t){ const H = L.hyp(C.iv), ivp = L.ivPhrase(C.iv) + ' ' + (L.ivShort ? L.ivShort(C.iv) : ''), dvp = L.dvPhrase(C.iv);
+function defaultTitle(v = C.iv){ if(L.tableTitle) return L.tableTitle(v); const iv = (L.ivShort ? L.ivShort(v) : L.ivPhrase(v)).replace(/^the /,'').replace(/\s*\(.*$/,''); const dv = L.dvPhrase(v).replace(/\s*\(.*$/,''); return `The effect of ${iv} on ${/^(mitotic|rate|percentage|time)/.test(dv)?'the ':''}${dv}`; }
+function titleCheck(t, v = C.iv){ const H = L.hyp(v), ivp = L.ivPhrase(v) + ' ' + (L.ivShort ? L.ivShort(v) : ''), dvp = L.dvPhrase(v);
   return { iv: H.ivRe.test(t) || overlap(t, ivp, dvp), dv: H.dvRe.test(t) || overlap(t, dvp, ivp), long: String(t||'').trim().split(/\s+/).length >= 5 }; }
 const SYN = { flie:'offspring', fly:'offspring', progeny:'offspring', count:'number', frequency:'number', amount:'number', conc:'concentration' };
 function awords(t){ return String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !['the','and','for','each','from','with','per'].includes(w)).map(w => w.replace(/s$/,'')).map(w => SYN[w] || w); }
@@ -1013,7 +1013,7 @@ function titleBlock(kind){
   const A = C.lab, axes = kind === 'g' && axesWrite();
   el.innerHTML = `<div class="titlebox"><label><span><b>${lab}:</b> write a title for your ${kind==='t'?'table':'graph'}</span><input type="text" data-k="${key}" value="${esc(A[key]||'')}" placeholder="${kind==='t'?'e.g. The effect of … on …':'Title for your graph'}"></label>
     ${axes ? `<label><span>x-axis label</span><input type="text" data-k="gx" value="${esc(A.gx||'')}" placeholder="What is on the horizontal axis?"></label><label><span>y-axis label</span><input type="text" data-k="gy" value="${esc(A.gy||'')}" placeholder="What is on the vertical axis? Include units"></label>` : ''}
-    <div class="row"><button class="small" data-chk="${kind}">Check ${axes?'title and axes':'title'}</button><span class="hint">${kind==='t'?'A good title names the independent and dependent variables.':axes?'Label each axis with the variable it shows, and its units if it has any.':'A good title names the independent and dependent variables.'}</span></div><div class="tfb"></div></div>`;
+    <div class="row"><button class="small" data-chk="${kind}">Check ${axes?'title and axes':'title'}</button><span class="hint">${kind==='t'?'A good title names the independent and dependent variables.':axes?'Label each axis with the variable it shows, and its units if it has any.':'A good title names the independent and dependent variables.'} Titles count towards your write-up mark.</span></div><div class="tfb"></div></div>`;
   el.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { C.lab[i.dataset.k] = i.value; C.lab[kind+'ok'] = null; save();
     if(i.dataset.k === 'gx' || i.dataset.k === 'gy'){ clearTimeout(titleBlock.tm); titleBlock.tm = setTimeout(drawGraph, 250); } }));
   el.querySelector('[data-chk]').onclick = () => { const r = titleCheck(A[key]); const rows = [['names the independent variable', r.iv], ['names the dependent variable', r.dv], ['is a full, descriptive title', r.long]];
@@ -1225,12 +1225,14 @@ function CRIT(lv){ const c = [
   { k:'eval', label:'Limitation or improvement', tip:'name a limitation and suggest a specific improvement' },
   { k:'concl', label:'Conclusion answers the aim', tip:'finish with a one or two sentence conclusion that answers the aim' } ];
   if(lv >= 3) c.push({ k:'vars', label:'Variables identified', tip:'identify the independent, dependent and controlled variables correctly' });
+  if(lv >= 4) c.push({ k:'titles', label: lv>=5 ? 'Table and graph titled, axes labelled' : 'Table and graph titled', tip: lv>=5 ? 'give your table and graph titles that name the independent and dependent variables, and label both graph axes with units' : 'give your table and graph titles that name the independent and dependent variables' });
   if(lv >= 4) c.push({ k:'meth', label: lv>=5 ? 'Method is repeatable' : 'Method in order', tip: lv>=5 ? 'write a method another student could repeat, with quantities, values and repeats' : 'put the steps of the method in a logical order' });
   return c; }
 function autoChecks(s){
   const c = checks(s.cc, s.co); const o = { trend:c.trend, data:c.data, hyp:c.hyp, bio:c.bio, eval: c.err || c.imp, concl:c.concl };
   if((s.L||1) >= 3) o.vars = !!s.vk;
-  if((s.L||1) >= 4) o.meth = !!s.mk;
+  if((s.L||1) >= 4){ o.meth = !!s.mk; const ok = t => { const r = titleCheck(t||'', s.iv); return r.iv && r.dv && r.long; };
+    o.titles = ok(s.tt) && ok(s.gt) && ((s.L||1) < 5 || (!!s.tk && (s.gx||'').trim().length > 2 && (s.gy||'').trim().length > 2)); }
   return o; }
 function markKey(s){ return KEY + 'mark-' + s.n + '|' + s.iv + '|' + (s.cc||'').length + '|' + (s.co||'').length; }
 function markOf(s){
@@ -1407,7 +1409,7 @@ let classTimer = null;
 $('codes').addEventListener('input', () => { clearTimeout(classTimer); classTimer = setTimeout(renderClass, 250); });
 $('printAll').onclick = () => printReports(parseCodes($('codes').value).sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true})));
 $('clearCodes').onclick = () => { $('codes').value = ''; renderClass(); };
-$('demoClass').onclick = () => { $('codes').value = L.demo().map(o => L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...o, demo:1, L: o.L || LV }))))).join('\n'); renderClass(); };
+$('demoClass').onclick = () => { $('codes').value = L.demo().map((o,i) => (LV >= 4 && o.tt == null ? { ...o, ...(i % 3 === 2 ? { tt:'Results', gt:'Graph', tk:0 } : { tt: defaultTitle(o.iv || C.iv), gt: defaultTitle(o.iv || C.iv), tk:1, gx:'Offspring phenotype', gy:'Number of offspring' }) } : o)).map(o => L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify({ ...o, demo:1, L: o.L || LV }))))).join('\n'); renderClass(); };
 $('copyClass').onclick = () => { const subs = parseCodes($('codes').value); if(!subs.length) return;
   const lines = [['Name','Investigation','Level','Fair test','Hypothesis','Write-up mark','Out of','Feedback','Problems flagged','Hypothesis text','Discussion','Conclusion'].join('\t')];
   subs.slice().sort((a,b)=>a.n.localeCompare(b.n, undefined, {numeric:true})).forEach(s => { const m = markOf(s); lines.push([s.n, L.ivs[s.iv]?L.ivs[s.iv].name:'?', s.L||1, s.f?'Yes':'No', s.h===1?'supported':s.h===0?'not supported':'', m.total, m.out, m.feedback, (s.i||[]).join('; '), s.hy||'', (s.cc||'').replace(/\s+/g,' '), (s.co||'').replace(/\s+/g,' ')].join('\t')); });
