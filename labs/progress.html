@@ -285,8 +285,8 @@ const EXAM_SA = {
       points:['A correct feature of apoptosis (e.g. the cell shrinks, or caspase enzymes break down proteins and DNA)','A second correct feature (e.g. blebbing into apoptotic bodies that are engulfed by phagocytes, without inflammation)','A correct reason it is important (e.g. removes damaged or cancerous cells, or shapes tissues during development)'] } ],
   'systems-core': [
     { t:'sa', marks:3, q:'After a meal, a person\'s blood glucose concentration rises above the normal range. Explain how the body returns it to the normal range.',
-      model:'The rise in blood glucose is detected by beta cells in the pancreas, which secrete the hormone insulin into the blood. Insulin causes liver and muscle cells to take up glucose and convert it to glycogen, and increases glucose uptake by muscle and fat cells. Blood glucose falls back towards the normal range, and insulin secretion decreases. This is negative feedback, because the response reverses the original change.',
-      points:['The increase is detected by (beta cells in) the pancreas, which secretes insulin','Insulin causes cells (liver, muscle, fat) to take up glucose, with the liver and muscles storing it as glycogen','Identifies this as negative feedback: the response reverses the change and insulin secretion then falls'] },
+      model:'The rise in blood glucose is detected by beta cells in the pancreas, which secrete the hormone insulin into the blood. Insulin increases glucose uptake by muscle and fat cells, and stimulates liver and muscle cells to convert glucose into glycogen for storage. Blood glucose falls back towards the normal range, and insulin secretion decreases. This is negative feedback, because the response reverses the original change.',
+      points:['The increase is detected by (beta cells in) the pancreas, which secretes insulin','Insulin increases glucose uptake by cells (such as muscle and fat), and the liver and muscles store glucose as glycogen','Identifies this as negative feedback: the response reverses the change and insulin secretion then falls'] },
     { t:'sa', marks:2, q:'Explain why the rate of transpiration increases on a windy day.',
       model:'Wind blows away the humid air that builds up next to the leaf surface. This keeps the concentration of water vapour outside the stomata low, so the concentration gradient between the air spaces inside the leaf and the outside air stays steep, and water vapour diffuses out of the stomata faster.',
       points:['Wind removes humid air (water vapour) from around the leaf','This maintains a steep water vapour concentration gradient, so water vapour diffuses out of the stomata faster'] } ],
@@ -320,7 +320,7 @@ TOPICS.forEach(t => t.sets.forEach(s => { const x = EXAM_SA[s.id]; if(x){ s.item
 
 /* Hints shown after a first wrong attempt: they point to the idea needed, without giving the answer away. */
 const HINTS = {
-  'cells-core#0':'Think about what each organelle makes or does: which one holds DNA, which makes proteins, which releases energy from glucose, which captures light, which packages proteins on its surface, and which digests old parts?',
+  'cells-core#0':'Think about what each organelle makes or does: which one holds DNA, which makes proteins, which releases energy from glucose, which captures light, which has ribosomes on its surface, and which digests old parts?',
   'cells-core#1':'Prokaryotes have no membrane-bound organelles. Which structure on the list is not surrounded by a membrane but is still needed by every cell to make proteins?',
   'cells-core#2':'Simple diffusion happens straight through the phospholipid bilayer. Which molecule is small and non-polar enough to pass through the hydrophobic core?',
   'cells-core#3':'"Facilitated" means helped by a protein. Does it need energy (ATP), and which way does the substance move compared with its concentration gradient?',
@@ -447,8 +447,9 @@ const FIGS = {
     <circle cx="180" cy="40" r="4" fill="#C2600F"/><circle cx="120" cy="150" r="4" fill="#C2600F"/><circle cx="70" cy="150" r="4" fill="#C2600F"/>
     ${T(20, 168, 'past', 'start', 10)}${T(214, 170, 'present', 'middle', 10)}`, 'Phylogenetic tree of species A to D; orange dots mark common ancestors')
 };
-const FIGTXT = { 'skills-core#6':' Use targets A, B and C to help: the centre of each target is the true value and each dot is one measurement.', 'u4evo-1#4':' Use the tree below as an example.' };
+const FIGTXT = { 'skills-core#6':' Use targets A, B and C to help: the centre of each target is the true value and each dot is one measurement.' };
 TOPICS.forEach(t => t.sets.forEach(s => s.items.forEach((it, i) => { const k = s.id + '#' + i, f = FIGS[k]; if(f) it.q = it.q + (FIGTXT[k] || '') + f;
+  if(k === 'u4evo-1#4') it.q = 'Look at the phylogenetic tree. ' + it.q.replace(f, '').replace(/^On a phylogenetic tree, two/, 'Two').replace(/are\s*$/, 'are') + f;
   if(k === 'skills-core#6') it.model += ' In the targets, A is accurate and precise, B is precise but not accurate, and C is neither accurate nor precise.'; })));
 
 (function(){
