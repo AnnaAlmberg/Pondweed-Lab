@@ -176,8 +176,8 @@ window.TGate = (function(){
 .sitenav .links a:hover{border-color:var(--line);background:var(--bg)}
 .sitenav .links a[aria-current="page"]{background:var(--leaf);color:#fff}
 .sitenav a:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
-@media (max-width:520px){.sitenav .brand span{display:none}.sitenav .links a{padding:8px 10px;font-size:13px}}
-@media print{.sitenav{display:none}}</style><nav class="sitenav" aria-label="Site"><div class="in"><a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--leaf)"/><path d="M7 16c0-5 3.5-8.5 10-9-.4 6.5-4 10-9 10" fill="#fff"/><path d="M7.5 16.5 13 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round"/></svg><span>VCE Biology Labs</span></a><div class="links"><a href="index.html">Home</a><a href="labs.html">Virtual labs</a><a href="study.html" aria-current="page">Study Hub</a></div></div></nav><main id="app"></main>
+@media (max-width:620px){.sitenav .brand span{display:none}.sitenav .links a{padding:8px 9px;font-size:13px}}@media (max-width:380px){.sitenav .links a{padding:7px 6px;font-size:12px}}
+@media print{.sitenav{display:none}}</style><nav class="sitenav" aria-label="Site"><div class="in"><a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--leaf)"/><path d="M7 16c0-5 3.5-8.5 10-9-.4 6.5-4 10-9 10" fill="#fff"/><path d="M7.5 16.5 13 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round"/></svg><span>VCE Biology Labs</span></a><div class="links"><a href="index.html">Home</a><a href="labs.html">Virtual labs</a><a href="study.html" aria-current="page">Study Hub</a><a href="progress.html">My progress</a></div></div></nav><main id="app"></main>
 <script>
 /* Study Hub content. Types: mcq, num, order, match, sa (self-marked short answer). */
 const TOPICS = [
@@ -623,7 +623,7 @@ function buildItem(set, it, i){
       ol.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = +b.dataset.u; [ord[p-1],ord[p]] = [ord[p],ord[p-1]]; marks = null; draw(); });
       ol.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const p = +b.dataset.d; [ord[p+1],ord[p]] = [ord[p],ord[p+1]]; marks = null; draw(); }); };
     draw();
-    const check = (rec) => { const n = ord.filter((k,p) => k === p).length; if(rec) record(set, i, n === ord.length ? 1 : n/ord.length*0.5, { v:ord.slice() }); marks = 1; draw();
+    const check = (rec) => { const n = ord.filter((k,p) => k === p).length; if(rec){ const tries = (((ST[set.id]||{})[i] || {}).n || 0) + 1, ok = n === ord.length; record(set, i, ok ? (tries === 1 ? 1 : tries === 2 ? 0.75 : 0.5) : n/ord.length*0.5, { v:ord.slice(), n:tries, done: ok ? 1 : 0 }); } marks = 1; draw();
       const firstWrong = ord.findIndex((k,p) => k !== p);
       fb(li.querySelector('.res'), n === ord.length, n === ord.length ? `<b>Correct order.</b> ${it.why}` : `<b>${ord.length - n} step${ord.length-n>1?'s are':' is'} in the wrong place</b> (shaded red). The steps shaded green are already right. Start with step ${firstWrong + 1}: ask yourself what has to happen just before and just after it, then move the red steps and check again.`); };
     li.querySelector('.row button').onclick = () => check(true); if(prev) check(false);
@@ -680,7 +680,8 @@ ${set.items.map(q).join('')}</main><script>window.addEventListener('load',()=>se
 render();
 function teacherGate(){ if(location.hash !== '#teacher') return; if(TGate.ok()){ if(!TEACHER){ TEACHER = true; render(); } return; } TGate.ask(() => { TEACHER = true; render(); }, () => history.replaceState(null, '', location.pathname)); }
 teacherGate(); window.addEventListener('hashchange', teacherGate);
-if(location.hash && location.hash !== '#teacher'){ const el = document.querySelector(location.hash); if(el) el.scrollIntoView(); }
+if(location.hash && location.hash.startsWith('#s-')){ const sid = location.hash.slice(3), set = allSets().find(x => x.id === sid); if(set){ filter = set.tier; applyFilter(); const h = document.querySelector(`#s-${sid} .sethead`); if(h && h.getAttribute('aria-expanded') !== 'true') h.click(); setTimeout(() => document.getElementById('s-' + sid).scrollIntoView(), 50); } }
+else if(location.hash && location.hash !== '#teacher'){ const el = document.querySelector(location.hash); if(el) el.scrollIntoView(); }
 })();
 
 </script></body></html>

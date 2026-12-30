@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#F3F6F4; --panel:#FFFFFF; --ink:#16231E; --muted:#5B6B64; --line:#D7E0DB;
+  --leaf:#1F7A4F; --leaf-soft:#E2F1E8;
+  --iv:#2563C9; --iv-soft:#E4EDFB;
+  --dv:#C2600F; --dv-soft:#FBEBDD;
+  --cv:#56635D; --cv-soft:#ECEFED;
+  --warn:#B42318; --warn-soft:#FDECEA; --ok:#18794E; --ok-soft:#E3F4EA;
+  --wall:#E7EEEA; --bench:#C9B79A; --bench-edge:#A89270; --water:#CFE9F2; --glass:#9FB8C2;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1714; --panel:#17221E; --ink:#E6EFEA; --muted:#9AAEA5; --line:#2A3A33;
+  --leaf:#4CC38A; --leaf-soft:#173328; --iv:#79A6F2; --iv-soft:#1A2A45; --dv:#F0A35E; --dv-soft:#3A2714;
+  --cv:#A9B7B0; --cv-soft:#222E29; --warn:#F28B7F; --warn-soft:#3B1D1A; --ok:#5DD39B; --ok-soft:#163327;
+  --wall:#1B2824; --bench:#5A4C38; --bench-edge:#3F3526; --water:#1E3A45; --glass:#5E7A86; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.01em}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:0}
+.eyebrow{font:600 12px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+header{display:grid;gap:8px}
+header p{color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 12px/1.4 var(--f-body);letter-spacing:.03em}
+.pill.iv{background:var(--iv-soft);color:var(--iv)} .pill.dv{background:var(--dv-soft);color:var(--dv)} .pill.cv{background:var(--cv-soft);color:var(--cv)}
+.pill.ex{background:var(--warn-soft);color:var(--warn)} .pill.ctrl{background:var(--leaf-soft);color:var(--leaf)}
+button{font:600 14px/1 var(--f-body);border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+button.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 12px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--iv);border-color:var(--iv);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:2px}
+.tile b{font:700 30px/1.1 var(--f-display);color:var(--leaf)} .tile span{font-weight:600} .tile small{color:var(--muted);font-size:12px}
+.next{margin:0;padding-left:22px;display:grid;gap:8px} .next a{color:var(--iv);font-weight:600}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.labgrid .lab{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start;background:var(--panel)}
+.labgrid h3{margin:2px 0 0;font:700 17px var(--f-display)} .labgrid ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted);display:grid;gap:2px}
+.labgrid a{color:var(--leaf);font-weight:600;text-decoration:none}
+.labgrid .warn{color:var(--warn)}
+.pill{font:700 11px/1 var(--f-body);text-transform:uppercase;letter-spacing:.04em;padding:5px 8px;border-radius:999px;background:var(--cv-soft);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.prog{background:var(--iv-soft);color:var(--iv)}
+.bar{height:8px;border-radius:99px;background:var(--cv-soft);overflow:hidden} .bar i{display:block;height:100%;background:var(--leaf)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--cv-soft);border:1px solid var(--line)}
+.k.first{background:var(--ok);border-color:var(--ok)} .k.second{background:color-mix(in srgb,var(--ok) 55%,transparent);border-color:var(--ok)} .k.third{background:color-mix(in srgb,var(--ok) 25%,transparent);border-color:var(--ok)}
+.k.wrong{background:var(--warn);border-color:var(--warn)} .k.sa{background:var(--iv);border-color:var(--iv)} .k.open{background:var(--dv-soft);border-color:var(--dv)}
+.tierh{font:700 16px var(--f-display);margin:14px 0 6px}
+.sets{display:grid;gap:8px}
+details.set{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
+details.set summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;list-style:none}
+details.set summary::-webkit-details-marker{display:none}
+.sm{display:grid;flex:1 1 240px} .sm .topic{font:600 11px var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)} .sm b{font:600 15px var(--f-display)}
+.dots{display:flex;gap:3px} .dots .k{margin:0}
+.meta{font-size:13px;color:var(--muted)}
+.qs{margin:10px 0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:q}
+.qs li{counter-increment:q;display:grid;grid-template-columns:26px 22px 1fr auto;gap:6px;align-items:start;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+.qs li::before{content:counter(q) ".";color:var(--muted);font-weight:600}
+.qs .ic{font-weight:700} .qs li.first .ic,.qs li.second .ic,.qs li.third .ic{color:var(--ok)} .qs li.wrong .ic{color:var(--warn)} .qs li.sa .ic{color:var(--iv)}
+.qs .st{color:var(--muted);font-size:12.5px;white-space:nowrap}
+@media (max-width:560px){.qs li{grid-template-columns:22px 18px 1fr}.qs .st{grid-column:3}}
+details.set a{color:var(--leaf);font-weight:600;text-decoration:none;font-size:14px}
+.foot{color:var(--muted);font-size:13px}
+@media print{.row button{display:none} details.set{break-inside:avoid}}
+
+</style></head><body><script>
+window.VL_SUBMIT = window.VL_SUBMIT || 'https://script.google.com/macros/s/AKfycbyj6s7hglLbz7Xew-uqlgi3U6TJUbZ57jDKYjNG8B4F1T5cEiGzH5JT23i58zMSmNwGxA/exec';
+window.TGate = (function(){
+  const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
+  let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
+  async function hash(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vlab:' + t.trim().toLowerCase())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  function ask(onOk, onCancel){
+    if(document.getElementById('tgate')) return;
+    const d = document.createElement('div'); d.id = 'tgate';
+    d.innerHTML = '<div class="tg-box" role="dialog" aria-modal="true" aria-labelledby="tg-h"><h2 id="tg-h">Teacher area</h2><p>This part of the site is for teachers. Enter the teacher passcode to continue.</p><form><input type="password" autocomplete="off" aria-label="Teacher passcode" placeholder="Passcode"><p class="tg-err" role="alert"></p><div class="tg-row"><button type="button" class="tg-no">Back to the lab</button><button type="submit" class="tg-yes">Open</button></div></form></div>';
+    document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
+    d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
+    d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); sessionStorage.setItem(K + '-k', inp.value.trim().toLowerCase()); } catch(err){} d.remove(); onOk && onOk(); }
+      else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
+  }
+  function key(){ try { return sessionStorage.getItem(K + '-k') || ''; } catch(e){ return ''; } }
+  return { ok: () => ok, ask, key };
+})();
+</script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
+#tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#tgate h2{font:700 20px var(--f-display);margin:0}#tgate p{margin:0;color:var(--muted);font-size:14px}
+#tgate input{width:100%;font:16px var(--f-body);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+#tgate .tg-err{color:var(--warn);min-height:1.2em;margin-top:6px}#tgate .tg-row{display:flex;gap:8px;justify-content:flex-end}
+#tgate button{font:600 14px var(--f-body);padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#tgate .tg-yes{background:var(--leaf);border-color:var(--leaf);color:#fff}</style><style>.sitenav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sitenav .in{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.sitenav .brand{display:flex;align-items:center;gap:8px;font:700 15px/1 var(--f-display);color:var(--ink);text-decoration:none;margin-right:auto}
+.sitenav .brand svg{flex:none}
+.sitenav .links{display:flex;gap:4px;flex-wrap:wrap}
+.sitenav .links a{font:600 14px/1 var(--f-body);color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:999px;border:1px solid transparent}
+.sitenav .links a:hover{border-color:var(--line);background:var(--bg)}
+.sitenav .links a[aria-current="page"]{background:var(--leaf);color:#fff}
+.sitenav a:focus-visible{outline:3px solid var(--iv);outline-offset:2px}
+@media (max-width:620px){.sitenav .brand span{display:none}.sitenav .links a{padding:8px 9px;font-size:13px}}@media (max-width:380px){.sitenav .links a{padding:7px 6px;font-size:12px}}
+@media print{.sitenav{display:none}}</style><nav class="sitenav" aria-label="Site"><div class="in"><a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--leaf)"/><path d="M7 16c0-5 3.5-8.5 10-9-.4 6.5-4 10-9 10" fill="#fff"/><path d="M7.5 16.5 13 11" stroke="var(--leaf)" stroke-width="1.4" stroke-linecap="round"/></svg><span>VCE Biology Labs</span></a><div class="links"><a href="index.html">Home</a><a href="labs.html">Virtual labs</a><a href="study.html">Study Hub</a><a href="progress.html" aria-current="page">My progress</a></div></div></nav><main id="app"></main>
+<script>
+/* Study Hub content. Types: mcq, num, order, match, sa (self-marked short answer). */
+const TOPICS = [
+{ id:'cells', unit:'Unit 1 · AoS 1', title:'Cells: structure and function', lab:'osmosis.html', sets:[
+  { id:'cells-core', tier:'core', title:'Cell structure and the plasma membrane', mins:15, items:[
+    { t:'match', q:'Match each organelle to its main function.', pairs:[['Nucleus','Contains DNA and controls the cell\'s activities'],['Ribosome','Site of protein synthesis'],['Mitochondrion','Site of the aerobic stages of cellular respiration'],['Chloroplast','Site of photosynthesis'],['Rough endoplasmic reticulum','Folds and transports proteins made by its ribosomes'],['Lysosome','Contains enzymes that break down worn-out organelles']] },
+    { t:'mcq', q:'Which structure is found in both prokaryotic and eukaryotic cells?', opts:['Ribosomes','A nucleus','Mitochondria','Golgi apparatus'], a:0, why:'All cells have ribosomes, a plasma membrane, cytoplasm and DNA. Prokaryotes lack membrane-bound organelles such as a nucleus or mitochondria.' },
+    { t:'mcq', q:'Which molecule is most likely to cross the plasma membrane by simple diffusion?', opts:['Oxygen','Glucose','Sodium ions','A protein'], a:0, why:'Small, non-polar molecules such as oxygen and carbon dioxide pass straight through the phospholipid bilayer. Glucose and ions need protein channels or carriers.' },
+    { t:'mcq', q:'Facilitated diffusion is', opts:['the passive movement of a substance down its concentration gradient through a channel or carrier protein','movement against a concentration gradient using ATP','the movement of water only','the engulfing of large particles by the membrane'], a:0, why:'Facilitated diffusion is passive (no ATP), but the substance needs a membrane protein to cross the bilayer.' },
+    { t:'num', q:'A cube-shaped cell model has sides of 2 cm. Calculate its surface area to volume ratio (give the first number of the ratio when it is written as x : 1).', ans:3, tol:0.01, unit:': 1', why:'Surface area = 6 × 2 × 2 = 24 cm². Volume = 2 × 2 × 2 = 8 cm³. SA : V = 24 : 8 = 3 : 1.' },
+    { t:'order', q:'Put the stages of the protein secretory pathway in order.', items:['Polypeptide made by ribosomes on the rough ER','Protein folded and transported through the rough ER','Transport vesicle carries the protein to the Golgi apparatus','Protein modified and packaged in the Golgi apparatus','Secretory vesicle moves to the plasma membrane','Vesicle fuses with the membrane and releases the protein (exocytosis)'], why:'Proteins for export are made on the rough ER, modified in the Golgi, then carried in vesicles to the plasma membrane.' },
+  ]},
+  { id:'cells-ext', tier:'ext', title:'Surface area to volume ratio and transport', mins:25, items:[
+    { t:'num', q:'Calculate the SA : V ratio of a cube with sides of 4 cm (give x in x : 1).', ans:1.5, tol:0.01, unit:': 1', why:'SA = 6 × 16 = 96 cm². V = 64 cm³. 96 ÷ 64 = 1.5, so 1.5 : 1. Doubling the side halves the ratio.' },
+    { t:'sa', marks:3, q:'Students placed agar cubes containing an indicator into acid for 10 minutes and measured the percentage of each cube that changed colour.<table class="dt"><tr><th>Side length (cm)</th><th>1</th><th>2</th><th>3</th></tr><tr><th>Volume changed colour (%)</th><td>97</td><td>73</td><td>55</td></tr></table>Describe the trend and explain what it suggests about why cells are small.', model:'As the side length increased from 1 cm to 3 cm, the percentage of the cube that changed colour decreased from 97 % to 55 %. Larger cubes have a smaller surface area to volume ratio, so there is less surface for substances to diffuse in compared with the volume that needs them, and the centre is further from the surface. Cells are small so that they have a large SA : V ratio, allowing nutrients, gases and wastes to diffuse in and out quickly enough to meet their needs.', points:['Describes the trend with data (97 % to 55 %)','Links larger size to a smaller SA : V ratio','Explains that diffusion cannot supply the whole volume quickly, so cells stay small'] },
+    { t:'mcq', q:'Root hair cells contain many mitochondria. The best explanation is that they', opts:['need ATP for the active transport of mineral ions into the cell','use mitochondria to absorb water','photosynthesise in the soil','need mitochondria to grow root hairs only'], a:0, why:'Mineral ions are often taken up against their concentration gradient, which requires ATP from cellular respiration.' },
+    { t:'mcq', q:'In the fluid mosaic model, cholesterol', opts:['helps regulate the fluidity of the membrane','forms channels for ions','is the main component of the cell wall','carries glucose across the membrane'], a:0, why:'Cholesterol sits between phospholipids, stopping the membrane becoming too fluid when warm or too rigid when cold.' },
+    { t:'sa', marks:3, q:'Explain why a large, flat leaf and a folded small intestine wall are both efficient at exchanging substances.', model:'Both structures have a large surface area relative to their volume. A flat leaf is thin, so gases diffuse a short distance between the air and the cells. The folds and villi of the small intestine greatly increase the surface area available for absorbing nutrients. A larger surface area and shorter diffusion distance both increase the rate of exchange.', points:['Identifies a large surface area (or SA : V) in both','Mentions a short diffusion distance (thin)','Links these to a faster rate of exchange'] },
+  ]},
+]},
+{ id:'cycle', unit:'Unit 1 · AoS 1', title:'The cell cycle, apoptosis and stem cells', lab:'mitosis.html', sets:[
+  { id:'cycle-core', tier:'core', title:'Mitosis and the cell cycle', mins:15, items:[
+    { t:'order', q:'Put the stages of mitosis in order.', items:['Prophase: chromosomes condense','Metaphase: chromosomes line up at the equator','Anaphase: sister chromatids are pulled to opposite poles','Telophase: nuclear envelopes re-form','Cytokinesis: the cytoplasm divides'], why:'Remember PMAT, then cytokinesis.' },
+    { t:'num', q:'A student counted 300 cells in a root tip squash. 24 were in mitosis. Calculate the mitotic index (%).', ans:8, tol:0.05, unit:'%', why:'Mitotic index = 24 ÷ 300 × 100 = 8 %.' },
+    { t:'mcq', q:'During which stage is DNA replicated?', opts:['S phase of interphase','Prophase','Anaphase','Cytokinesis'], a:0, why:'DNA replication happens during the S (synthesis) phase, before mitosis begins.' },
+    { t:'mcq', q:'Apoptosis is', opts:['programmed cell death','uncontrolled cell division','the division of the cytoplasm','the replication of DNA'], a:0, why:'Apoptosis removes damaged or unneeded cells in a controlled way, for example the webbing between fingers in the developing embryo.' },
+    { t:'mcq', q:'Which type of stem cell can give rise to every cell type, including the placenta?', opts:['Totipotent','Pluripotent','Multipotent','Differentiated'], a:0, why:'Totipotent cells (such as the zygote) can form all cell types including extra-embryonic tissue. Pluripotent cells can form any body cell but not the placenta.' },
+    { t:'mcq', q:'How does binary fission in bacteria differ from mitosis?', opts:['There is no spindle and no nucleus to divide; the circular chromosome is copied and the cell splits','Binary fission produces genetically different cells','Binary fission only happens in plants','Binary fission involves meiosis'], a:0, why:'Prokaryotes copy their single circular chromosome, the copies separate as the cell lengthens, and the cell divides in two.' },
+  ]},
+  { id:'cycle-ext', tier:'ext', title:'When the cell cycle goes wrong', mins:25, items:[
+    { t:'num', q:'A cell population has a cell cycle of 20 hours and a mitotic index of 5 %. Estimate how many minutes each cell spends in mitosis.', ans:60, tol:0.5, unit:'min', why:'If 5 % of cells are in mitosis, cells spend about 5 % of the cycle in mitosis: 0.05 × 20 h = 1 h = 60 minutes.' },
+    { t:'sa', marks:3, q:'A mutation stops a cell from carrying out apoptosis. Explain how this could lead to a tumour.', model:'Apoptosis normally removes cells with damaged DNA or cells that are no longer needed. If the cell cannot undergo apoptosis, damaged cells survive and keep dividing by mitosis. Their daughter cells inherit the mutation, so a mass of abnormal cells (a tumour) builds up.', points:['States that apoptosis normally removes damaged cells','Damaged cells survive and continue to divide','Cells accumulate to form a tumour'] },
+    { t:'sa', marks:2, q:'Many chemotherapy drugs stop mitosis. Explain why patients often lose their hair.', model:'Chemotherapy drugs affect all rapidly dividing cells, not just cancer cells. Hair follicle cells divide frequently, so their division is also stopped and hair is lost.', points:['Drugs target all rapidly dividing cells','Hair follicle cells divide rapidly, so they are affected'] },
+    { t:'mcq', q:'A checkpoint at the end of G1 detects damaged DNA. What should happen next?', opts:['The cycle pauses for repair, or the cell undergoes apoptosis if the damage cannot be repaired','The cell immediately enters mitosis','The cell divides twice','The damaged DNA is passed to both daughter cells'], a:0, why:'Checkpoints stop damaged cells progressing. If repair fails, apoptosis prevents the damage being passed on.' },
+    { t:'sa', marks:3, q:'Compare embryonic stem cells and adult stem cells in terms of potency and their use in medicine.', model:'Embryonic stem cells are pluripotent, so they can differentiate into any type of body cell, which makes them useful for growing many tissues, but collecting them raises ethical issues because an embryo is destroyed. Adult stem cells are multipotent, so they can only form a limited range of cells (for example, bone marrow cells form blood cells), but they can come from the patient, reducing rejection and ethical concerns.', points:['Embryonic: pluripotent; adult: multipotent','Gives a medical use or advantage of each','Mentions an ethical or rejection issue'] },
+  ]},
+]},
+{ id:'systems', unit:'Unit 1 · AoS 2', title:'Regulating plant and animal systems', lab:'glucose.html', sets:[
+  { id:'systems-core', tier:'core', title:'Homeostasis and plant transport', mins:15, items:[
+    { t:'order', q:'Put the stimulus–response model in order.', items:['Stimulus','Receptor','Control centre','Effector','Response'], why:'A receptor detects the stimulus, the control centre processes it, and an effector carries out the response.' },
+    { t:'mcq', q:'Which is an example of negative feedback?', opts:['Sweating lowers body temperature after it rises','Contractions increase during childbirth','A blood clot growing as more platelets arrive','Body temperature continuing to rise in a fever'], a:0, why:'In negative feedback the response reverses the change, returning the variable to its normal range.' },
+    { t:'match', q:'Match each plant structure to its role in water balance.', pairs:[['Root hair cells','Large surface area for taking in water by osmosis'],['Xylem','Carries water and minerals up from the roots'],['Phloem','Carries sugars around the plant'],['Guard cells','Open and close stomata'],['Waxy cuticle','Reduces evaporation from the leaf surface']] },
+    { t:'mcq', q:'Type 1 diabetes is caused by', opts:['the immune system destroying the insulin-producing beta cells','eating too much sugar','the liver making too much glycogen','too much glucagon'], a:0, why:'Type 1 diabetes is an autoimmune condition. Without insulin, blood glucose stays high.' },
+    { t:'mcq', q:'On a hot day you become dehydrated. Which response helps restore water balance?', opts:['More ADH is released, so the kidneys reabsorb more water','Less ADH is released, so more urine is produced','Sweating increases','The pancreas releases insulin'], a:0, why:'ADH increases the number of aquaporins in the kidney collecting ducts, so more water is reabsorbed and the urine becomes concentrated.' },
+    { t:'mcq', q:'Hyperthyroidism (too much thyroxine) is most likely to cause', opts:['a high metabolic rate, weight loss and feeling hot','a low metabolic rate and weight gain','low blood glucose only','no symptoms'], a:0, why:'Thyroxine increases the metabolic rate. Too much speeds up metabolism, causing weight loss, a fast heart rate and heat intolerance.' },
+  ]},
+  { id:'systems-ext', tier:'ext', title:'Explaining regulation', mins:25, items:[
+    { t:'sa', marks:4, q:'A person walks into a 40 °C day. Explain how their body regulates its temperature, using the stimulus–response model.', model:'The stimulus is a rise in body temperature, detected by thermoreceptors in the skin and hypothalamus. The hypothalamus (control centre) sends signals to effectors. Sweat glands release more sweat, which absorbs heat as it evaporates. Blood vessels in the skin dilate (vasodilation), so more blood flows near the surface and more heat is lost. Body temperature falls back towards 37 °C, which is negative feedback.', points:['Identifies the stimulus and receptors','Names the hypothalamus as the control centre','Describes sweating and vasodilation as effector responses','Links to negative feedback returning temperature to normal'] },
+    { t:'sa', marks:3, q:'Explain why a person with untreated type 1 diabetes can feel tired even though their blood glucose is high.', model:'Without insulin, glucose stays in the blood instead of being taken up by muscle and fat cells. These cells cannot get enough glucose for cellular respiration, so they make less ATP. With less energy available, the person feels tired.', points:['No insulin, so cells take up little glucose','Less glucose for cellular respiration in cells','Less ATP produced, causing tiredness'] },
+    { t:'sa', marks:3, q:'Explain how guard cells help a plant balance photosynthesis and water loss on a hot, dry day.', model:'When water is short, guard cells lose water and become flaccid, closing the stomata. This reduces transpiration, so less water is lost. However, closed stomata also stop carbon dioxide diffusing in, so the rate of photosynthesis falls. The plant trades a lower rate of photosynthesis for water conservation.', points:['Guard cells become flaccid and close the stomata','Less water vapour lost by transpiration','Less carbon dioxide enters, so photosynthesis slows'] },
+    { t:'mcq', q:'Blood glucose falls during a long run. Which hormone is released and from where?', opts:['Glucagon from alpha cells of the pancreas','Insulin from beta cells of the pancreas','ADH from the pituitary gland','Thyroxine from the thyroid gland'], a:0, why:'Glucagon stimulates the liver to break down glycogen into glucose, raising blood glucose.' },
+  ]},
+]},
+{ id:'skills', unit:'Unit 1 · AoS 3', title:'Scientific investigation skills', lab:'../', sets:[
+  { id:'skills-core', tier:'core', title:'Variables, data and errors', mins:15, items:[
+    { t:'match', q:'Match each term to its meaning.', pairs:[['Independent variable','The variable you deliberately change'],['Dependent variable','The variable you measure'],['Controlled variable','A variable kept the same so the test is fair'],['Control group','A group not exposed to the treatment, for comparison'],['Precision','How close repeated measurements are to each other'],['Accuracy','How close a measurement is to the true value']] },
+    { t:'mcq', q:'A student tests how the mass of yeast affects the volume of gas produced in 10 minutes. What is the independent variable?', opts:['Mass of yeast','Volume of gas','Time','Temperature'], a:0, why:'The independent variable is the one deliberately changed: the mass of yeast.' },
+    { t:'mcq', q:'A thermometer always reads 2 °C too high. This is', opts:['a systematic error','a random error','a personal error that repeats fix','not an error'], a:0, why:'A consistent offset is a systematic error. Repeating trials does not remove it; calibrating the thermometer does.' },
+    { t:'mcq', q:'Which type of graph suits "number of students with each blood type"?', opts:['Column graph','Line graph','Scatter graph','Histogram of time'], a:0, why:'Blood type is a categorical variable, so each category gets a separate column.' },
+    { t:'mcq', q:'You repeat your own experiment and get similar results. This shows the results are', opts:['repeatable','reproducible','valid','accurate'], a:0, why:'Repeatable: same person, method and equipment. Reproducible: different people or equipment get similar results.' },
+  ]},
+  { id:'skills-ext', tier:'ext', title:'Designing and evaluating investigations', mins:25, items:[
+    { t:'sa', marks:4, q:'A student investigated the effect of temperature on the rate of yeast respiration. They used 2 g of yeast at 20 °C and 5 g at 40 °C, measured gas for 5 minutes at 20 °C and 10 minutes at 40 °C, and did one trial each. Identify two problems with this method and suggest an improvement for each.', model:'The mass of yeast was not controlled (2 g and 5 g), so differences could be due to the amount of yeast; use the same mass, for example 2 g, at every temperature. The time was not controlled (5 and 10 minutes); measure the gas for the same time, such as 5 minutes. Only one trial was done at each temperature, so precision cannot be judged; repeat each temperature at least three times and calculate a mean. Only two temperatures were tested, so a trend cannot be seen; test at least five temperatures.', points:['Identifies a first problem (for example, mass not controlled)','Gives a matching improvement','Identifies a second problem (for example, time, one trial, or two temperatures)','Gives a matching improvement'] },
+    { t:'sa', marks:2, q:'Write a hypothesis for this aim: "To investigate the effect of light intensity on the rate of photosynthesis in Elodea."', model:'If the light intensity increases, then the rate of photosynthesis (bubbles of oxygen per minute) will increase, because light provides the energy for the light-dependent reactions of photosynthesis.', points:['Predicts a direction for the effect of the IV on the DV','Gives a biological reason'] },
+    { t:'mcq', q:'An experiment is described as valid when', opts:['it measures what it claims to measure and only the independent variable affects the results','its results are close together','it uses expensive equipment','its results support the hypothesis'], a:0, why:'Validity depends on a fair design: controlled variables, a suitable dependent variable and an appropriate method.' },
+    { t:'sa', marks:2, q:'Explain the difference between an extraneous variable and a controlled variable, using an example.', model:'A controlled variable is one the scientist keeps constant on purpose, such as the volume of water in each test tube. An extraneous variable is one that is not deliberately controlled but may affect the results, such as heat from a lamp warming the water in a photosynthesis experiment.', points:['Controlled: deliberately kept constant, with example','Extraneous: not controlled but may affect results, with example'] },
+  ]},
+]},
+{ id:'genetics', unit:'Unit 2 · AoS 1', title:'Inheritance', lab:'flies.html', sets:[
+  { id:'genetics-core', tier:'core', title:'Genes, alleles and crosses', mins:15, items:[
+    { t:'match', q:'Match each term to its definition.', pairs:[['Allele','A version of a gene'],['Genotype','The alleles an organism has for a gene'],['Phenotype','The observable characteristic'],['Homozygous','Two identical alleles for a gene'],['Heterozygous','Two different alleles for a gene'],['Dominant','An allele expressed in the heterozygote']] },
+    { t:'num', q:'Two heterozygous parents (Aa × Aa) have a child. What is the probability (%) that the child has the recessive phenotype?', ans:25, tol:0.1, unit:'%', why:'The Punnett square gives 1 AA : 2 Aa : 1 aa. Only aa (1 in 4) shows the recessive phenotype: 25 %.' },
+    { t:'mcq', q:'A karyotype shows 47 chromosomes with three copies of chromosome 21. This person has', opts:['Down syndrome (trisomy 21)','Turner syndrome','a normal karyotype','Klinefelter syndrome'], a:0, why:'Trisomy 21 (an extra chromosome 21) causes Down syndrome. It usually results from non-disjunction in meiosis.' },
+    { t:'mcq', q:'Meiosis produces', opts:['four genetically different haploid cells','two genetically identical diploid cells','four identical diploid cells','one haploid cell'], a:0, why:'Meiosis involves two divisions and produces four haploid gametes, which differ because of crossing over and independent assortment.' },
+    { t:'mcq', q:'Red–green colour blindness is X-linked recessive. Why is it more common in males?', opts:['Males have one X chromosome, so a single recessive allele is expressed','Males have two X chromosomes','The allele is on the Y chromosome','Females cannot inherit it'], a:0, why:'Males (XY) are hemizygous for X-linked genes. Females need two copies of the recessive allele.' },
+    { t:'num', q:'A heterozygous tall pea plant (Tt) is crossed with a short plant (tt). What percentage of the offspring are expected to be short?', ans:50, tol:0.1, unit:'%', why:'Tt × tt gives 1 Tt : 1 tt, so 50 % short. This is a test cross.' },
+  ]},
+  { id:'genetics-ext', tier:'ext', title:'Pedigrees, dihybrids and linkage', mins:30, items:[
+    { t:'sa', marks:3, q:'Study the pedigree.<svg viewBox="0 0 320 170" class="fig" role="img" aria-label="Pedigree: unaffected parents with one affected daughter, one unaffected son and one unaffected daughter"><line x1="110" y1="35" x2="210" y2="35" stroke="currentColor" stroke-width="2"/><rect x="80" y="20" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="225" cy="35" r="15" fill="none" stroke="currentColor" stroke-width="2"/><line x1="160" y1="35" x2="160" y2="80" stroke="currentColor" stroke-width="2"/><line x1="70" y1="80" x2="250" y2="80" stroke="currentColor" stroke-width="2"/><line x1="70" y1="80" x2="70" y2="105" stroke="currentColor" stroke-width="2"/><line x1="160" y1="80" x2="160" y2="105" stroke="currentColor" stroke-width="2"/><line x1="250" y1="80" x2="250" y2="105" stroke="currentColor" stroke-width="2"/><circle cx="70" cy="120" r="15" fill="currentColor" stroke="currentColor" stroke-width="2"/><rect x="145" y="105" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="250" cy="120" r="15" fill="none" stroke="currentColor" stroke-width="2"/><text x="20" y="40" font-size="13" fill="currentColor">I</text><text x="20" y="125" font-size="13" fill="currentColor">II</text><text x="160" y="160" font-size="11" text-anchor="middle" fill="currentColor">shaded = affected</text></svg>What is the most likely mode of inheritance? Justify your answer.', model:'Autosomal recessive. The trait is recessive because two unaffected parents have an affected daughter, so both parents must be carriers. It is not X-linked recessive because the affected daughter would need to inherit a recessive allele from her father, who would then be affected, but he is unaffected.', points:['States autosomal recessive','Unaffected parents with affected child shows recessive','Unaffected father of an affected daughter rules out X-linked recessive'] },
+    { t:'num', q:'Two genes assort independently. What percentage of offspring from AaBb × AaBb are expected to be aabb?', ans:6.25, tol:0.05, unit:'%', why:'P(aa) = 1/4 and P(bb) = 1/4, so P(aabb) = 1/16 = 6.25 %.' },
+    { t:'num', q:'A test cross for two linked genes produced 200 offspring, of which 34 were recombinants. Calculate the recombination frequency (%).', ans:17, tol:0.1, unit:'%', why:'Recombination frequency = recombinants ÷ total × 100 = 34 ÷ 200 × 100 = 17 %. The smaller this value, the closer together the genes are.' },
+    { t:'sa', marks:3, q:'Explain how meiosis produces genetic variation.', model:'During prophase I, crossing over swaps sections of DNA between non-sister chromatids of homologous chromosomes, creating new combinations of alleles. During metaphase I, homologous pairs line up randomly (independent assortment), so each gamete receives a different mix of maternal and paternal chromosomes. Random fertilisation of these varied gametes adds further variation.', points:['Crossing over in prophase I creates new allele combinations','Independent assortment of homologous pairs in metaphase I','Random fertilisation (or four different gametes)'] },
+    { t:'mcq', q:'Two genes are close together on the same chromosome. In a test cross you would expect', opts:['more offspring with the parental combinations than recombinants','equal numbers of all four phenotypes','no offspring with recessive traits','only recombinant offspring'], a:0, why:'Linked genes tend to be inherited together. Recombinants arise only when crossing over occurs between them.' },
+  ]},
+]},
+{ id:'adapt', unit:'Unit 2 · AoS 2', title:'Reproduction, adaptations and interdependence', lab:'transpiration.html', sets:[
+  { id:'adapt-core', tier:'core', title:'Reproductive strategies and adaptations', mins:15, items:[
+    { t:'match', q:'Match each adaptation to its type.', pairs:[['Thick waxy cuticle on a eucalypt leaf','Structural'],['Kangaroo licking its forearms to cool down','Behavioural'],['Desert hopping mouse producing very concentrated urine','Physiological']] },
+    { t:'mcq', q:'An advantage of asexual reproduction is that', opts:['offspring are produced quickly without needing a mate','it increases genetic diversity','it protects against all diseases','offspring are always better adapted'], a:0, why:'Asexual reproduction is fast and needs only one parent, but the offspring are genetically identical, so diversity is low.' },
+    { t:'mcq', q:'A keystone species is one that', opts:['has a disproportionately large effect on its community relative to its abundance','is the most common species','is always a top predator','is found in only one place'], a:0, why:'Removing a keystone species causes major changes to the community. Examples include large predators and some pollinators.' },
+    { t:'mcq', q:'Which is an example of asexual reproduction?', opts:['Binary fission in bacteria','Pollination of a flower','Fertilisation in frogs','Meiosis in humans'], a:0, why:'Binary fission produces genetically identical offspring from one parent.' },
+    { t:'mcq', q:'Sexual reproduction is advantageous in a changing environment because it', opts:['produces genetically diverse offspring, so some are more likely to survive change','is faster than asexual reproduction','produces identical offspring','needs no energy'], a:0, why:'Variation means some individuals may have traits suited to new conditions.' },
+  ]},
+  { id:'adapt-ext', tier:'ext', title:'Cloning, fire and interdependence', mins:25, items:[
+    { t:'sa', marks:3, q:'Evaluate the use of reproductive cloning to help save an endangered species.', model:'An advantage is that cloning can produce new individuals from a small number of animals, or even from stored tissue, increasing population numbers. A disadvantage is that clones are genetically identical, so cloning does not increase genetic diversity, leaving the population vulnerable to disease and environmental change. Cloning also has a low success rate and is expensive, so it should be combined with habitat protection and breeding programs that maintain diversity.', points:['Gives an advantage (for example, increases numbers)','Gives a disadvantage (for example, no increase in genetic diversity)','Reaches a judgement or suggests combining with other strategies'] },
+    { t:'sa', marks:3, q:'Aboriginal peoples have used cool, patchy cultural burning to manage Country for tens of thousands of years. Some banksias only release their seeds after fire. Explain how this knowledge shows interdependence between people, plants and animals.', model:'Many Australian plants are adapted to fire: some banksias keep seeds in woody cones that open after heat, so new plants grow in the nutrient-rich, open ground after a fire. Cool, patchy burns trigger this regeneration while leaving unburnt areas as refuges for animals. The new growth provides food for herbivores and the patchwork of habitats supports a variety of species, so the health of the plants, animals and people who manage the land depend on each other.', points:['Describes the fire adaptation of banksias (seeds released after fire)','Explains how patchy burning benefits plants and animals','Links people, plants and animals as interdependent'] },
+    { t:'mcq', q:'In a predator–prey relationship, the predator population usually', opts:['rises and falls after the prey population, with a time lag','stays constant regardless of prey','rises when prey numbers fall','is always larger than the prey population'], a:0, why:'When prey increase, more food is available, so predators increase after a delay; then prey decrease and predators follow.' },
+    { t:'sa', marks:2, q:'Explain why a population produced by vegetative propagation (such as banana plantations) is at risk from a new disease.', model:'Vegetative propagation produces genetically identical clones. If one plant is susceptible to the disease, they all are, so the disease can spread through and destroy the whole plantation.', points:['Plants are genetically identical clones','So all are equally susceptible and the disease spreads to all'] },
+  ]},
+]},
+{ id:'u3dna', unit:'Unit 3 · AoS 1', title:'Year 12 preview: DNA, proteins and DNA technology', lab:'flies.html', sets:[
+  { id:'u3dna-1', tier:'u34', title:'From DNA to protein', mins:25, items:[
+    { t:'order', q:'Put the steps of gene expression in a eukaryotic cell in order.', items:['RNA polymerase binds to the promoter','Transcription produces pre-mRNA in the nucleus','Introns are removed and exons joined (RNA processing)','Mature mRNA leaves the nucleus','Ribosomes translate the mRNA, with tRNA bringing amino acids','The polypeptide folds into a functional protein'], why:'Transcription and RNA processing happen in the nucleus; translation happens at ribosomes in the cytoplasm or on the rough ER.' },
+    { t:'num', q:'The coding region of an mRNA is 450 nucleotides long, including the stop codon. How many amino acids are in the polypeptide?', ans:149, tol:0.1, unit:'amino acids', why:'450 ÷ 3 = 150 codons. The stop codon does not code for an amino acid, so there are 149.' },
+    { t:'mcq', q:'The genetic code is described as degenerate. This means', opts:['more than one codon can code for the same amino acid','each codon codes for several amino acids','the code differs between species','the code changes over time'], a:0, why:'There are 64 codons but only 20 amino acids, so most amino acids have several codons.' },
+    { t:'mcq', q:'In the trp operon of bacteria, when tryptophan levels are high', opts:['tryptophan binds the repressor, which binds the operator and stops transcription','the repressor detaches and the genes are transcribed','RNA polymerase transcribes the genes faster','the operon is deleted'], a:0, why:'High tryptophan activates the repressor, switching off the genes for making more tryptophan. This saves energy.' },
+    { t:'mcq', q:'In gel electrophoresis, which fragments travel furthest from the wells?', opts:['The smallest fragments','The largest fragments','The positively charged fragments','Fragments with the most guanine'], a:0, why:'DNA is negatively charged and moves towards the positive electrode. Small fragments move through the gel more easily.' },
+    { t:'mcq', q:'Restriction endonucleases are used in DNA technology to', opts:['cut DNA at specific recognition sequences','join DNA fragments together','copy DNA','separate fragments by size'], a:0, why:'Endonucleases cut, ligase joins, polymerase copies and gel electrophoresis separates.' },
+  ]},
+]},
+{ id:'u3path', unit:'Unit 3 · AoS 2', title:'Year 12 preview: photosynthesis, respiration and enzymes', lab:'transpiration.html', sets:[
+  { id:'u3path-1', tier:'u34', title:'Biochemical pathways', mins:25, items:[
+    { t:'match', q:'Match each stage to where it happens.', pairs:[['Light-dependent reactions','Thylakoid membranes of the chloroplast'],['Light-independent reactions (Calvin cycle)','Stroma of the chloroplast'],['Glycolysis','Cytosol'],['Krebs cycle','Mitochondrial matrix'],['Electron transport chain','Inner mitochondrial membrane (cristae)']] },
+    { t:'mcq', q:'A competitive inhibitor slows an enzyme because it', opts:['binds to the active site, blocking the substrate','changes the shape of the active site by binding elsewhere','breaks the enzyme down','adds energy to the reaction'], a:0, why:'Competitive inhibitors resemble the substrate. Increasing the substrate concentration can overcome them.' },
+    { t:'mcq', q:'Yeast carrying out anaerobic fermentation produces', opts:['ethanol, carbon dioxide and 2 ATP per glucose','lactic acid and oxygen','water and lots of ATP','glucose and oxygen'], a:0, why:'Yeast fermentation converts pyruvate into ethanol and carbon dioxide, so only the 2 ATP from glycolysis are made.' },
+    { t:'mcq', q:'Coenzymes such as NAD⁺ and NADP⁺ are important because they', opts:['carry electrons and hydrogen ions between reactions','are the substrates of every enzyme','store genetic information','form the cell membrane'], a:0, why:'Loaded coenzymes (NADH, NADPH) carry electrons and H⁺ from one stage to the next, for example to the electron transport chain.' },
+    { t:'sa', marks:3, q:'Explain why the rate of photosynthesis increases with temperature at first, then falls at high temperatures.', model:'Photosynthesis is controlled by enzymes such as Rubisco. As temperature increases, molecules have more kinetic energy and collide more often, so the rate increases. Above the optimum temperature, the bonds holding the enzymes\' tertiary structure break, the active site changes shape (denaturation) and the substrate no longer fits, so the rate falls.', points:['Photosynthesis depends on enzymes','More kinetic energy and collisions up to the optimum','Denaturation changes the active site above the optimum'] },
+  ]},
+]},
+{ id:'u4imm', unit:'Unit 4 · AoS 1', title:'Year 12 preview: the immune response', lab:'glucose.html', sets:[
+  { id:'u4imm-1', tier:'u34', title:'Defending the body', mins:25, items:[
+    { t:'match', q:'Match each immune component to its role.', pairs:[['Neutrophil','Engulfs bacteria by phagocytosis'],['Mast cell','Releases histamine in inflammation'],['Natural killer cell','Kills virus-infected and cancer cells'],['Complement proteins','Form pores that lyse bacteria and mark them for phagocytosis'],['Interferons','Signal nearby cells to resist viral infection']] },
+    { t:'order', q:'Put the steps of the humoral (antibody) response in order.', items:['A dendritic cell engulfs a pathogen and presents its antigen','The dendritic cell travels to a lymph node','A helper T cell with a matching receptor is activated','The helper T cell releases cytokines that activate a matching B cell','The B cell divides (clonal expansion) into plasma cells and memory cells','Plasma cells secrete antibodies against the antigen'], why:'Antigen presentation activates helper T cells, which activate the B cell with the matching receptor.' },
+    { t:'mcq', q:'Recovering from chickenpox gives you', opts:['natural active immunity','artificial active immunity','natural passive immunity','artificial passive immunity'], a:0, why:'Your own immune system made the antibodies and memory cells after a natural infection.' },
+    { t:'mcq', q:'Herd immunity protects people who cannot be vaccinated because', opts:['if enough people are immune, the pathogen cannot spread easily through the population','vaccines are passed between people','unvaccinated people make antibodies from the air','the pathogen dies out immediately after one vaccination'], a:0, why:'With a high proportion immune, chains of transmission are broken, protecting vulnerable people.' },
+    { t:'sa', marks:3, q:'Explain how a vaccine leads to long-term protection against a disease.', model:'A vaccine contains antigens from the pathogen (or instructions to make them) but does not cause the disease. The immune system responds by activating helper T cells and B cells with matching receptors. These cells undergo clonal expansion, producing antibodies and memory B and T cells. If the person is later exposed, memory cells respond quickly with a larger secondary response, destroying the pathogen before symptoms develop.', points:['Vaccine contains antigens but does not cause disease','Activates specific B and T cells, producing memory cells','Memory cells give a faster, larger secondary response'] },
+  ]},
+]},
+{ id:'u4evo', unit:'Unit 4 · AoS 2', title:'Year 12 preview: genetic change and evolution', lab:'flies.html', sets:[
+  { id:'u4evo-1', tier:'u34', title:'Changing gene pools', mins:25, items:[
+    { t:'num', q:'In a population of 500 snails, 240 are AA, 220 are Aa and 40 are aa. Calculate the frequency of allele a (as a decimal).', ans:0.3, tol:0.005, unit:'', why:'Total alleles = 2 × 500 = 1000. Copies of a = 220 + 2 × 40 = 300. Frequency = 300 ÷ 1000 = 0.3.' },
+    { t:'mcq', q:'A small group of birds is blown to a new island and starts a population with different allele frequencies from the mainland. This is', opts:['the founder effect, a type of genetic drift','gene flow','natural selection','a mutation'], a:0, why:'The founders carry only a sample of the original gene pool, so allele frequencies differ by chance.' },
+    { t:'sa', marks:3, q:'Explain how a population of bacteria becomes resistant to an antibiotic.', model:'Within a bacterial population there is variation, and some bacteria carry a mutation that makes them resistant. When the antibiotic is used, it is a selection pressure: susceptible bacteria die, while resistant bacteria survive and reproduce by binary fission, passing on the resistance allele. Over many generations the frequency of the resistance allele increases until most of the population is resistant.', points:['Existing variation from random mutation','Antibiotic acts as a selection pressure: resistant bacteria survive and reproduce','Frequency of the resistance allele increases over generations'] },
+    { t:'mcq', q:'Allopatric speciation begins when', opts:['a population is split by a geographical barrier, stopping gene flow','two species interbreed','a population grows larger','all individuals become identical'], a:0, why:'Isolated populations experience different selection pressures and drift, and over time become reproductively isolated.' },
+    { t:'mcq', q:'On a phylogenetic tree, two species that share a more recent common ancestor are', opts:['more closely related','less closely related','not related','always the same species'], a:0, why:'The closer the branching point (node), the more recent the shared ancestor and the closer the relationship.' },
+  ]},
+]},
+{ id:'exam', unit:'All units', title:'Exam and SAC skills', lab:'../', sets:[
+  { id:'exam-1', tier:'ext', title:'Answering VCE questions well', mins:20, items:[
+    { t:'match', q:'Match each command term to what it asks you to do.', pairs:[['Identify','Name or point out, with no explanation'],['Describe','Give the features or characteristics'],['Explain','Give reasons or causes: say how or why'],['Compare','Give similarities and differences'],['Evaluate','Weigh up strengths and weaknesses and reach a judgement'],['Justify','Support a claim or answer with evidence']] },
+    { t:'sa', marks:3, q:'A student wrote this answer to "Explain why red blood cells burst in distilled water (3 marks)": <blockquote>"Because the water goes in and they burst."</blockquote>Rewrite it to earn full marks.', model:'Distilled water has a lower solute concentration than the cytoplasm of the red blood cells (it is hypotonic). Water moves into the cells by osmosis across the partially permeable plasma membrane. Animal cells have no cell wall to resist the pressure, so the cells swell and burst (haemolysis).', points:['Compares solute concentrations (hypotonic)','Names osmosis across the partially permeable membrane','States that there is no cell wall, so the cells burst'] },
+    { t:'mcq', q:'A 3-mark "explain" question usually needs', opts:['three linked points that build a cause-and-effect chain','one key word','a diagram only','a definition copied from the textbook'], a:0, why:'Each mark is usually for a separate, linked point. Plan three steps from cause to effect.' },
+    { t:'sa', marks:2, q:'Describe the trend in this data: <table class="dt"><tr><th>Temperature (°C)</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th></tr><tr><th>Rate (bubbles/min)</th><td>5</td><td>12</td><td>21</td><td>14</td><td>3</td></tr></table>', model:'As temperature increased from 10 °C to 30 °C, the rate increased from 5 to 21 bubbles per minute, reaching a peak at 30 °C. Above 30 °C the rate decreased, falling to 3 bubbles per minute at 50 °C.', points:['Describes the increase to a peak, with data','Describes the decrease after the peak, with data'] },
+  ]},
+]},
+];
+
+/* Exam-style short answer questions added to the homework sets (and one Year 12 preview set). */
+const EXAM_SA = {
+  'cells-core': [
+    { t:'sa', marks:3, q:'Oxygen crosses the plasma membrane freely, but glucose does not. Explain how the structure of the plasma membrane accounts for this difference.',
+      model:'The plasma membrane is a phospholipid bilayer with a hydrophobic (non-polar) core. Oxygen is a small, non-polar molecule, so it passes straight through the bilayer by simple diffusion. Glucose is larger and polar, so it cannot pass through the hydrophobic core and must cross through specific channel or carrier proteins (facilitated diffusion).',
+      points:['States that the membrane is a phospholipid bilayer with a hydrophobic (non-polar) core','Oxygen is small and non-polar, so it diffuses directly through the bilayer','Glucose is large and polar, so it needs a channel or carrier protein to cross'] },
+    { t:'sa', marks:2, q:'Compare prokaryotic and eukaryotic cells by giving one similarity and one difference.',
+      model:'Similarity: both have a plasma membrane, cytosol, ribosomes and DNA. Difference: eukaryotic cells have a membrane-bound nucleus and membrane-bound organelles such as mitochondria, whereas prokaryotic cells have no membrane-bound organelles and their DNA is in a nucleoid region.',
+      points:['One correct similarity (e.g. both have ribosomes, a plasma membrane, cytosol or DNA)','One correct difference, stated for both cell types (e.g. membrane-bound nucleus in eukaryotes but not in prokaryotes)'] } ],
+  'cycle-core': [
+    { t:'sa', marks:2, q:'Describe what happens during the S phase of the cell cycle and explain why it must occur before mitosis.',
+      model:'During S phase the DNA is replicated, so each chromosome becomes two identical sister chromatids. This must happen before mitosis so that when the sister chromatids separate, each daughter cell receives a complete and identical set of chromosomes.',
+      points:['DNA is replicated, forming two identical sister chromatids for each chromosome','So that each daughter cell receives a complete, identical set of chromosomes'] },
+    { t:'sa', marks:3, q:'Apoptosis is programmed cell death. Describe two features of apoptosis and explain why apoptosis is important in a multicellular organism.',
+      model:'During apoptosis the cell shrinks and enzymes called caspases break down its proteins and DNA. The membrane forms blebs that break off as membrane-bound apoptotic bodies, which are engulfed by phagocytes, so the cell contents do not leak and cause inflammation. Apoptosis is important because it removes damaged or potentially cancerous cells, and it shapes tissues during development, such as separating the fingers of a developing embryo.',
+      points:['A correct feature of apoptosis (e.g. the cell shrinks, or caspase enzymes break down proteins and DNA)','A second correct feature (e.g. blebbing into apoptotic bodies that are engulfed by phagocytes, without inflammation)','A correct reason it is important (e.g. removes damaged or cancerous cells, or shapes tissues during development)'] } ],
+  'systems-core': [
+    { t:'sa', marks:3, q:'After a meal, a person\'s blood glucose concentration rises above the normal range. Explain how the body returns it to the normal range.',
+      model:'The rise in blood glucose is detected by beta cells in the pancreas, which secrete the hormone insulin into the blood. Insulin causes liver and muscle cells to take up glucose and convert it to glycogen, and increases glucose uptake by muscle and fat cells. Blood glucose falls back towards the normal range, and insulin secretion decreases. This is negative feedback, because the response reverses the original change.',
+      points:['The increase is detected by (beta cells in) the pancreas, which secretes insulin','Insulin causes cells (liver, muscle, fat) to take up glucose, with the liver and muscles storing it as glycogen','Identifies this as negative feedback: the response reverses the change and insulin secretion then falls'] },
+    { t:'sa', marks:2, q:'Explain why the rate of transpiration increases on a windy day.',
+      model:'Wind blows away the humid air that builds up next to the leaf surface. This keeps the concentration of water vapour outside the stomata low, so the concentration gradient between the air spaces inside the leaf and the outside air stays steep, and water vapour diffuses out of the stomata faster.',
+      points:['Wind removes humid air (water vapour) from around the leaf','This maintains a steep water vapour concentration gradient, so water vapour diffuses out of the stomata faster'] } ],
+  'skills-core': [
+    { t:'sa', marks:3, q:'A student investigated the effect of temperature on the rate of respiration in yeast by measuring the volume of carbon dioxide produced in 10 minutes. Identify the independent variable, the dependent variable and one controlled variable in this investigation.',
+      model:'Independent variable: the temperature of the yeast mixture. Dependent variable: the volume of carbon dioxide produced in 10 minutes. Controlled variable: for example, the mass of yeast, the volume and concentration of the sugar solution, or the time allowed.',
+      points:['Independent variable: temperature','Dependent variable: volume of carbon dioxide produced (in 10 minutes)','One appropriate controlled variable (e.g. mass of yeast, volume or concentration of sugar solution)'] },
+    { t:'sa', marks:2, q:'Distinguish between the accuracy and the precision of a set of measurements.',
+      model:'Accuracy is how close a measurement is to the true value. Precision is how close repeated measurements are to each other.',
+      points:['Accuracy: how close a measurement is to the true value','Precision: how close repeated measurements are to each other'] } ],
+  'genetics-core': [
+    { t:'sa', marks:2, q:'Distinguish between genotype and phenotype, using an example.',
+      model:'A genotype is the combination of alleles an organism has for a gene, for example Pp in a pea plant. A phenotype is the observable characteristic that results from the genotype and its interaction with the environment, for example purple flowers.',
+      points:['Genotype: the combination of alleles for a gene, with an example (e.g. Pp)','Phenotype: the observable characteristic (resulting from genotype and environment), with an example (e.g. purple flowers)'] },
+    { t:'sa', marks:3, q:'In pea plants, the allele for purple flowers (P) is dominant to the allele for white flowers (p). Describe how a test cross could be used to find out whether a purple-flowered plant is homozygous or heterozygous.',
+      model:'Cross the purple-flowered plant with a white-flowered plant, which must be homozygous recessive (pp). If all of the offspring have purple flowers, the purple plant is most likely homozygous (PP). If about half of the offspring have purple flowers and half have white flowers (a 1:1 ratio), the purple plant is heterozygous (Pp).',
+      points:['Cross the purple plant with a homozygous recessive (pp, white-flowered) plant','All purple offspring indicates the plant is homozygous (PP)','About half purple and half white offspring (1:1) indicates the plant is heterozygous (Pp)'] } ],
+  'adapt-core': [
+    { t:'sa', marks:3, q:'Compare asexual and sexual reproduction in terms of the genetic variation of the offspring, and give one advantage of each.',
+      model:'Asexual reproduction produces offspring that are genetically identical to the parent (clones). An advantage is that it is fast and does not need a mate, so a well-suited organism can quickly colonise a stable environment. Sexual reproduction produces genetically varied offspring because of crossing over and independent assortment in meiosis and random fertilisation. An advantage is that variation increases the chance that some offspring will survive if the environment changes or a new disease appears.',
+      points:['Asexual: offspring are genetically identical to the parent','Sexual: offspring are genetically varied (meiosis and fertilisation)','One correct advantage of each (e.g. asexual is fast with no mate needed; sexual variation helps survival in a changing environment)'] },
+    { t:'sa', marks:2, q:'Many Australian desert plants have small leaves with sunken stomata. Explain how these features help the plants survive in a hot, dry environment.',
+      model:'Small leaves have a smaller surface area, so less water is lost by transpiration. Sunken stomata trap a layer of humid air above the pores, which reduces the water vapour concentration gradient between the inside of the leaf and the air, so water vapour diffuses out more slowly.',
+      points:['Small leaves reduce the surface area for water loss by transpiration','Sunken stomata trap humid air, reducing the concentration gradient so less water vapour diffuses out'] } ],
+  'u3dna-1': [
+    { t:'sa', marks:3, q:'The trp operon in <i>E. coli</i> codes for the enzymes needed to make the amino acid tryptophan. Explain how the operon is switched off when tryptophan is plentiful.',
+      model:'When tryptophan is plentiful, tryptophan molecules bind to the trp repressor protein and activate it (tryptophan acts as a corepressor). The active repressor binds to the operator region of the operon. This blocks RNA polymerase from transcribing the structural genes, so the enzymes for making tryptophan are not produced and the cell does not waste energy making more.',
+      points:['Tryptophan binds to (and activates) the repressor protein','The active repressor binds to the operator','RNA polymerase is blocked, so the structural genes are not transcribed and the enzymes are not made'] } ]
+};
+TOPICS.forEach(t => t.sets.forEach(s => { const x = EXAM_SA[s.id]; if(x){ s.items.push(...x); s.mins = Math.round((s.mins + (s.tier === 'core' ? 8 : 4))/5)*5; } }));
+
+/* Hints shown after a first wrong attempt: they point to the idea needed, without giving the answer away. */
+const HINTS = {
+  'cells-core#0':'Think about what each organelle makes or does: which one holds DNA, which makes proteins, which releases energy from glucose, which captures light, which packages proteins on its surface, and which digests old parts?',
+  'cells-core#1':'Prokaryotes have no membrane-bound organelles. Which structure on the list is not surrounded by a membrane but is still needed by every cell to make proteins?',
+  'cells-core#2':'Simple diffusion happens straight through the phospholipid bilayer. Which molecule is small and non-polar enough to pass through the hydrophobic core?',
+  'cells-core#3':'"Facilitated" means helped by a protein. Does it need energy (ATP), and which way does the substance move compared with its concentration gradient?',
+  'cells-core#4':'Surface area of a cube = 6 × side × side. Volume = side × side × side. Divide surface area by volume to get x in x : 1.',
+  'cells-ext#0':'Use SA = 6 × side² and V = side³ for a 4 cm cube, then divide SA by V. Check the ratio gets smaller as the cube gets bigger.',
+  'cells-ext#2':'Mitochondria supply ATP. Which way do mineral ions move into root hair cells compared with their concentration gradient, and what does that type of transport need?',
+  'cells-ext#3':'Cholesterol sits between the phospholipid tails. Think about what happens to membranes when they get too warm (too fluid) or too cold (too rigid).',
+  'cycle-core#1':'Mitotic index = (number of cells in mitosis ÷ total number of cells) × 100.',
+  'cycle-core#2':'Mitosis divides chromosomes that have already been copied. In which part of interphase is the DNA synthesised?',
+  'cycle-core#3':'The word "programmed" is the key: is this death controlled by the cell itself, or caused by injury?',
+  'cycle-core#4':'"Toti-" means total. Which type of stem cell can form every cell type, including the tissues outside the embryo such as the placenta?',
+  'cycle-core#5':'Bacteria are prokaryotes. Do they have a nucleus or a spindle? Think about how their single circular chromosome is copied and separated.',
+  'cycle-ext#0':'The mitotic index is the fraction of the cell cycle spent in mitosis. Convert 20 hours into minutes first, then find 5 % of it.',
+  'cycle-ext#3':'A checkpoint stops a damaged cell from carrying on. What are the two possible outcomes if the damage can or cannot be fixed?',
+  'systems-core#1':'Negative feedback reverses a change and brings a variable back towards normal. Which option shows the response cancelling out the original change?',
+  'systems-core#2':'Follow the water: where does it enter, which tissue carries water up, which carries sugars, what controls the size of the pores, and what stops evaporation from the surface?',
+  'systems-core#3':'Type 1 diabetes is an autoimmune disease. Which cells does the immune system attack, and what hormone do they normally make?',
+  'systems-core#4':'When you are dehydrated the body needs to keep water. Which hormone makes the kidneys reabsorb more water, and does its level go up or down?',
+  'systems-core#5':'Thyroxine controls the metabolic rate. If there is too much of it, would metabolism speed up or slow down, and what would that do to body heat and mass?',
+  'systems-ext#3':'When blood glucose falls, the body needs a hormone that raises it by breaking down glycogen. Which pancreatic cells release it: alpha or beta?',
+  'skills-core#0':'Ask yourself for each term: is it what you change, what you measure, what you keep the same, the group used for comparison, how close repeats are to each other, or how close a value is to the true value?',
+  'skills-core#1':'The independent variable is the one the student deliberately changes. Read the question again: what does the student choose different amounts of?',
+  'skills-core#2':'The error is the same size and in the same direction every time. Is that random or systematic?',
+  'skills-core#3':'Blood type is a category, not a number on a continuous scale. Which graph is used for categories?',
+  'skills-core#4':'Who repeated the experiment: the same person with the same method, or someone else? Repeatable and reproducible mean different things.',
+  'skills-ext#2':'Validity is about whether the experiment is a fair test of what it claims to test. What must be true about the other variables?',
+  'genetics-core#0':'For each term ask: is it a version of a gene, the alleles an organism has, the characteristic you can see, two identical alleles, two different alleles, or the allele that shows when present?',
+  'genetics-core#1':'Draw a Punnett square for Aa × Aa. How many of the four boxes are aa? Turn that fraction into a percentage.',
+  'genetics-core#2':'"Tri-" means three. Which condition is caused by having three copies of chromosome 21?',
+  'genetics-core#3':'Meiosis has two divisions and halves the chromosome number. How many cells result, are they haploid or diploid, and are they identical?',
+  'genetics-core#4':'Males are XY. How many copies of an X-linked gene do they have, so how many recessive alleles are needed for the condition to show?',
+  'genetics-core#5':'Draw a Punnett square for Tt × tt. What fraction of the boxes are tt?',
+  'genetics-ext#1':'Work out each gene separately: the chance of aa from Aa × Aa and the chance of bb from Bb × Bb. Then multiply the two probabilities and turn the answer into a percentage.',
+  'genetics-ext#2':'Recombination frequency = (number of recombinant offspring ÷ total offspring) × 100.',
+  'genetics-ext#4':'Genes that are close together are rarely separated by crossing over. Would you expect more parental or more recombinant combinations?',
+  'adapt-core#0':'Structural adaptations are body features, behavioural adaptations are actions, and physiological adaptations are internal body processes. Sort each example into one of these.',
+  'adapt-core#1':'Asexual reproduction needs only one parent. What does that mean for how fast and how easily offspring can be produced?',
+  'adapt-core#2':'Think of the keystone in an arch: removing it makes the whole structure collapse. Is the effect of the species large or small compared with how many of them there are?',
+  'adapt-core#3':'Asexual reproduction involves one parent and no gametes. Which option produces offspring without fertilisation?',
+  'adapt-core#4':'When the environment changes, does it help if all offspring are identical, or if they are different from each other? Why?',
+  'adapt-ext#2':'Predators depend on prey for food. When prey numbers rise, what happens to predator numbers, and does it happen immediately or after a delay?',
+  'u3dna-1#1':'Each codon is three nucleotides. Work out how many codons there are, then remember the stop codon does not code for an amino acid.',
+  'u3dna-1#2':'There are 64 codons but only 20 amino acids. What does that tell you about how many codons can code for one amino acid?',
+  'u3dna-1#3':'The trp operon is a repressible operon: the cell does not need to make tryptophan when there is plenty. What does tryptophan bind to, and what does that complex block?',
+  'u3dna-1#4':'DNA fragments move through the gel pores towards the positive electrode. Which fragments can move through the gel most easily?',
+  'u3dna-1#5':'Restriction enzymes recognise particular base sequences. What do they do to the DNA at those sites?',
+  'u3path-1#0':'Photosynthesis happens in the chloroplast (thylakoid membranes and stroma). Respiration starts in the cytosol, then moves into the mitochondrion (matrix and inner membrane). Place each stage.',
+  'u3path-1#1':'"Competitive" means competing with the substrate for the same place. Where on the enzyme does a competitive inhibitor bind?',
+  'u3path-1#2':'Anaerobic fermentation in yeast is not the same as lactic acid fermentation in muscle. What are its two products, and how much ATP does glycolysis alone make?',
+  'u3path-1#3':'Coenzymes are loaded and unloaded as they move between reactions. What do NADH and NADPH carry?',
+  'u4imm-1#0':'Match each cell or molecule to what it does: engulfing bacteria, releasing histamine, killing infected or abnormal cells, punching holes in pathogens and tagging them, or warning nearby cells about viruses.',
+  'u4imm-1#2':'Did your body make its own antibodies (active or passive)? Did it happen through infection or through a vaccine (natural or artificial)?',
+  'u4imm-1#3':'A pathogen needs a chain of susceptible people to spread. What happens to that chain when most people are immune?',
+  'u4evo-1#0':'Count the a alleles: each aa snail has two and each Aa snail has one. Divide by the total number of alleles (2 × 500).',
+  'u4evo-1#1':'A small group starts a new population, so it carries only a sample of the original alleles. Is this natural selection, or a type of chance change in allele frequencies?',
+  'u4evo-1#3':'"Allo-" means other and "patric" means place. What first separates the two populations?',
+  'u4evo-1#4':'On a phylogenetic tree, follow the branches back to where they join. What does a more recent branching point tell you about two species?',
+  'exam-1#0':'Command terms ask for different depths. Which ones only need a name, which need features, which need reasons, which need similarities and differences, and which need a judgement?',
+  'exam-1#2':'"Explain" needs reasons, not just a statement. For 3 marks, how many connected ideas should the answer contain?'
+};
+TOPICS.forEach(t => t.sets.forEach(s => s.items.forEach((it, i) => { const h = HINTS[s.id + '#' + i]; if(h) it.hint = h; })));
+
+/* Diagrams: inline SVG, drawn with currentColor so they work in light mode, dark mode and print. */
+const FIG = (w, h, body, label) => `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" style="max-width:${w}px">${body}</svg>`;
+const T = (x, y, t, a='middle', s=12, wt=500) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${wt}" fill="currentColor" font-family="Inter, Arial, sans-serif">${t}</text>`;
+const FIGS = {
+  'cells-core#4': FIG(260, 170, `
+    <path d="M70 60 L130 30 L190 60 L190 130 L130 160 L70 130 Z" fill="#2E8B57" fill-opacity=".18" stroke="currentColor" stroke-width="2"/>
+    <path d="M70 60 L130 90 L190 60 M130 90 L130 160" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M60 64 L60 126" stroke="currentColor" marker-start="url(#a1)" marker-end="url(#a1)"/>${T(46, 100, '2 cm', 'middle', 12)}
+    <path d="M136 168 L192 140" stroke="currentColor"/>${T(178, 166, '2 cm', 'start', 12)}
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`, 'A cube with sides of 2 cm'),
+  'cells-core#6': FIG(380, 192, `
+    <rect x="10" y="20" width="340" height="150" fill="none"/>
+    ${Array.from({length:15}, (_,i) => { const x = 22 + i*22; return (i===6||i===7) ? '' : `<circle cx="${x}" cy="62" r="8" fill="#2563C9" fill-opacity=".75"/><path d="M${x-3} 70 q-2 14 0 26 M${x+3} 70 q2 14 0 26" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="${x}" cy="138" r="8" fill="#2563C9" fill-opacity=".75"/><path d="M${x-3} 130 q-2 -14 0 -26 M${x+3} 130 q2 -14 0 -26" stroke="currentColor" stroke-width="1.6" fill="none"/>`; }).join('')}
+    <path d="M150 48 h44 v104 h-44 z" rx="8" fill="#C2600F" fill-opacity=".35" stroke="#C2600F" stroke-width="2"/><path d="M166 48 v104 M178 48 v104" stroke="#C2600F" stroke-width="1.5" stroke-dasharray="3 3"/>
+    ${T(56, 16, 'outside the cell', 'middle', 11)}${T(56, 186, 'inside the cell', 'middle', 11)}
+    <circle cx="336" cy="28" r="4" fill="currentColor"/>${T(346, 32, 'O₂', 'start', 11)}<path d="M336 34 v70" stroke="currentColor" stroke-dasharray="3 3" marker-end="url(#a2)"/>
+    <path d="M172 24 v20" stroke="currentColor"/>${T(172, 16, 'channel / carrier protein', 'middle', 11)}
+    <path d="M262 174 L248 104" stroke="currentColor"/>${T(264, 186, 'hydrophobic tails', 'start', 10)}
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`, 'Phospholipid bilayer with a channel protein; oxygen crossing the bilayer'),
+  'cycle-core#6': FIG(260, 230, `
+    <g transform="translate(130 112)"><path d="M0.0 -90.0 A90 90 0 0 1 52.9 72.8 L35.3 48.5 A60 60 0 0 0 0.0 -60.0 Z" fill="#2E8B57" fill-opacity=".32" stroke="currentColor"/>${T(71.3, -18.2, 'G₁', 'middle', 13, 700)}<path d="M52.9 72.8 A90 90 0 0 1 -85.6 27.8 L-57.1 18.5 A60 60 0 0 0 35.3 48.5 Z" fill="#2563C9" fill-opacity=".3" stroke="currentColor"/>${T(-23.2, 76.3, 'S', 'middle', 13, 700)}<path d="M-85.6 27.8 A90 90 0 0 1 -52.9 -72.8 L-35.3 -48.5 A60 60 0 0 0 -57.1 18.5 Z" fill="#C2600F" fill-opacity=".3" stroke="currentColor"/>${T(-71.3, -18.2, 'G₂', 'middle', 13, 700)}<path d="M-52.9 -72.8 A90 90 0 0 1 -0.0 -90.0 L-0.0 -60.0 A60 60 0 0 0 -35.3 -48.5 Z" fill="#7B3FB8" fill-opacity=".45" stroke="currentColor"/>${T(-23.2, -66.3, 'M', 'middle', 13, 700)}
+      ${T(0, 0, 'interphase', 'middle', 11, 600)}${T(0, 14, '= G₁ + S + G₂', 'middle', 11)}
+    </g>${T(130, 222, 'M = mitosis and cytokinesis (the shortest phase)', 'middle', 11)}`, 'The cell cycle: G1, S, G2 and M phases'),
+  'systems-core#6': FIG(320, 190, `
+    <path d="M40 20 V160 H305" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="41" y="88" width="264" height="32" fill="#2E8B57" fill-opacity=".15"/>${T(46, 84, 'normal range', 'start', 10)}
+    <path d="M48 104 C80 104 90 100 104 74 C118 46 130 40 146 44 C170 52 186 90 214 102 C240 110 270 104 300 104" fill="none" stroke="#C2600F" stroke-width="2.5"/>
+    <path d="M104 150 v8" stroke="currentColor"/>${T(104, 176, 'meal', 'middle', 11)}<path d="M104 158 L104 140" stroke="currentColor" stroke-dasharray="2 2"/>
+    ${T(172, 184, 'Time', 'middle', 11)}<text x="14" y="92" transform="rotate(-90 14 92)" text-anchor="middle" font-size="11" fill="currentColor" font-family="Inter, Arial, sans-serif">Blood glucose</text>`, 'Graph of blood glucose rising after a meal and returning to the normal range'),
+  'skills-core#6': FIG(340, 150, `
+    ${[[60,'A'],[170,'B'],[280,'C']].map(([cx,l]) => `<circle cx="${cx}" cy="66" r="48" fill="none" stroke="currentColor"/><circle cx="${cx}" cy="66" r="30" fill="none" stroke="currentColor"/><circle cx="${cx}" cy="66" r="12" fill="#C2600F" fill-opacity=".35" stroke="currentColor"/>${T(cx, 138, 'Target ' + l, 'middle', 12, 600)}`).join('')}
+    ${[[58,64],[62,69],[56,68],[64,63]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}
+    ${[[196,40],[199,45],[193,44],[200,39]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}
+    ${[[250,40],[300,90],[268,98],[310,46]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}`, 'Three targets: A clustered on the centre, B clustered away from the centre, C scattered'),
+  'adapt-core#6': FIG(340, 170, `
+    <path d="M10 40 H330 V120 H10 Z" fill="#2E8B57" fill-opacity=".14" stroke="currentColor"/>
+    <path d="M10 40 H330" stroke="currentColor" stroke-width="5" stroke-opacity=".35"/>${T(334, 32, 'thick waxy cuticle', 'end', 10)}
+    <path d="M10 120 H140 Q150 120 152 132 L156 150 H184 L188 132 Q190 120 200 120 H330" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M10 120 H140 Q150 120 152 132 L156 150 H184 L188 132 Q190 120 200 120 H330 V150 H10 Z" fill="#2E8B57" fill-opacity=".0"/>
+    <ellipse cx="163" cy="146" rx="6" ry="4" fill="#2E8B57" fill-opacity=".8"/><ellipse cx="177" cy="146" rx="6" ry="4" fill="#2E8B57" fill-opacity=".8"/>
+    <path d="M152 130 h36 v20 h-36z" fill="#2563C9" fill-opacity=".18"/>${T(244, 146, 'humid air trapped', 'start', 10)}<path d="M240 142 h-48" stroke="currentColor"/>
+    ${T(170, 166, 'sunken stoma', 'middle', 10)}${T(170, 86, 'leaf tissue (mesophyll)', 'middle', 11)}`, 'Leaf cross-section showing a thick cuticle and a sunken stoma in a pit'),
+  'u3dna-1#4': FIG(260, 200, `
+    <rect x="20" y="20" width="200" height="160" rx="6" fill="#2563C9" fill-opacity=".08" stroke="currentColor"/>
+    ${[50,100,150,200].map((x,i) => `<rect x="${x-14}" y="28" width="28" height="8" fill="currentColor" fill-opacity=".6"/>${T(x, 18, ['L','1','2','3'][i], 'middle', 10, 600)}`).join('')}
+    ${[[50,60],[50,90],[50,120],[50,150],[100,70],[100,140],[150,95],[150,128],[200,60],[200,110]].map(([x,y]) => `<rect x="${x-13}" y="${y}" width="26" height="5" rx="2" fill="#7B3FB8"/>`).join('')}
+    ${T(16, 34, '−', 'end', 14, 700)}${T(16, 176, '+', 'end', 14, 700)}
+    <path d="M232 40 v130" stroke="currentColor" marker-end="url(#a3)"/><text x="246" y="105" transform="rotate(90 246 105)" text-anchor="middle" font-size="10" fill="currentColor" font-family="Inter, Arial, sans-serif">DNA moves this way</text>
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`, 'Agarose gel with wells at the negative end and DNA bands moving towards the positive end; lane L is a DNA ladder'),
+  'u3dna-1#6': FIG(380, 150, `
+    <path d="M10 70 H370" stroke="currentColor" stroke-width="3"/>
+    <rect x="30" y="58" width="46" height="24" fill="#C2600F" fill-opacity=".35" stroke="currentColor"/>${T(53, 100, 'promoter', 'middle', 10)}
+    <rect x="76" y="58" width="34" height="24" fill="#7B3FB8" fill-opacity=".35" stroke="currentColor"/>${T(93, 50, 'operator', 'middle', 10)}
+    ${['trpE','trpD','trpC','trpB','trpA'].map((g,i) => `<rect x="${126 + i*48}" y="58" width="46" height="24" fill="#2E8B57" fill-opacity=".3" stroke="currentColor"/>${T(149 + i*48, 74, g, 'middle', 10, 600)}`).join('')}
+    ${T(245, 100, 'structural genes', 'middle', 10)}
+    <path d="M30 120 C40 108 60 108 70 120 C60 132 40 132 30 120 Z" fill="#2563C9" fill-opacity=".45" stroke="currentColor"/>${T(50, 145, 'repressor', 'middle', 10)}
+    <circle cx="66" cy="112" r="5" fill="#C2600F"/>${T(84, 140, '+ tryptophan', 'start', 10)}
+    ${T(190, 26, 'RNA polymerase binds the promoter and moves this way →', 'middle', 10)}`, 'The trp operon: promoter, operator and structural genes trpE to trpA, with a repressor protein and tryptophan'),
+  'u4evo-1#4': FIG(340, 172, `
+    <path d="M20 150 H70 M70 150 V40 M70 40 H180 M70 150 H120 M120 150 V110 M120 110 H180 M120 150 V160 M120 160 H180 M180 40 V20 M180 40 V60 M180 20 H260 M180 60 H260 M180 110 H260 M180 160 H260" fill="none" stroke="currentColor" stroke-width="2"/>
+    ${[[20,'Species A'],[60,'Species B'],[110,'Species C'],[160,'Species D']].map(([y,t]) => T(266, y+4, t, 'start', 11)).join('')}
+    <circle cx="180" cy="40" r="4" fill="#C2600F"/><circle cx="120" cy="150" r="4" fill="#C2600F"/><circle cx="70" cy="150" r="4" fill="#C2600F"/>
+    ${T(20, 168, 'past', 'start', 10)}${T(214, 170, 'present', 'middle', 10)}`, 'Phylogenetic tree of species A to D; orange dots mark common ancestors')
+};
+const FIGTXT = { 'skills-core#6':' Use targets A, B and C to help: the centre of each target is the true value and each dot is one measurement.', 'u4evo-1#4':' Use the tree below as an example.' };
+TOPICS.forEach(t => t.sets.forEach(s => s.items.forEach((it, i) => { const k = s.id + '#' + i, f = FIGS[k]; if(f) it.q = it.q + (FIGTXT[k] || '') + f;
+  if(k === 'skills-core#6') it.model += ' In the targets, A is accurate and precise, B is precise but not accurate, and C is neither accurate nor precise.'; })));
+
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
+const raw = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const LABS = [
+  { id:'pondweed', title:'Pondweed Lab', href:'../', level:'Start here' },
+  { id:'osmosis', title:'Osmosis Lab', href:'osmosis.html', level:'Level 1' },
+  { id:'mitosis', title:'Mitosis Lab', href:'mitosis.html', level:'Level 2' },
+  { id:'transpiration', title:'Transpiration Lab', href:'transpiration.html', level:'Level 3' },
+  { id:'glucose', title:'Blood Glucose Lab', href:'glucose.html', level:'Level 4' },
+  { id:'flies', title:'Fruit Fly Genetics Lab', href:'flies.html', level:'Level 5' },
+  { id:'meiosis', title:'Meiosis Lab', href:'meiosis.html', level:'Level 5' } ];
+const STEPN = ['', 'Choose', 'Hypothesis', 'Experiment', 'Write up', 'Send', 'Extras'];
+const TIER = { core:'Homework', ext:'Extension', u34:'Year 12 preview' };
+const ST = get('vl-study') || {};
+const name = raw('vl-name') || raw('pl-name') || '';
+
+/* ---------- Study Hub: classify each question ---------- */
+// returns one of: 'first', 'second', 'third', 'wrong', 'open' (started but not finished), 'none', or 'sa'
+function status(it, r){
+  if(!r) return 'none';
+  if(it.t === 'sa') return r.shown ? 'sa' : (r.v && r.v.trim() ? 'open' : 'none');
+  if(r.s == null) return r.n ? 'open' : 'none';
+  const n = r.n || 1;
+  if(it.t === 'order'){ if(!r.done && r.s < 0.5) return 'wrong'; return n === 1 ? 'first' : n === 2 ? 'second' : 'third'; }
+  if(n === 1 && r.s === 1) return 'first';
+  if(n >= 2 && r.s === 0.5) return 'second';
+  return 'wrong';
+}
+const LBL = { first:'Correct first try', second:'Correct second try', third:'Correct after 3+ tries', wrong:'Not correct yet', wrongopen:'Not correct yet', open:'Started', none:'Not attempted', sa:'Self-marked' };
+const ICO = { first:'&#10003;', second:'&#10003;', third:'&#10003;', wrong:'&#10007;', wrongopen:'&#10007;', open:'…', none:'', sa:'&#9998;' };
+const sets = TOPICS.flatMap(t => t.sets.map(s => ({ ...s, topic:t })));
+function setSummary(s){
+  const rec = ST[s.id] || {}, out = { first:0, second:0, third:0, wrong:0, open:0, none:0, sa:0, saGot:0, saMax:0, items:[] };
+  s.items.forEach((it, i) => { let st = status(it, rec[i]); out[st]++; if(st === 'sa'){ const r = rec[i]; out.saMax += it.marks; out.saGot += Math.min(it.marks, Math.round((r.t || []).length / it.points.length * it.marks)); } out.items.push({ it, st, i }); });
+  out.done = s.items.length - out.none - out.open; out.total = s.items.length;
+  const auto = s.items.filter(it => it.t !== 'sa').length; out.auto = auto; out.firstPct = auto ? Math.round(out.first / auto * 100) : 0;
+  return out;
+}
+const plain = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<table[\s\S]*?<\/table>/g, '').replace(/<blockquote[\s\S]*?<\/blockquote>/g, '').replace(/<[^>]+>/g, '').trim();
+
+/* ---------- labs ---------- */
+function labInfo(l){
+  if(l.id === 'pondweed'){ const step = +(raw('pl-step') || 0); return { started: step > 1, step, sent: false, write: null, quiz: null, pond:true }; }
+  const p = get('vl-progress-' + l.id); const st = get('vl-' + l.id + '-state');
+  if(!p && !st) return { started:false };
+  if(!p) return { started:true, step: st && st.C ? st.C.step : 1 };
+  return { started:true, ...p };
+}
+
+/* ---------- render ---------- */
+function render(){
+  const labs = LABS.map(l => ({ ...l, info: labInfo(l) }));
+  const sums = sets.map(s => ({ s, m: setSummary(s) }));
+  const totAuto = sums.reduce((a, x) => a + x.m.auto, 0), attempted = sums.reduce((a, x) => a + x.m.first + x.m.second + x.m.third + x.m.wrong, 0);
+  const first = sums.reduce((a, x) => a + x.m.first, 0), second = sums.reduce((a, x) => a + x.m.second, 0), third = sums.reduce((a, x) => a + x.m.third, 0), wrong = sums.reduce((a, x) => a + x.m.wrong, 0);
+  const saGot = sums.reduce((a, x) => a + x.m.saGot, 0), saMax = sums.reduce((a, x) => a + x.m.saMax, 0);
+  const setsDone = sums.filter(x => x.m.done === x.m.total).length, labsSent = labs.filter(l => l.info.sent).length, labsStarted = labs.filter(l => l.info.started).length;
+
+  // next steps: specific and short
+  const next = [];
+  labs.filter(l => l.info.started && !l.info.sent && !l.info.pond).forEach(l => { const w = l.info.write;
+    if(w && w.todo && w.todo.length) next.push(`<b>${l.title}:</b> your write-up still needs <i>${w.todo.slice(0, 2).map(t => t.toLowerCase()).join('</i> and <i>')}</i>. <a href="${l.href}">Open the lab</a>, go to Step 4 and press <b>Check my write-up</b>.`);
+    else if(l.info.enough) next.push(`<b>${l.title}:</b> your report is ready to send. <a href="${l.href}">Open the lab</a> and go to Step 5.`);
+    else next.push(`<b>${l.title}:</b> collect more results (Step 3), then write your report. <a href="${l.href}">Continue</a>.`); });
+  const redo = sums.flatMap(x => x.m.items.filter(q => q.st === 'wrong').map(q => ({ s:x.s, q }))).slice(0, 4);
+  redo.forEach(({ s, q }) => next.push(`<b>${esc(s.title)}, question ${q.i + 1}:</b> not correct yet. Read the explanation again, then <a href="study.html#s-${s.id}">start the set again</a> and see if you can get it first try.`));
+  const saLow = sums.flatMap(x => x.m.items.filter(q => q.st === 'sa').map(q => ({ s:x.s, q, r:(ST[x.s.id]||{})[q.i] }))).filter(o => o.r && (o.r.t || []).length < o.q.it.points.length).slice(0, 2);
+  saLow.forEach(({ s, q }) => next.push(`<b>${esc(s.title)}, question ${q.i + 1}</b> (short answer): you covered some of the marking points. Rewrite it from memory, adding the missing points. <a href="study.html#s-${s.id}">Open the set</a>.`));
+  if(!sums.some(x => x.m.done)) next.push('Try your first Study Hub set: <a href="study.html">open the Study Hub</a> and start with a Homework set.');
+  if(!labsStarted) next.push('Start with the <a href="../">Pondweed Lab</a> to learn about variables and fair testing.');
+
+  $('app').innerHTML = `<div class="wrap">
+  <header><span class="eyebrow">VCE Biology · My progress</span><h1>${name ? esc(name.split(' ')[0]) + '\u2019s progress' : 'My progress'}</h1>
+  <p>Everything you have done on this site, on this device. Your progress is saved in this browser only, so use the same device and browser each time. Press <b>Print my progress</b> to keep a copy or show your teacher.</p>
+  <div class="row"><button class="primary" id="printMe">Print my progress</button></div></header>
+
+  <section class="tiles">
+    <div class="tile"><b>${labsSent}</b><span>lab reports sent</span><small>${labsStarted} of ${LABS.length} labs started</small></div>
+    <div class="tile"><b>${setsDone}</b><span>Study Hub sets completed</span><small>of ${sets.length} sets</small></div>
+    <div class="tile"><b>${attempted ? Math.round(first / attempted * 100) + '%' : '–'}</b><span>correct first try</span><small>${first} of ${attempted} questions answered</small></div>
+    <div class="tile"><b>${saMax ? saGot + ' / ' + saMax : '–'}</b><span>short-answer marks</span><small>self-marked against the marking points</small></div>
+  </section>
+
+  <section class="card"><h2>Your next steps</h2>${next.length ? `<ol class="next">${next.slice(0, 6).map(t => `<li>${t}</li>`).join('')}</ol>` : '<p>Nothing outstanding. Strong work. YAY</p>'}</section>
+
+  <section class="card"><h2>Virtual labs</h2><div class="labgrid">${labs.map(l => { const i = l.info;
+    const state = !i.started ? '<span class="pill">Not started</span>' : i.sent ? `<span class="pill ok">Sent${i.sentAt ? ' ' + new Date(i.sentAt).toLocaleDateString('en-AU', { day:'numeric', month:'short' }) : ''}</span>` : `<span class="pill prog">In progress</span>`;
+    const lines = [];
+    if(i.started){ if(i.step) lines.push(`Up to: Step ${i.step} (${STEPN[i.step] || ''})`); if(i.ivName) lines.push(`Investigating: ${esc(i.ivName)}`); if(i.values != null) lines.push(`Values tested: ${i.values}${i.complete ? ' (experiment complete)' : ''}`);
+      if(i.write) lines.push(`Write-up: ${i.write.met} of ${i.write.out} criteria met`); if(i.quiz) lines.push(`Check yourself quiz: ${i.quiz.best} of ${i.quiz.total}`); if(i.issues) lines.push(`<span class="warn">Fair test problem in your data: check the notes column</span>`); }
+    return `<div class="lab"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="eyebrow">${l.level}</span><h3>${l.title}</h3></div>${state}</div>${lines.length ? `<ul>${lines.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${i.write ? `<div class="bar"><i style="width:${i.write.met / i.write.out * 100}%"></i></div>` : ''}<a href="${l.href}">${i.started ? 'Continue' : 'Start'} ${l.title} &rarr;</a></div>`; }).join('')}</div></section>
+
+  <section class="card"><h2>Study Hub</h2>
+  <div class="legend"><span><i class="k first"></i>Correct first try: ${first}</span><span><i class="k second"></i>Correct second try: ${second}</span><span><i class="k third"></i>Correct after 3+ tries: ${third}</span><span><i class="k wrong"></i>Not correct yet: ${wrong}</span><span><i class="k sa"></i>Short answers self-marked</span></div>
+  ${['core','ext','u34'].map(t => `<h3 class="tierh">${TIER[t]}</h3><div class="sets">${sums.filter(x => x.s.tier === t).map(({ s, m }) => `
+    <details class="set"${m.done && m.done < m.total ? ' open' : ''}><summary><span class="sm"><span class="topic">${esc(s.topic.unit)}</span><b>${esc(s.title)}</b></span><span class="dots">${m.items.map(q => `<i class="k ${q.st === 'wrongopen' ? 'wrong' : q.st}" title="Question ${q.i + 1}: ${LBL[q.st]}"></i>`).join('')}</span><span class="meta">${m.done ? `${m.done} of ${m.total} done` : 'Not started'}</span></summary>
+      <ol class="qs">${m.items.map(q => `<li class="${q.st}"><span class="ic">${ICO[q.st]}</span><span class="qt">${esc(plain(q.it.q).slice(0, 120))}${plain(q.it.q).length > 120 ? '…' : ''}</span><span class="st">${q.st === 'sa' ? (() => { const r = (ST[s.id] || {})[q.i]; return Math.min(q.it.marks, Math.round((r.t || []).length / q.it.points.length * q.it.marks)) + ' / ' + q.it.marks + ' marks'; })() : LBL[q.st]}</span></li>`).join('')}</ol>
+      <a href="study.html#s-${s.id}">${m.done ? 'Open this set again' : 'Start this set'} &rarr;</a></details>`).join('')}</div>`).join('')}
+  </section>
+  <footer class="foot"><span>Progress is stored in this browser on this device. Clearing your browser data removes it.</span></footer></div>`;
+  $('printMe').onclick = () => { document.querySelectorAll('details.set').forEach(d => d.open = true); window.print(); };
+}
+render();
+window.addEventListener('storage', render);
+})();
+
+</script></body></html>
