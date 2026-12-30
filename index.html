@@ -428,6 +428,7 @@ section.main[data-step].on{display:grid}
   </section>
   <section class="card" id="sendCard" aria-labelledby="send-h" data-step="5">
     <h2 id="send-h">Send your results to Ms Almberg</h2>
+    <div id="plFb" hidden style="margin:10px 0 14px;padding:14px 16px;border:2px solid var(--leaf);border-radius:14px;background:var(--leaf-soft)"></div>
     <p class="hint" id="sendReady" style="margin-top:6px"></p>
     <div class="row" style="margin-top:10px"><input id="stuName" class="namebox" placeholder="Your full name" aria-label="Your full name" autocomplete="name"><a class="btnlink primary" id="sendForm" href="" target="_blank" rel="noopener">Send to Ms Almberg</a><button id="copyCode">Copy my results code</button></div>
     <div id="sendMsg" class="fb info" style="margin-top:10px" hidden></div>
@@ -447,7 +448,7 @@ section.main[data-step].on{display:grid}
   <section class="card teacher">
     <label for="codes"><b>Paste results codes</b> <span class="hint">Paste everything at once: a whole column from a spreadsheet, a page of Classroom comments or an email. Anything that is not a code is ignored, and the results update as soon as you paste.</span></label>
     <textarea id="codes" placeholder="PL1:eyJu…"></textarea>
-    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="loadSent" hidden>Load sent reports</button><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
+    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="loadSent" hidden>Load sent reports</button><button id="returnFb" hidden>Return marks and feedback to students</button><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
     <div id="loadMsg"></div><div id="printMsg"></div>
     <div id="classOut"></div>
   </section>
@@ -1112,9 +1113,24 @@ function shortConclusion(st){
 // Teacher's Google Form. Add the entry ids (from a pre-filled link) to fill in the name and code automatically.
 const FORM = { url:'https://docs.google.com/forms/d/e/1FAIpQLSfW6zeozFT-iZa_Yiph_PKhzGiCeoQKeH6jIhmQ8eJ27KzfNQ/viewform', name:'entry.2074138908', code:'entry.1215033056' };
 function formLink(n, code){ if(!FORM.name || !FORM.code || !n) return FORM.url; return FORM.url + '?usp=pp_url&' + FORM.name + '=' + encodeURIComponent(n) + '&' + FORM.code + '=' + encodeURIComponent(code); }
+function plToken(){ let t = ''; try { t = localStorage.getItem('vl-token') || ''; if(!t){ t = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2,'0')).join('').slice(0,20); localStorage.setItem('vl-token', t); } } catch(e){} return t; }
+function plShowFb(f){ const el = document.getElementById('plFb'); if(!el || !f) return; const c = typeof f.c === 'string' ? JSON.parse(f.c || '{}') : (f.c || {});
+  el.hidden = false; el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-family:var(--f-display);font-size:16px">Feedback from Ms Almberg</b><span class="pill ctrl">' + f.mark + ' / ' + f.out + '</span></div><p style="margin:6px 0">' + String(f.fb || '').replace(/[<>&]/g, '') + '</p><ul style="margin:0;padding-left:20px">' + CRIT.map(x => '<li>' + (c[x.k] ? '&#10003; ' : '&#10007; ') + x.label + '</li>').join('') + '</ul><p class="hint" style="margin:6px 0 0">Improve the criteria marked &#10007; in your write-up, then send your report again.</p>'; }
+(function(){ let f = null; try { f = JSON.parse(localStorage.getItem('pl-tfb') || 'null'); } catch(e){} setTimeout(() => { if(f) plShowFb(f); }, 0);
+  const U = window.VL_SUBMIT, k = plToken(); if(!U || !k) return;
+  fetch(U + '?fb=' + encodeURIComponent(k) + '&lab=PL1').then(r => r.json()).then(j => { if(!j.ok || !j.items || !j.items.length) return; const n = j.items.slice().sort((a, b) => (b.t || '').localeCompare(a.t || ''))[0];
+    try { localStorage.setItem('pl-tfb', JSON.stringify(n)); localStorage.setItem('vl-progress-pondweed', JSON.stringify({ tfb:{ mark:n.mark, out:n.out, fb:n.fb, t:n.t } })); } catch(e){} plShowFb(n); }).catch(() => {}); })();
+async function plReturnFb(){ const m = document.getElementById('loadMsg'), U = window.VL_SUBMIT, key = window.TGate ? TGate.key() : ''; if(!U) return;
+  if(!key){ m.innerHTML = '<p class="hint">Close this tab, reopen the class results page and enter the teacher passcode first.</p>'; return; }
+  const subs = parseCodes(document.getElementById('codes').value), withK = subs.filter(s => s.k);
+  if(!withK.length){ m.innerHTML = '<p class="fb bad" style="margin-top:8px">None of these reports can be returned: they were sent before feedback could be returned.</p>'; return; }
+  const items = withK.map(s => { const mk = markOf(s); return { k:s.k, n:s.n, iv:s.iv, L:0, mark:mk.total, out:CRIT.length, fb:mk.feedback, c:mk.c }; });
+  try { const j = await (await fetch(U, { method:'POST', body: JSON.stringify({ action:'feedback', key, lab:'PL1', items }) })).json(); if(!j.ok) throw new Error(j.error);
+    m.innerHTML = '<p class="fb ok" style="margin-top:8px">Marks and feedback returned to ' + items.length + ' student' + (items.length === 1 ? '' : 's') + '. They see them in the Send section next time they open the Pondweed Lab on their own device.' + (subs.length - withK.length ? ' ' + (subs.length - withK.length) + ' older report(s) could not be returned.' : '') + '</p>'; }
+  catch(err){ m.innerHTML = '<p class="fb bad" style="margin-top:8px">Feedback could not be returned. The script in your Google Sheet may need updating. Check your connection and try again.</p>'; } }
 function resultsCode(name){
   const st = stats();
-  const o = { n:name.slice(0,40), iv:S.iv, r:st.full.map(r=>[r.v, +mean(r.trials).toFixed(1), r.trials]), c: st.ctrl && st.ctrl.trials.length ? +mean(st.ctrl.trials).toFixed(1) : null,
+  const o = { n:name.slice(0,40), k:plToken(), iv:S.iv, r:st.full.map(r=>[r.v, +mean(r.trials).toFixed(1), r.trials]), c: st.ctrl && st.ctrl.trials.length ? +mean(st.ctrl.trials).toFixed(1) : null,
     f: st.issues.length===0 ? 1 : 0, i: st.issues.slice(0,4), h: S.hyp ? (S.verdict===true?1:(S.verdict===false?0:-1)) : -1, t: new Date().toISOString().slice(0,10),
     hy: S.hyp ? S.hyp.text.slice(0,300) : '', cc: (S.concl||'').trim().slice(0,1100), co: (S.concl2||'').trim().slice(0,300) };
   return 'PL1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -1195,7 +1211,7 @@ async function loadSent(){ const m = document.getElementById('loadMsg'), U = win
     const box = document.getElementById('codes'); box.value = [...new Set([...(box.value.match(/PL1:[A-Za-z0-9+/=]{20,}/g) || []), ...j.codes.map(x => x.c)])].join('\n'); renderClass();
     m.innerHTML = '<p class="fb ok" style="margin-top:8px">Loaded ' + j.codes.length + ' sent report' + (j.codes.length === 1 ? '' : 's') + '. If a student sent more than once, only their newest report is shown.</p>'; }
   catch(err){ m.innerHTML = '<p class="fb bad" style="margin-top:8px">Could not load sent reports. Check your internet connection and try again, or paste codes in the box.</p>'; } }
-(function(){ const b = document.getElementById('loadSent'); if(window.VL_SUBMIT){ b.hidden = false; b.onclick = loadSent; document.getElementById('tvIntro').innerHTML = 'Reports that students send appear here automatically. Press <b>Load sent reports</b> to get the newest ones. You can also paste results codes into the box. '; } })();
+(function(){ const b = document.getElementById('loadSent'); if(window.VL_SUBMIT){ b.hidden = false; b.onclick = loadSent; const rb = document.getElementById('returnFb'); rb.hidden = false; rb.onclick = plReturnFb; document.getElementById('tvIntro').innerHTML = 'Reports that students send appear here automatically. Press <b>Load sent reports</b> to get the newest ones. You can also paste results codes into the box. '; } })();
 function renderClass(){
   const raw = document.getElementById('codes').value; try { localStorage.setItem('pl-codes', raw); } catch(e){}
   const subs = parseCodes(raw); const out = document.getElementById('classOut');

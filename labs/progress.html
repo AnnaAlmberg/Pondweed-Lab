@@ -496,7 +496,7 @@ const plain = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<table
 
 /* ---------- labs ---------- */
 function labInfo(l){
-  if(l.id === 'pondweed'){ const step = +(raw('pl-step') || 0); return { started: step > 1, step, sent: false, write: null, quiz: null, pond:true }; }
+  if(l.id === 'pondweed'){ const step = +(raw('pl-step') || 0), pp = get('vl-progress-pondweed') || {}; return { started: step > 1 || !!pp.tfb, step, sent: !!pp.tfb, write: null, quiz: null, pond:true, tfb: pp.tfb || null }; }
   const p = get('vl-progress-' + l.id); const st = get('vl-' + l.id + '-state');
   if(!p && !st) return { started:false };
   if(!p) return { started:true, step: st && st.C ? st.C.step : 1 };
@@ -514,6 +514,7 @@ function render(){
 
   // next steps: specific and short
   const next = [];
+  labs.filter(l => l.info.tfb && l.info.tfb.mark < l.info.tfb.out).forEach(l => next.push(`<b>${l.title}:</b> Ms Almberg has returned feedback (${l.info.tfb.mark} of ${l.info.tfb.out}). <a href="${l.href}">Open the lab</a>, read the feedback in Step 4, improve your report and send it again.`));
   labs.filter(l => l.info.started && !l.info.sent && !l.info.pond).forEach(l => { const w = l.info.write;
     if(w && w.todo && w.todo.length) next.push(`<b>${l.title}:</b> your write-up still needs <i>${w.todo.slice(0, 2).map(t => t.toLowerCase()).join('</i> and <i>')}</i>. <a href="${l.href}">Open the lab</a>, go to Step 4 and press <b>Check my write-up</b>.`);
     else if(l.info.enough) next.push(`<b>${l.title}:</b> your report is ready to send. <a href="${l.href}">Open the lab</a> and go to Step 5.`);
@@ -543,7 +544,7 @@ function render(){
     const state = !i.started ? '<span class="pill">Not started</span>' : i.sent ? `<span class="pill ok">Sent${i.sentAt ? ' ' + new Date(i.sentAt).toLocaleDateString('en-AU', { day:'numeric', month:'short' }) : ''}</span>` : `<span class="pill prog">In progress</span>`;
     const lines = [];
     if(i.started){ if(i.step) lines.push(`Up to: Step ${i.step} (${STEPN[i.step] || ''})`); if(i.ivName) lines.push(`Investigating: ${esc(i.ivName)}`); if(i.values != null) lines.push(`Values tested: ${i.values}${i.complete ? ' (experiment complete)' : ''}`);
-      if(i.write) lines.push(`Write-up: ${i.write.met} of ${i.write.out} criteria met`); if(i.quiz) lines.push(`Check yourself quiz: ${i.quiz.best} of ${i.quiz.total}`); if(i.issues) lines.push(`<span class="warn">Fair test problem in your data: check the notes column</span>`); }
+      if(i.write) lines.push(`Write-up: ${i.write.met} of ${i.write.out} criteria met`); if(i.quiz) lines.push(`Check yourself quiz: ${i.quiz.best} of ${i.quiz.total}`); if(i.tfb) lines.push(`<b>Ms Almberg's mark: ${i.tfb.mark} of ${i.tfb.out}</b> (feedback in Step 4 of the lab)`); if(i.issues) lines.push(`<span class="warn">Fair test problem in your data: check the notes column</span>`); }
     return `<div class="lab"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="eyebrow">${l.level}</span><h3>${l.title}</h3></div>${state}</div>${lines.length ? `<ul>${lines.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${i.write ? `<div class="bar"><i style="width:${i.write.met / i.write.out * 100}%"></i></div>` : ''}<a href="${l.href}">${i.started ? 'Continue' : 'Start'} ${l.title} &rarr;</a></div>`; }).join('')}</div></section>
 
   <section class="card"><h2>Study Hub</h2>

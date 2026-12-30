@@ -303,6 +303,10 @@ section,[id]{scroll-margin-top:64px}
 .selflist li.met .pt{background:var(--ok);border-color:var(--ok)}
 .selflist .act{display:block;color:var(--muted);margin-top:2px}
 
+.tfb{margin:10px 0 14px;padding:14px 16px;border:2px solid var(--leaf);border-radius:14px;background:var(--leaf-soft)}
+.tfb-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--f-display);font-size:16px;margin-bottom:6px}
+.tfb-txt{margin:0 0 8px;font-size:15px}
+
 </style>
 </head>
 <body>
@@ -828,9 +832,10 @@ app.innerHTML = `
     <div id="verdict2" style="margin-top:10px"></div>
     <div class="results" style="margin-top:12px"><div><div id="tblTitle"></div><div class="tablewrap" id="tableWrap"></div></div><div><div id="grTitle"></div><div id="graphWrap"></div></div></div>
   </section>
-  <section class="card" data-step="4" aria-labelledby="rep-h"><h2 id="rep-h">Your lab report</h2><div class="panel" id="tab-rep"></div></section>
+  <section class="card" data-step="4" aria-labelledby="rep-h"><h2 id="rep-h">Your lab report</h2><div class="tfb" id="tfb4" hidden></div><div class="panel" id="tab-rep"></div></section>
   <section class="card" id="sendCard" aria-labelledby="send-h" data-step="5">
     <h2 id="send-h">Send your results to Ms Almberg</h2>
+    <div class="tfb" id="tfb5" hidden></div>
     <p class="hint" id="sendReady" style="margin-top:6px"></p>
     <div class="row" style="margin-top:10px"><input id="stuName" class="namebox" placeholder="Your full name" aria-label="Your full name" autocomplete="name"><a class="btnlink primary" id="sendForm" href="" target="_blank" rel="noopener">Send to Ms Almberg</a><button id="copyCode">Copy my results code</button></div>
     <div id="sendMsg" class="fb info" style="margin-top:10px" hidden></div>
@@ -859,7 +864,7 @@ app.innerHTML = `
   <section class="card teacher">
     <label for="codes"><b>Paste results codes</b> <span class="hint">Paste everything at once. Anything that is not a ${L.title} code is ignored, and the results update as soon as you paste.</span></label>
     <textarea id="codes" placeholder="${L.prefix}:eyJu…"></textarea>
-    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="loadSent" hidden>Load sent reports</button><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
+    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="loadSent" hidden>Load sent reports</button><button id="returnFb" hidden>Return marks and feedback to students</button><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
     <div id="loadMsg"></div><div id="printMsg"></div>
     <div id="classOut"></div>
   </section>
@@ -871,7 +876,7 @@ function save(){ try { localStorage.setItem(KEY+'state', JSON.stringify({ C, S: 
 function saveSummary(){ try {
   const st = L.stats(); let write = null;
   if(st.enough){ const sv = JSON.parse(decodeURIComponent(escape(atob(resultsCode('progress').split(':')[1])))); const cr = CRIT(LV), c = autoChecks(sv); write = { met: cr.filter(x => c[x.k]).length, out: cr.length, todo: cr.filter(x => !c[x.k]).map(x => x.label) }; }
-  localStorage.setItem('vl-progress-' + L.id, JSON.stringify({ id:L.id, title:L.title, level:LV, iv:C.iv, ivName: L.ivs[C.iv] ? L.ivs[C.iv].name : '', step:C.step, values: st.nValues, complete: !!st.complete, enough: !!st.enough, issues: st.issues.length, sent: !!C.sent, sentAt: C.sentAt || null, write, quiz: C.quiz || null, t: Date.now() }));
+  localStorage.setItem('vl-progress-' + L.id, JSON.stringify({ id:L.id, title:L.title, level:LV, iv:C.iv, ivName: L.ivs[C.iv] ? L.ivs[C.iv].name : '', step:C.step, values: st.nValues, complete: !!st.complete, enough: !!st.enough, issues: st.issues.length, sent: !!C.sent, sentAt: C.sentAt || null, write, quiz: C.quiz || null, tfb: C.tfb ? { mark:C.tfb.mark, out:C.tfb.out, fb:C.tfb.fb, t:C.tfb.t } : null, t: Date.now() }));
 } catch(e){} }
 function load(){ try { const o = JSON.parse(localStorage.getItem(KEY+'state') || 'null'); if(!o) return;
   Object.assign(C, o.C || {}); if(!L.ivs[C.iv]) C.iv = L.defaultIV; if(o.S) L.setState(o.S); } catch(e){} }
@@ -1356,7 +1361,7 @@ function varsOK(){ if(LV <= 2) return true; if(LV === 3) return !!(C.vars && C.v
   const H = L.hyp(C.iv); return H.ivRe.test(C.w.vIV||'') && H.dvRe.test(C.w.vDV||'') && (C.w.vCV||'').split(/[,;\n]|\band\b/).filter(x=>x.trim().length>2).length >= 2; }
 function resultsCode(name){
   const st = L.stats(); const w = C.w, cut = (t,n) => String(t||'').trim().slice(0,n);
-  const o = { n:cut(name,40), iv:C.iv, L:LV, t:new Date().toISOString().slice(0,10), hy:C.hyp?cut(C.hyp.text,300):'', h: C.hyp ? (verdictInfo() && !verdictInfo().wait ? (verdictInfo().sup?1:0) : -1) : -1,
+  const o = { n:cut(name,40), k:deviceToken(), iv:C.iv, L:LV, t:new Date().toISOString().slice(0,10), hy:C.hyp?cut(C.hyp.text,300):'', h: C.hyp ? (verdictInfo() && !verdictInfo().wait ? (verdictInfo().sup?1:0) : -1) : -1,
     cc: cut(discussionText(), 1200), co: cut(w.co, 300), f: st.issues.length ? 0 : 1, i: st.issues.slice(0,4), ...L.payload() };
   if(LV >= 3) o.vk = varsOK() ? 1 : 0;
   if(LV === 4) o.mk = C.mok === true || C.mok === 'fixed' ? 1 : 0;
@@ -1365,6 +1370,20 @@ function resultsCode(name){
   if(LV >= 5){ o.gx = cut(C.lab.gx,60); o.gy = cut(C.lab.gy,60); o.am = cut(w.aim,200); o.me = cut(w.method,800); o.mk = methodOK(w.method) ? 1 : 0; }
   return L.prefix + ':' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
+// a random code for this device: it links a sent report to the device it came from, so feedback can come back to the right student
+function deviceToken(){ let t = ''; try { t = localStorage.getItem('vl-token') || ''; if(!t){ t = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2,'0')).join('').slice(0,20); localStorage.setItem('vl-token', t); } } catch(e){ t = ''; } return t; }
+function fbHTML(f){
+  const cr = CRIT(f.L || LV), c = f.c || {};
+  return `<div class="tfb-in"><div class="tfb-h"><b>Feedback from Ms Almberg</b><span class="pill ${f.mark === f.out ? 'iv' : 'ctrl'}">${f.mark} / ${f.out}</span></div>
+    <p class="tfb-txt">${esc(f.fb || '')}</p>
+    <ul class="selflist">${cr.map(x => `<li class="${c[x.k] ? 'met' : ''}"><span class="pt">${c[x.k] ? '&#10003;' : ''}</span><div><b>${x.label}</b>${c[x.k] ? '' : `<span class="act">${actionFor(x.k)}</span>`}</div></li>`).join('')}</ul>
+    <p class="hint" style="margin:6px 0 0">Returned ${f.t ? new Date(f.t).toLocaleDateString('en-AU', { day:'numeric', month:'long' }) : ''}${f.iv && L.ivs[f.iv] ? ' · for your ' + esc(L.ivs[f.iv].name.toLowerCase()) + ' investigation' : ''}. Improve the criteria without a tick in Step 4, then send your report again.</p></div>`; }
+function showFeedback(){ const f = C.tfb; ['tfb4','tfb5'].forEach(id => { const el = $(id); if(!el) return; el.hidden = !f; el.innerHTML = f ? fbHTML(f) : ''; }); }
+async function fetchFeedback(){ if(!SUBMIT) return; const k = deviceToken(); if(!k) return;
+  try { const j = await (await fetch(SUBMIT + '?fb=' + encodeURIComponent(k) + '&lab=' + encodeURIComponent(L.prefix))).json(); if(!j.ok || !j.items || !j.items.length) return;
+    const f = j.items.slice().sort((a, b) => (b.t || '').localeCompare(a.t || ''))[0]; f.c = typeof f.c === 'string' ? JSON.parse(f.c || '{}') : f.c;
+    const isNew = !C.tfb || C.tfb.t !== f.t; C.tfb = f; save(); showFeedback();
+    if(isNew) status('Ms Almberg has returned feedback on your lab report. See Step 4 or Step 5.'); } catch(e){} }
 function parseCodes(text){
   const out = []; const re = new RegExp(L.prefix + ':[A-Za-z0-9+/=]+', 'g'); let other = 0;
   (text.match(/\b[A-Z]{2}\d:[A-Za-z0-9+/=]{20,}/g) || []).forEach(c => { if(!c.startsWith(L.prefix + ':')) other++; });
@@ -1420,12 +1439,25 @@ async function loadSent(auto){
     m.innerHTML = `<p class="fb ok" style="margin-top:8px">Loaded ${j.codes.length} sent report${j.codes.length===1?'':'s'} for this lab${last ? ` (latest received ${last})` : ''}. If a student sent more than once, only their newest report is shown.</p>`; }
   catch(err){ m.innerHTML = `<p class="fb bad" style="margin-top:8px">Could not load sent reports${String(err.message)==='passcode' ? ': the passcode was not accepted' : ''}. Check your internet connection and try again, or paste codes in the box.</p>`; }
 }
+async function returnFeedback(){
+  const m = $('loadMsg'), key = window.TGate ? TGate.key() : ''; const subs = parseCodes($('codes').value);
+  if(!key){ m.innerHTML = '<p class="hint">Close this tab, reopen the class results page and enter the teacher passcode first.</p>'; return; }
+  const withK = subs.filter(s => s.k), without = subs.length - withK.length;
+  if(!withK.length){ m.innerHTML = '<p class="fb bad" style="margin-top:8px">None of these reports can be returned: they were sent before feedback could be returned. Students who send their report again will be able to receive feedback.</p>'; return; }
+  const items = withK.map(s => { const mk = markOf(s); return { k:s.k, n:s.n, iv:s.iv, L:s.L || LV, mark:mk.total, out:mk.out, fb:mk.feedback, c:mk.c }; });
+  m.innerHTML = '<p class="hint">Returning feedback…</p>';
+  try { const j = await (await fetch(SUBMIT, { method:'POST', body: JSON.stringify({ action:'feedback', key, lab:L.prefix, items }) })).json(); if(!j.ok) throw new Error(j.error);
+    m.innerHTML = `<p class="fb ok" style="margin-top:8px">Marks and feedback returned to ${items.length} student${items.length === 1 ? '' : 's'}. Each student sees them in Step 4 and Step 5 next time they open this lab on their own device.${without ? ` ${without} report${without === 1 ? ' was' : 's were'} sent before this feature existed and could not be returned.` : ''} If you change a mark later, press this button again to update it.</p>`; }
+  catch(err){ m.innerHTML = `<p class="fb bad" style="margin-top:8px">Feedback could not be returned${String(err.message) === 'unknown action' || String(err.message) === 'bad code' ? ': the script in your Google Sheet needs updating (see the instructions from Claude)' : ''}. Check your connection and try again.</p>`; }
+}
 (function wireTeacherIntro(){
   $('tvIntro').innerHTML = SUBMIT ? 'Reports that students send appear here automatically. Press <b>Load sent reports</b> to get the newest ones. You can also paste results codes into the box (for example from the old Google Form). Codes from other labs are ignored.'
     : 'Students send their results through the Google Form. Open the form\'s responses (or the linked spreadsheet), copy the results codes and paste them all below. Codes from other virtual labs are ignored, so you can paste a whole column.';
   const b = $('loadSent'); b.hidden = !SUBMIT; b.onclick = () => loadSent(false);
+  const rb = $('returnFb'); rb.hidden = !SUBMIT; rb.onclick = returnFeedback;
 })();
 
+setTimeout(() => { showFeedback(); fetchFeedback(); }, 0);
 /* ---------------- steps ---------------- */
 const STEPS = () => [
   { n:1, name:'Choose', title:'Step 1: Choose your variable', text: LV<=2 ? 'Read about the organism, then pick the one thing you will change. This is your <b>independent variable (IV)</b>. You will measure the <b>dependent variable (DV)</b> and keep everything else the same (the <b>controlled variables</b>).' : 'Read the background, then choose your independent variable.' },
