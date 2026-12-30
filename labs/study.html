@@ -138,7 +138,12 @@ blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--leaf);backg
 .sh-main b{font:600 16px/1.3 var(--f-display)}
 .xtag{display:inline-block;font:700 10px/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase;background:var(--iv-soft);color:var(--iv);padding:3px 7px;border-radius:999px;margin-right:4px;vertical-align:1px}
 
+.hintline{display:block;margin-top:4px}
+.morder li.good{border-color:var(--ok);background:var(--ok-soft)} .morder li.badm{border-color:var(--warn);background:var(--warn-soft)}
+.model .next{border-top:1px solid var(--line);padding-top:8px} .model .next ul{margin:4px 0 0;padding-left:20px}
+
 </style></head><body><script>
+window.VL_SUBMIT = window.VL_SUBMIT || 'https://script.google.com/macros/s/AKfycbyj6s7hglLbz7Xew-uqlgi3U6TJUbZ57jDKYjNG8B4F1T5cEiGzH5JT23i58zMSmNwGxA/exec';
 window.TGate = (function(){
   const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
   let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
@@ -150,10 +155,11 @@ window.TGate = (function(){
     document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
     d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
     d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
-      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); } catch(err){} d.remove(); onOk && onOk(); }
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); sessionStorage.setItem(K + '-k', inp.value.trim().toLowerCase()); } catch(err){} d.remove(); onOk && onOk(); }
       else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
   }
-  return { ok: () => ok, ask };
+  function key(){ try { return sessionStorage.getItem(K + '-k') || ''; } catch(e){ return ''; } }
+  return { ok: () => ok, ask, key };
 })();
 </script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
 #tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -370,6 +376,139 @@ const EXAM_SA = {
 };
 TOPICS.forEach(t => t.sets.forEach(s => { const x = EXAM_SA[s.id]; if(x){ s.items.push(...x); s.mins = Math.round((s.mins + (s.tier === 'core' ? 8 : 4))/5)*5; } }));
 
+/* Hints shown after a first wrong attempt: they point to the idea needed, without giving the answer away. */
+const HINTS = {
+  'cells-core#0':'Think about what each organelle makes or does: which one holds DNA, which makes proteins, which releases energy from glucose, which captures light, which packages proteins on its surface, and which digests old parts?',
+  'cells-core#1':'Prokaryotes have no membrane-bound organelles. Which structure on the list is not surrounded by a membrane but is still needed by every cell to make proteins?',
+  'cells-core#2':'Simple diffusion happens straight through the phospholipid bilayer. Which molecule is small and non-polar enough to pass through the hydrophobic core?',
+  'cells-core#3':'"Facilitated" means helped by a protein. Does it need energy (ATP), and which way does the substance move compared with its concentration gradient?',
+  'cells-core#4':'Surface area of a cube = 6 × side × side. Volume = side × side × side. Divide surface area by volume to get x in x : 1.',
+  'cells-ext#0':'Use SA = 6 × side² and V = side³ for a 4 cm cube, then divide SA by V. Check the ratio gets smaller as the cube gets bigger.',
+  'cells-ext#2':'Mitochondria supply ATP. Which way do mineral ions move into root hair cells compared with their concentration gradient, and what does that type of transport need?',
+  'cells-ext#3':'Cholesterol sits between the phospholipid tails. Think about what happens to membranes when they get too warm (too fluid) or too cold (too rigid).',
+  'cycle-core#1':'Mitotic index = (number of cells in mitosis ÷ total number of cells) × 100.',
+  'cycle-core#2':'Mitosis divides chromosomes that have already been copied. In which part of interphase is the DNA synthesised?',
+  'cycle-core#3':'The word "programmed" is the key: is this death controlled by the cell itself, or caused by injury?',
+  'cycle-core#4':'"Toti-" means total. Which type of stem cell can form every cell type, including the tissues outside the embryo such as the placenta?',
+  'cycle-core#5':'Bacteria are prokaryotes. Do they have a nucleus or a spindle? Think about how their single circular chromosome is copied and separated.',
+  'cycle-ext#0':'The mitotic index is the fraction of the cell cycle spent in mitosis. Convert 20 hours into minutes first, then find 5 % of it.',
+  'cycle-ext#3':'A checkpoint stops a damaged cell from carrying on. What are the two possible outcomes if the damage can or cannot be fixed?',
+  'systems-core#1':'Negative feedback reverses a change and brings a variable back towards normal. Which option shows the response cancelling out the original change?',
+  'systems-core#2':'Follow the water: where does it enter, which tissue carries water up, which carries sugars, what controls the size of the pores, and what stops evaporation from the surface?',
+  'systems-core#3':'Type 1 diabetes is an autoimmune disease. Which cells does the immune system attack, and what hormone do they normally make?',
+  'systems-core#4':'When you are dehydrated the body needs to keep water. Which hormone makes the kidneys reabsorb more water, and does its level go up or down?',
+  'systems-core#5':'Thyroxine controls the metabolic rate. If there is too much of it, would metabolism speed up or slow down, and what would that do to body heat and mass?',
+  'systems-ext#3':'When blood glucose falls, the body needs a hormone that raises it by breaking down glycogen. Which pancreatic cells release it: alpha or beta?',
+  'skills-core#0':'Ask yourself for each term: is it what you change, what you measure, what you keep the same, the group used for comparison, how close repeats are to each other, or how close a value is to the true value?',
+  'skills-core#1':'The independent variable is the one the student deliberately changes. Read the question again: what does the student choose different amounts of?',
+  'skills-core#2':'The error is the same size and in the same direction every time. Is that random or systematic?',
+  'skills-core#3':'Blood type is a category, not a number on a continuous scale. Which graph is used for categories?',
+  'skills-core#4':'Who repeated the experiment: the same person with the same method, or someone else? Repeatable and reproducible mean different things.',
+  'skills-ext#2':'Validity is about whether the experiment is a fair test of what it claims to test. What must be true about the other variables?',
+  'genetics-core#0':'For each term ask: is it a version of a gene, the alleles an organism has, the characteristic you can see, two identical alleles, two different alleles, or the allele that shows when present?',
+  'genetics-core#1':'Draw a Punnett square for Aa × Aa. How many of the four boxes are aa? Turn that fraction into a percentage.',
+  'genetics-core#2':'"Tri-" means three. Which condition is caused by having three copies of chromosome 21?',
+  'genetics-core#3':'Meiosis has two divisions and halves the chromosome number. How many cells result, are they haploid or diploid, and are they identical?',
+  'genetics-core#4':'Males are XY. How many copies of an X-linked gene do they have, so how many recessive alleles are needed for the condition to show?',
+  'genetics-core#5':'Draw a Punnett square for Tt × tt. What fraction of the boxes are tt?',
+  'genetics-ext#1':'Work out each gene separately: the chance of aa from Aa × Aa and the chance of bb from Bb × Bb. Then multiply the two probabilities and turn the answer into a percentage.',
+  'genetics-ext#2':'Recombination frequency = (number of recombinant offspring ÷ total offspring) × 100.',
+  'genetics-ext#4':'Genes that are close together are rarely separated by crossing over. Would you expect more parental or more recombinant combinations?',
+  'adapt-core#0':'Structural adaptations are body features, behavioural adaptations are actions, and physiological adaptations are internal body processes. Sort each example into one of these.',
+  'adapt-core#1':'Asexual reproduction needs only one parent. What does that mean for how fast and how easily offspring can be produced?',
+  'adapt-core#2':'Think of the keystone in an arch: removing it makes the whole structure collapse. Is the effect of the species large or small compared with how many of them there are?',
+  'adapt-core#3':'Asexual reproduction involves one parent and no gametes. Which option produces offspring without fertilisation?',
+  'adapt-core#4':'When the environment changes, does it help if all offspring are identical, or if they are different from each other? Why?',
+  'adapt-ext#2':'Predators depend on prey for food. When prey numbers rise, what happens to predator numbers, and does it happen immediately or after a delay?',
+  'u3dna-1#1':'Each codon is three nucleotides. Work out how many codons there are, then remember the stop codon does not code for an amino acid.',
+  'u3dna-1#2':'There are 64 codons but only 20 amino acids. What does that tell you about how many codons can code for one amino acid?',
+  'u3dna-1#3':'The trp operon is a repressible operon: the cell does not need to make tryptophan when there is plenty. What does tryptophan bind to, and what does that complex block?',
+  'u3dna-1#4':'DNA fragments move through the gel pores towards the positive electrode. Which fragments can move through the gel most easily?',
+  'u3dna-1#5':'Restriction enzymes recognise particular base sequences. What do they do to the DNA at those sites?',
+  'u3path-1#0':'Photosynthesis happens in the chloroplast (thylakoid membranes and stroma). Respiration starts in the cytosol, then moves into the mitochondrion (matrix and inner membrane). Place each stage.',
+  'u3path-1#1':'"Competitive" means competing with the substrate for the same place. Where on the enzyme does a competitive inhibitor bind?',
+  'u3path-1#2':'Anaerobic fermentation in yeast is not the same as lactic acid fermentation in muscle. What are its two products, and how much ATP does glycolysis alone make?',
+  'u3path-1#3':'Coenzymes are loaded and unloaded as they move between reactions. What do NADH and NADPH carry?',
+  'u4imm-1#0':'Match each cell or molecule to what it does: engulfing bacteria, releasing histamine, killing infected or abnormal cells, punching holes in pathogens and tagging them, or warning nearby cells about viruses.',
+  'u4imm-1#2':'Did your body make its own antibodies (active or passive)? Did it happen through infection or through a vaccine (natural or artificial)?',
+  'u4imm-1#3':'A pathogen needs a chain of susceptible people to spread. What happens to that chain when most people are immune?',
+  'u4evo-1#0':'Count the a alleles: each aa snail has two and each Aa snail has one. Divide by the total number of alleles (2 × 500).',
+  'u4evo-1#1':'A small group starts a new population, so it carries only a sample of the original alleles. Is this natural selection, or a type of chance change in allele frequencies?',
+  'u4evo-1#3':'"Allo-" means other and "patric" means place. What first separates the two populations?',
+  'u4evo-1#4':'On a phylogenetic tree, follow the branches back to where they join. What does a more recent branching point tell you about two species?',
+  'exam-1#0':'Command terms ask for different depths. Which ones only need a name, which need features, which need reasons, which need similarities and differences, and which need a judgement?',
+  'exam-1#2':'"Explain" needs reasons, not just a statement. For 3 marks, how many connected ideas should the answer contain?'
+};
+TOPICS.forEach(t => t.sets.forEach(s => s.items.forEach((it, i) => { const h = HINTS[s.id + '#' + i]; if(h) it.hint = h; })));
+
+/* Diagrams: inline SVG, drawn with currentColor so they work in light mode, dark mode and print. */
+const FIG = (w, h, body, label) => `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" style="max-width:${w}px">${body}</svg>`;
+const T = (x, y, t, a='middle', s=12, wt=500) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${wt}" fill="currentColor" font-family="Inter, Arial, sans-serif">${t}</text>`;
+const FIGS = {
+  'cells-core#4': FIG(260, 170, `
+    <path d="M70 60 L130 30 L190 60 L190 130 L130 160 L70 130 Z" fill="#2E8B57" fill-opacity=".18" stroke="currentColor" stroke-width="2"/>
+    <path d="M70 60 L130 90 L190 60 M130 90 L130 160" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M60 64 L60 126" stroke="currentColor" marker-start="url(#a1)" marker-end="url(#a1)"/>${T(46, 100, '2 cm', 'middle', 12)}
+    <path d="M136 168 L192 140" stroke="currentColor"/>${T(178, 166, '2 cm', 'start', 12)}
+    <defs><marker id="a1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`, 'A cube with sides of 2 cm'),
+  'cells-core#6': FIG(380, 192, `
+    <rect x="10" y="20" width="340" height="150" fill="none"/>
+    ${Array.from({length:15}, (_,i) => { const x = 22 + i*22; return (i===6||i===7) ? '' : `<circle cx="${x}" cy="62" r="8" fill="#2563C9" fill-opacity=".75"/><path d="M${x-3} 70 q-2 14 0 26 M${x+3} 70 q2 14 0 26" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="${x}" cy="138" r="8" fill="#2563C9" fill-opacity=".75"/><path d="M${x-3} 130 q-2 -14 0 -26 M${x+3} 130 q2 -14 0 -26" stroke="currentColor" stroke-width="1.6" fill="none"/>`; }).join('')}
+    <path d="M150 48 h44 v104 h-44 z" rx="8" fill="#C2600F" fill-opacity=".35" stroke="#C2600F" stroke-width="2"/><path d="M166 48 v104 M178 48 v104" stroke="#C2600F" stroke-width="1.5" stroke-dasharray="3 3"/>
+    ${T(56, 16, 'outside the cell', 'middle', 11)}${T(56, 186, 'inside the cell', 'middle', 11)}
+    <circle cx="336" cy="28" r="4" fill="currentColor"/>${T(346, 32, 'O₂', 'start', 11)}<path d="M336 34 v70" stroke="currentColor" stroke-dasharray="3 3" marker-end="url(#a2)"/>
+    <path d="M172 24 v20" stroke="currentColor"/>${T(172, 16, 'channel / carrier protein', 'middle', 11)}
+    <path d="M262 174 L248 104" stroke="currentColor"/>${T(264, 186, 'hydrophobic tails', 'start', 10)}
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`, 'Phospholipid bilayer with a channel protein; oxygen crossing the bilayer'),
+  'cycle-core#6': FIG(260, 230, `
+    <g transform="translate(130 112)"><path d="M0.0 -90.0 A90 90 0 0 1 52.9 72.8 L35.3 48.5 A60 60 0 0 0 0.0 -60.0 Z" fill="#2E8B57" fill-opacity=".32" stroke="currentColor"/>${T(71.3, -18.2, 'G₁', 'middle', 13, 700)}<path d="M52.9 72.8 A90 90 0 0 1 -85.6 27.8 L-57.1 18.5 A60 60 0 0 0 35.3 48.5 Z" fill="#2563C9" fill-opacity=".3" stroke="currentColor"/>${T(-23.2, 76.3, 'S', 'middle', 13, 700)}<path d="M-85.6 27.8 A90 90 0 0 1 -52.9 -72.8 L-35.3 -48.5 A60 60 0 0 0 -57.1 18.5 Z" fill="#C2600F" fill-opacity=".3" stroke="currentColor"/>${T(-71.3, -18.2, 'G₂', 'middle', 13, 700)}<path d="M-52.9 -72.8 A90 90 0 0 1 -0.0 -90.0 L-0.0 -60.0 A60 60 0 0 0 -35.3 -48.5 Z" fill="#7B3FB8" fill-opacity=".45" stroke="currentColor"/>${T(-23.2, -66.3, 'M', 'middle', 13, 700)}
+      ${T(0, 0, 'interphase', 'middle', 11, 600)}${T(0, 14, '= G₁ + S + G₂', 'middle', 11)}
+    </g>${T(130, 222, 'M = mitosis and cytokinesis (the shortest phase)', 'middle', 11)}`, 'The cell cycle: G1, S, G2 and M phases'),
+  'systems-core#6': FIG(320, 190, `
+    <path d="M40 20 V160 H305" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="41" y="88" width="264" height="32" fill="#2E8B57" fill-opacity=".15"/>${T(46, 84, 'normal range', 'start', 10)}
+    <path d="M48 104 C80 104 90 100 104 74 C118 46 130 40 146 44 C170 52 186 90 214 102 C240 110 270 104 300 104" fill="none" stroke="#C2600F" stroke-width="2.5"/>
+    <path d="M104 150 v8" stroke="currentColor"/>${T(104, 176, 'meal', 'middle', 11)}<path d="M104 158 L104 140" stroke="currentColor" stroke-dasharray="2 2"/>
+    ${T(172, 184, 'Time', 'middle', 11)}<text x="14" y="92" transform="rotate(-90 14 92)" text-anchor="middle" font-size="11" fill="currentColor" font-family="Inter, Arial, sans-serif">Blood glucose</text>`, 'Graph of blood glucose rising after a meal and returning to the normal range'),
+  'skills-core#6': FIG(340, 150, `
+    ${[[60,'A'],[170,'B'],[280,'C']].map(([cx,l]) => `<circle cx="${cx}" cy="66" r="48" fill="none" stroke="currentColor"/><circle cx="${cx}" cy="66" r="30" fill="none" stroke="currentColor"/><circle cx="${cx}" cy="66" r="12" fill="#C2600F" fill-opacity=".35" stroke="currentColor"/>${T(cx, 138, 'Target ' + l, 'middle', 12, 600)}`).join('')}
+    ${[[58,64],[62,69],[56,68],[64,63]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}
+    ${[[196,40],[199,45],[193,44],[200,39]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}
+    ${[[250,40],[300,90],[268,98],[310,46]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2563C9"/>`).join('')}`, 'Three targets: A clustered on the centre, B clustered away from the centre, C scattered'),
+  'adapt-core#6': FIG(340, 170, `
+    <path d="M10 40 H330 V120 H10 Z" fill="#2E8B57" fill-opacity=".14" stroke="currentColor"/>
+    <path d="M10 40 H330" stroke="currentColor" stroke-width="5" stroke-opacity=".35"/>${T(334, 32, 'thick waxy cuticle', 'end', 10)}
+    <path d="M10 120 H140 Q150 120 152 132 L156 150 H184 L188 132 Q190 120 200 120 H330" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M10 120 H140 Q150 120 152 132 L156 150 H184 L188 132 Q190 120 200 120 H330 V150 H10 Z" fill="#2E8B57" fill-opacity=".0"/>
+    <ellipse cx="163" cy="146" rx="6" ry="4" fill="#2E8B57" fill-opacity=".8"/><ellipse cx="177" cy="146" rx="6" ry="4" fill="#2E8B57" fill-opacity=".8"/>
+    <path d="M152 130 h36 v20 h-36z" fill="#2563C9" fill-opacity=".18"/>${T(244, 146, 'humid air trapped', 'start', 10)}<path d="M240 142 h-48" stroke="currentColor"/>
+    ${T(170, 166, 'sunken stoma', 'middle', 10)}${T(170, 86, 'leaf tissue (mesophyll)', 'middle', 11)}`, 'Leaf cross-section showing a thick cuticle and a sunken stoma in a pit'),
+  'u3dna-1#4': FIG(260, 200, `
+    <rect x="20" y="20" width="200" height="160" rx="6" fill="#2563C9" fill-opacity=".08" stroke="currentColor"/>
+    ${[50,100,150,200].map((x,i) => `<rect x="${x-14}" y="28" width="28" height="8" fill="currentColor" fill-opacity=".6"/>${T(x, 18, ['L','1','2','3'][i], 'middle', 10, 600)}`).join('')}
+    ${[[50,60],[50,90],[50,120],[50,150],[100,70],[100,140],[150,95],[150,128],[200,60],[200,110]].map(([x,y]) => `<rect x="${x-13}" y="${y}" width="26" height="5" rx="2" fill="#7B3FB8"/>`).join('')}
+    ${T(16, 34, '−', 'end', 14, 700)}${T(16, 176, '+', 'end', 14, 700)}
+    <path d="M232 40 v130" stroke="currentColor" marker-end="url(#a3)"/><text x="246" y="105" transform="rotate(90 246 105)" text-anchor="middle" font-size="10" fill="currentColor" font-family="Inter, Arial, sans-serif">DNA moves this way</text>
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`, 'Agarose gel with wells at the negative end and DNA bands moving towards the positive end; lane L is a DNA ladder'),
+  'u3dna-1#6': FIG(380, 150, `
+    <path d="M10 70 H370" stroke="currentColor" stroke-width="3"/>
+    <rect x="30" y="58" width="46" height="24" fill="#C2600F" fill-opacity=".35" stroke="currentColor"/>${T(53, 100, 'promoter', 'middle', 10)}
+    <rect x="76" y="58" width="34" height="24" fill="#7B3FB8" fill-opacity=".35" stroke="currentColor"/>${T(93, 50, 'operator', 'middle', 10)}
+    ${['trpE','trpD','trpC','trpB','trpA'].map((g,i) => `<rect x="${126 + i*48}" y="58" width="46" height="24" fill="#2E8B57" fill-opacity=".3" stroke="currentColor"/>${T(149 + i*48, 74, g, 'middle', 10, 600)}`).join('')}
+    ${T(245, 100, 'structural genes', 'middle', 10)}
+    <path d="M30 120 C40 108 60 108 70 120 C60 132 40 132 30 120 Z" fill="#2563C9" fill-opacity=".45" stroke="currentColor"/>${T(50, 145, 'repressor', 'middle', 10)}
+    <circle cx="66" cy="112" r="5" fill="#C2600F"/>${T(84, 140, '+ tryptophan', 'start', 10)}
+    ${T(190, 26, 'RNA polymerase binds the promoter and moves this way →', 'middle', 10)}`, 'The trp operon: promoter, operator and structural genes trpE to trpA, with a repressor protein and tryptophan'),
+  'u4evo-1#4': FIG(340, 172, `
+    <path d="M20 150 H70 M70 150 V40 M70 40 H180 M70 150 H120 M120 150 V110 M120 110 H180 M120 150 V160 M120 160 H180 M180 40 V20 M180 40 V60 M180 20 H260 M180 60 H260 M180 110 H260 M180 160 H260" fill="none" stroke="currentColor" stroke-width="2"/>
+    ${[[20,'Species A'],[60,'Species B'],[110,'Species C'],[160,'Species D']].map(([y,t]) => T(266, y+4, t, 'start', 11)).join('')}
+    <circle cx="180" cy="40" r="4" fill="#C2600F"/><circle cx="120" cy="150" r="4" fill="#C2600F"/><circle cx="70" cy="150" r="4" fill="#C2600F"/>
+    ${T(20, 168, 'past', 'start', 10)}${T(214, 170, 'present', 'middle', 10)}`, 'Phylogenetic tree of species A to D; orange dots mark common ancestors')
+};
+const FIGTXT = { 'skills-core#6':' Use targets A, B and C to help: the centre of each target is the true value and each dot is one measurement.', 'u4evo-1#4':' Use the tree below as an example.' };
+TOPICS.forEach(t => t.sets.forEach(s => s.items.forEach((it, i) => { const k = s.id + '#' + i, f = FIGS[k]; if(f) it.q = it.q + (FIGTXT[k] || '') + f;
+  if(k === 'skills-core#6') it.model += ' In the targets, A is accurate and precise, B is precise but not accurate, and C is neither accurate nor precise.'; })));
+
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
@@ -432,13 +571,14 @@ function buildItem(set, it, i){
   const li = $(`it-${set.id}-${i}`), prev = (ST[set.id]||{})[i], seed = hash(set.id + i);
   const head = `<p class="stem">${it.q}</p>`;
   const pend = (extra) => { ST[set.id] = ST[set.id] || {}; ST[set.id][i] = { s:null, ...extra }; save(); };
-  const tryAgain = (msg) => `<b>Not quite.</b> ${msg} <span class="tries">One more try before the answer is shown.</span>`;
+  const tryAgain = (msg) => `<b>Not quite.</b> ${it.hint ? `<span class="hintline"><b>Hint:</b> ${it.hint}</span>` : msg} <span class="tries">One more try before the answer is shown.</span>`;
+  const reflect = '<span class="tries">Before you move on: in your own words, explain why the correct answer is right. Then try the question again tomorrow without looking.</span>';
   if(it.t === 'mcq'){
     const order = shuffle(it.opts.map((_,j)=>j), seed);
     li.innerHTML = head + `<div class="opts">${order.map((j,k)=>`<button data-j="${j}">${String.fromCharCode(65+k)}. ${it.opts[j]}</button>`).join('')}</div><div class="res"></div>`;
     const btns = [...li.querySelectorAll('.opts button')];
     const final = (j, n) => { btns.forEach(b => { b.disabled = true; const v = +b.dataset.j; if(v === it.a) b.classList.add('right'); else if(v === j || (prevW||[]).includes(v)) b.classList.add('wrong'); });
-      fb(li.querySelector('.res'), j === it.a, `<b>${j===it.a ? (n > 1 ? 'Correct on your second try.' : 'Correct.') : 'Not quite.'}</b> ${it.why}`); };
+      fb(li.querySelector('.res'), j === it.a, `<b>${j===it.a ? (n > 1 ? 'Correct on your second try.' : 'Correct.') : 'Not quite.'}</b> ${it.why}${j===it.a ? '' : reflect}`); };
     let prevW = prev && prev.w ? prev.w.slice() : [];
     const firstMiss = (j) => { const b = btns.find(x => +x.dataset.j === j); b.disabled = true; b.classList.add('wrong'); fb(li.querySelector('.res'), false, tryAgain('Think about it again and choose another answer.')); };
     btns.forEach(b => b.onclick = () => { const j = +b.dataset.j, n = prevW.length + 1;
@@ -451,7 +591,7 @@ function buildItem(set, it, i){
     li.innerHTML = head + `<div class="row"><input class="numin" type="text" inputmode="decimal" aria-label="Your answer" value="${prev && prev.v != null ? esc(prev.v) : ''}"><span class="unit">${it.unit||''}</span><button class="primary">Check</button></div><div class="res"></div>`;
     const inp = li.querySelector('input'), go = li.querySelector('button');
     const ansTxt = it.ans + (it.unit && it.unit[0] !== ':' && it.unit !== '%' ? ' ' : '') + (it.unit || '');
-    const final = (ok, n) => { inp.disabled = true; go.disabled = true; fb(li.querySelector('.res'), ok, `<b>${ok ? (n > 1 ? 'Correct on your second try.' : 'Correct.') : 'Not quite: the answer is ' + ansTxt + '.'}</b> ${it.why}`); };
+    const final = (ok, n) => { inp.disabled = true; go.disabled = true; fb(li.querySelector('.res'), ok, `<b>${ok ? (n > 1 ? 'Correct on your second try.' : 'Correct.') : 'Not quite: the answer is ' + ansTxt + '.'}</b> ${it.why}${ok ? '' : '<span class="tries">Next step: compare your working with the explanation and find the exact step where yours went differently.</span>'}`); };
     const check = () => { const v = parseFloat(String(inp.value).replace(',', '.').replace(/[^0-9.\-]/g,'')); if(isNaN(v)){ fb(li.querySelector('.res'), false, 'Type a number first.'); return; }
       const ok = Math.abs(v - it.ans) <= (it.tol != null ? it.tol : 0.01*Math.abs(it.ans)) + 1e-9, n = ((ST[set.id]||{})[i] || {}).n + 1 || 1;
       if(ok){ record(set, i, n === 1 ? 1 : 0.5, { v:inp.value, n }); final(true, n); }
@@ -465,7 +605,7 @@ function buildItem(set, it, i){
     li.innerHTML = head + `<div class="match">${it.pairs.map(([term],k) => `<label><b>${term}</b><select data-k="${k}"><option value="">choose…</option>${defs.map(j=>`<option value="${j}">${it.pairs[j][1]}</option>`).join('')}</select></label>`).join('')}</div><div class="row"><button class="primary">Check</button></div><div class="res"></div>`;
     const sels = [...li.querySelectorAll('select')], go = li.querySelector('.row button'); if(prev && prev.v) sels.forEach((s,k) => s.value = prev.v[k] ?? '');
     const mark = () => { let n = 0; sels.forEach((s,k) => { const ok = +s.value === k; if(ok) n++; s.closest('label').className = ok ? 'good' : 'badm'; }); return n; };
-    const final = (n, tries) => { sels.forEach(s => s.disabled = true); go.disabled = true; fb(li.querySelector('.res'), n === sels.length, n === sels.length ? `<b>${tries > 1 ? 'All correct on your second try.' : 'All correct.'}</b>` : `<b>${n} of ${sels.length} correct.</b> The correct matches: ${it.pairs.map(([a,b]) => `<br>• <b>${a}</b>: ${b}`).join('')}`); };
+    const final = (n, tries) => { sels.forEach(s => s.disabled = true); go.disabled = true; fb(li.querySelector('.res'), n === sels.length, n === sels.length ? `<b>${tries > 1 ? 'All correct on your second try.' : 'All correct.'}</b>` : `<b>${n} of ${sels.length} correct.</b> The correct matches: ${it.pairs.map(([a,b]) => `<br>• <b>${a}</b>: ${b}`).join('')}${reflect}`); };
     const check = () => { const v = sels.map(s => s.value); if(v.some(x => x === '')){ fb(li.querySelector('.res'), false, 'Choose a match for every term first.'); return; }
       const n = mark(), tries = (((ST[set.id]||{})[i] || {}).n || 0) + 1;
       if(n === sels.length){ record(set, i, tries === 1 ? 1 : 0.5, { v, n:tries }); final(n, tries); }
@@ -478,22 +618,33 @@ function buildItem(set, it, i){
     let ord = prev && prev.v ? prev.v.slice() : shuffle(it.items.map((_,j)=>j), seed);
     li.innerHTML = head + `<ol class="morder"></ol><div class="row"><button class="primary">Check order</button></div><div class="res"></div>`;
     const ol = li.querySelector('.morder');
-    const draw = () => { ol.innerHTML = ord.map((k,p) => `<li><span>${it.items[k]}</span><span class="mbtns"><button data-u="${p}" aria-label="Move up" ${p===0?'disabled':''}>&uarr;</button><button data-d="${p}" aria-label="Move down" ${p===ord.length-1?'disabled':''}>&darr;</button></span></li>`).join('');
-      ol.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = +b.dataset.u; [ord[p-1],ord[p]] = [ord[p],ord[p-1]]; draw(); });
-      ol.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const p = +b.dataset.d; [ord[p+1],ord[p]] = [ord[p],ord[p+1]]; draw(); }); };
+    let marks = null;
+    const draw = () => { ol.innerHTML = ord.map((k,p) => `<li class="${marks ? (k === p ? 'good' : 'badm') : ''}"><span>${it.items[k]}</span><span class="mbtns"><button data-u="${p}" aria-label="Move up" ${p===0?'disabled':''}>&uarr;</button><button data-d="${p}" aria-label="Move down" ${p===ord.length-1?'disabled':''}>&darr;</button></span></li>`).join('');
+      ol.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = +b.dataset.u; [ord[p-1],ord[p]] = [ord[p],ord[p-1]]; marks = null; draw(); });
+      ol.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const p = +b.dataset.d; [ord[p+1],ord[p]] = [ord[p],ord[p+1]]; marks = null; draw(); }); };
     draw();
-    const check = (rec) => { const n = ord.filter((k,p) => k === p).length; if(rec) record(set, i, n === ord.length ? 1 : n/ord.length*0.5, { v:ord.slice() });
-      fb(li.querySelector('.res'), n === ord.length, n === ord.length ? `<b>Correct order.</b> ${it.why}` : `<b>${ord.length - n} step${ord.length-n>1?'s are':' is'} in the wrong place.</b> Move them and check again.`); };
+    const check = (rec) => { const n = ord.filter((k,p) => k === p).length; if(rec) record(set, i, n === ord.length ? 1 : n/ord.length*0.5, { v:ord.slice() }); marks = 1; draw();
+      const firstWrong = ord.findIndex((k,p) => k !== p);
+      fb(li.querySelector('.res'), n === ord.length, n === ord.length ? `<b>Correct order.</b> ${it.why}` : `<b>${ord.length - n} step${ord.length-n>1?'s are':' is'} in the wrong place</b> (shaded red). The steps shaded green are already right. Start with step ${firstWrong + 1}: ask yourself what has to happen just before and just after it, then move the red steps and check again.`); };
     li.querySelector('.row button').onclick = () => check(true); if(prev) check(false);
   }
   if(it.t === 'sa'){
-    li.innerHTML = head + `<p class="hint"><span class="xtag">Exam-style</span> ${it.marks} mark${it.marks>1?'s':''}. Write your answer, then compare it with the model answer and tick the points you covered.</p><textarea class="ta" rows="4" aria-label="Your answer">${prev ? esc(prev.v||'') : ''}</textarea><div class="row"><button class="primary">Show model answer</button></div><div class="res"></div>`;
+    const verb = (String(it.q).replace(/<[^>]+>/g,'').match(/\b(Explain|Describe|Compare|Distinguish|Identify|Evaluate|Justify|Outline|Suggest|Analyse|Discuss|Define|State|Calculate)\b/) || [])[1];
+    const VERB = { Explain:'"Explain" needs reasons: link each idea to the next with "because", "so" or "which means", building a cause-and-effect chain.', Describe:'"Describe" needs the features or steps in detail. You do not need to give reasons.',
+      Compare:'"Compare" needs similarities and differences, with both things mentioned in each point (use "whereas" or "both").', Distinguish:'"Distinguish" needs a clear difference: say what each one is, using "whereas" to show the contrast.',
+      Identify:'"Identify" only needs the name or a short phrase for each part.', Evaluate:'"Evaluate" needs strengths and weaknesses, then a judgement.', Justify:'"Justify" needs reasons and evidence for your choice.',
+      Outline:'"Outline" needs the main points only, briefly.', Suggest:'"Suggest" means apply what you know to a new situation and give a reasonable answer.', Analyse:'"Analyse" means pick out the pattern and use data to support it.', Discuss:'"Discuss" needs more than one side or factor, with reasons.', Define:'"Define" needs the precise meaning.', State:'"State" needs a short, direct answer.', Calculate:'"Calculate" needs working and units.' };
+    li.innerHTML = head + `<p class="hint"><span class="xtag">Exam-style</span> ${it.marks} mark${it.marks>1?'s':''}. ${verb && VERB[verb] ? VERB[verb] + ' ' : ''}Write your answer, then compare it with the model answer.</p><textarea class="ta" rows="4" aria-label="Your answer">${prev ? esc(prev.v||'') : ''}</textarea><div class="row"><button class="primary">Show model answer</button></div><div class="res"></div>`;
     const ta = li.querySelector('textarea'), btn = li.querySelector('.row button');
     ta.addEventListener('input', () => { ST[set.id] = ST[set.id] || {}; const r = ST[set.id][i] || { s:null }; r.v = ta.value; if(r.s === null && !r.shown) { /* draft only */ } ST[set.id][i] = r; save(); });
     const reveal = () => { const r = (ST[set.id]||{})[i] || {}; const ticks = r.t || [];
-      li.querySelector('.res').innerHTML = `<div class="model"><b>Model answer</b><p>${it.model}</p><b>Marking points: tick the ones your answer covers</b><div class="marks">${it.points.map((p,k)=>`<label class="cvopt"><input type="checkbox" data-k="${k}" ${ticks.includes(k)?'checked':''}> ${p}</label>`).join('')}</div><p class="score" id="sc-${set.id}-${i}"></p></div>`;
+      li.querySelector('.res').innerHTML = `<div class="model"><b>Model answer</b><p>${it.model}</p><b>Marking points: tick each one your answer covers</b><p class="hint" style="margin:0">Be honest: only tick a point if your answer says it clearly, even in different words.</p><div class="marks">${it.points.map((p,k)=>`<label class="cvopt"><input type="checkbox" data-k="${k}" ${ticks.includes(k)?'checked':''}> ${p}</label>`).join('')}</div><p class="score" id="sc-${set.id}-${i}"></p><div class="next" id="nx-${set.id}-${i}"></div></div>`;
       const upd = () => { const t = [...li.querySelectorAll('.marks input:checked')].map(x => +x.dataset.k); const s = Math.min(it.marks, Math.round(t.length/it.points.length*it.marks));
         $(`sc-${set.id}-${i}`).textContent = `Your mark: ${s} / ${it.marks}` + (s === it.marks ? ' · YAY' : '');
+        const miss = it.points.filter((p,k) => !t.includes(k));
+        $(`nx-${set.id}-${i}`).innerHTML = miss.length ? `<b>To improve your answer</b><ul>${miss.map(p => `<li>Add: ${/^[A-Z][a-z]/.test(p) ? p.charAt(0).toLowerCase() + p.slice(1) : p}</li>`).join('')}</ul>${verb && VERB[verb] ? `<p class="hint" style="margin:4px 0 0"><b>Command term:</b> ${VERB[verb]}</p>` : ''}<div class="row" style="margin-top:8px"><button class="ghostbtn" data-rw>Hide the model and rewrite my answer</button></div>`
+          : `<p style="margin:0">Every marking point covered. To lock it in, try writing this answer again from memory in a few days.</p>`;
+        const rw = li.querySelector('[data-rw]'); if(rw) rw.onclick = () => { li.querySelector('.res').innerHTML = '<div class="fb info">Rewrite your answer above, adding the missing points in your own words. Then press <b>Show model answer</b> and tick again.</div>'; ST[set.id][i].shown = 0; save(); ta.focus(); };
         ST[set.id] = ST[set.id] || {}; ST[set.id][i] = { s: t.length/it.points.length, v: ta.value, t, shown:1 }; save(); refreshSet(set); refreshTop(); };
       li.querySelectorAll('.marks input').forEach(x => x.onchange = upd); upd(); };
     btn.onclick = () => { if(ta.value.trim().length < 20){ fb(li.querySelector('.res'), false, 'Have a go first: write at least a sentence, then compare.'); return; } reveal(); };

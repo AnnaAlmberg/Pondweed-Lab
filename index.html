@@ -7,6 +7,7 @@
 </head>
 <body>
 <script>
+window.VL_SUBMIT = window.VL_SUBMIT || 'https://script.google.com/macros/s/AKfycbyj6s7hglLbz7Xew-uqlgi3U6TJUbZ57jDKYjNG8B4F1T5cEiGzH5JT23i58zMSmNwGxA/exec';
 window.TGate = (function(){
   const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
   let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
@@ -18,10 +19,11 @@ window.TGate = (function(){
     document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
     d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
     d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
-      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); } catch(err){} d.remove(); onOk && onOk(); }
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); sessionStorage.setItem(K + '-k', inp.value.trim().toLowerCase()); } catch(err){} d.remove(); onOk && onOk(); }
       else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
   }
-  return { ok: () => ok, ask };
+  function key(){ try { return sessionStorage.getItem(K + '-k') || ''; } catch(e){ return ''; } }
+  return { ok: () => ok, ask, key };
 })();
 </script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
 #tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -440,13 +442,13 @@ section.main[data-step].on{display:grid}
   <header>
     <span class="eyebrow">Pondweed Lab</span>
     <h1>Class results</h1>
-    <p>Students finish their experiment, then copy their results code from the Lab report tab and post it to you (for example, as a private comment on the Google Classroom assignment). Paste all the codes below to see the whole class's results together.</p>
+    <p id="tvIntro">Students send their results through the Google Form. Paste the results codes from the responses below to see the whole class's results together.</p>
   </header>
   <section class="card teacher">
     <label for="codes"><b>Paste results codes</b> <span class="hint">Paste everything at once: a whole column from a spreadsheet, a page of Classroom comments or an email. Anything that is not a code is ignored, and the results update as soon as you paste.</span></label>
     <textarea id="codes" placeholder="PL1:eyJu…"></textarea>
-    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
-    <div id="printMsg"></div>
+    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="loadSent" hidden>Load sent reports</button><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
+    <div id="loadMsg"></div><div id="printMsg"></div>
     <div id="classOut"></div>
   </section>
 </div>
@@ -1184,8 +1186,16 @@ function buildMystery(){
 }
 
 // ---------------- teacher view ----------------
-function route(){ const want = location.hash === '#teacher', t = want && (!window.TGate || TGate.ok()); if(want && !t) TGate.ask(route, () => { history.replaceState(null, '', location.pathname + location.search); route(); }); document.getElementById('nextbar').hidden = t; document.getElementById('teacherView').hidden = !t; document.getElementById('labView').hidden = t; if(t){ window.scrollTo(0,0); try { const c = localStorage.getItem('pl-codes'); if(c && !document.getElementById('codes').value){ document.getElementById('codes').value = c; renderClass(); } } catch(e){} } }
+function route(){ const want = location.hash === '#teacher', t = want && (!window.TGate || TGate.ok()); if(want && !t) TGate.ask(route, () => { history.replaceState(null, '', location.pathname + location.search); route(); }); document.getElementById('nextbar').hidden = t; document.getElementById('teacherView').hidden = !t; document.getElementById('labView').hidden = t; if(t){ window.scrollTo(0,0); if(window.VL_SUBMIT && !route.loaded){ route.loaded = true; setTimeout(loadSent, 0); } try { const c = localStorage.getItem('pl-codes'); if(c && !document.getElementById('codes').value){ document.getElementById('codes').value = c; renderClass(); } } catch(e){} } }
 window.addEventListener('hashchange', route);
+async function loadSent(){ const m = document.getElementById('loadMsg'), U = window.VL_SUBMIT; if(!U) return; const key = window.TGate ? TGate.key() : '';
+  if(!key){ m.innerHTML = '<p class="hint">To load sent reports, close this tab, reopen the class results page and enter the teacher passcode.</p>'; return; }
+  m.innerHTML = '<p class="hint">Loading sent reports…</p>';
+  try { const j = await (await fetch(U + '?lab=PL1&key=' + encodeURIComponent(key))).json(); if(!j.ok) throw new Error(j.error);
+    const box = document.getElementById('codes'); box.value = [...new Set([...(box.value.match(/PL1:[A-Za-z0-9+/=]{20,}/g) || []), ...j.codes.map(x => x.c)])].join('\n'); renderClass();
+    m.innerHTML = '<p class="fb ok" style="margin-top:8px">Loaded ' + j.codes.length + ' sent report' + (j.codes.length === 1 ? '' : 's') + '. If a student sent more than once, only their newest report is shown.</p>'; }
+  catch(err){ m.innerHTML = '<p class="fb bad" style="margin-top:8px">Could not load sent reports. Check your internet connection and try again, or paste codes in the box.</p>'; } }
+(function(){ const b = document.getElementById('loadSent'); if(window.VL_SUBMIT){ b.hidden = false; b.onclick = loadSent; document.getElementById('tvIntro').innerHTML = 'Reports that students send appear here automatically. Press <b>Load sent reports</b> to get the newest ones. You can also paste results codes into the box. '; } })();
 function renderClass(){
   const raw = document.getElementById('codes').value; try { localStorage.setItem('pl-codes', raw); } catch(e){}
   const subs = parseCodes(raw); const out = document.getElementById('classOut');
@@ -1246,19 +1256,27 @@ function updateSend(){
   const st = stats(), ready = st.full.length >= 2, sf = document.getElementById('sendForm'); if(!sf) return;
   sf.setAttribute('aria-disabled', String(!ready));
   document.getElementById('sendReady').textContent = ready
-    ? 'Type your full name, then press Send. The form opens in a new tab with your name and results already filled in. Check them, then press Submit.'
+    ? (window.VL_SUBMIT ? 'Type your full name, then press Send. Your lab report goes straight to Ms Almberg. If you improve your write-up later, send it again: your newest version replaces the earlier one.' : 'Type your full name, then press Send. The form opens in a new tab with your name and results already filled in. Check them, then press Submit.')
     : `You can send your results once you have finished at least two values with three trials each (you have ${st.full.length}). Five values plus a control is best.`;
 }
-function sendMsg(t){ const m = document.getElementById('sendMsg'); m.hidden = false; m.textContent = t; }
+function sendMsg(t, kind){ const m = document.getElementById('sendMsg'); m.hidden = false; if(kind) m.className = 'fb ' + kind; m.textContent = t; }
 (function wireSend(){
   const nm = document.getElementById('stuName'), sf = document.getElementById('sendForm');
   try { nm.value = localStorage.getItem('pl-name') || ''; } catch(e){}
   nm.addEventListener('input', () => { try { localStorage.setItem('pl-name', nm.value); } catch(e){} });
   sf.href = FORM.url;
   sf.addEventListener('click', e => {
+    if(window.VL_SUBMIT_FAILED){ return; }
     if(stats().full.length < 2){ e.preventDefault(); sendMsg('Not yet: finish at least two values with three trials each, then come back here.'); return; }
     const n = nm.value.trim(); if(!n){ e.preventDefault(); sendMsg('Type your full name first so Ms Almberg knows whose results these are.'); nm.focus(); return; }
-    const code = resultsCode(n); sf.href = formLink(n, code); S.sent = true;
+    const code = resultsCode(n);
+    if(window.VL_SUBMIT){ e.preventDefault(); if(sf.dataset.busy) return; sf.dataset.busy = 1; sf.textContent = 'Sending…';
+      fetch(window.VL_SUBMIT, { method:'POST', body: JSON.stringify({ name:n, lab:'PL1', code }) }).then(r => r.json()).then(j => { if(!j.ok) throw new Error(j.error);
+        S.sent = true; sendMsg('Sent at ' + new Date().toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' }) + '. Ms Almberg has your lab report. YAY Want a better mark? Go back to your write-up, finish any section without a tick, then send again.', 'ok'); })
+      .catch(() => { sf.href = formLink(n, code); sf.target = '_blank'; sendMsg('Your report could not be sent automatically. Press Send again to open the backup form, check your name and code, then press Submit.', 'bad'); window.VL_SUBMIT_FAILED = 1; })
+      .finally(() => { delete sf.dataset.busy; sf.textContent = 'Send to Ms Almberg'; updateNext(); });
+      if(!window.VL_SUBMIT_FAILED) return; }
+    sf.href = formLink(n, code); S.sent = true;
     sendMsg('The form has opened in a new tab with your name and results filled in. Check them and press Submit. If the tab did not open, press Copy my results code and paste it into the form.');
     try { navigator.clipboard.writeText(code).catch(()=>{}); } catch(err){}
     updateNext();

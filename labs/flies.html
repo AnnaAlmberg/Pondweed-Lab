@@ -295,10 +295,19 @@ svg.graph text{fill:var(--muted);font:12px var(--f-body)}
 
 section,[id]{scroll-margin-top:64px}
 
+.selfcheck{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.selfhead{font-family:var(--f-display);margin-bottom:6px}
+.selflist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.selflist li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;font-size:14px}
+.selflist .pt{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.selflist li.met .pt{background:var(--ok);border-color:var(--ok)}
+.selflist .act{display:block;color:var(--muted);margin-top:2px}
+
 </style>
 </head>
 <body>
 <script>
+window.VL_SUBMIT = window.VL_SUBMIT || 'https://script.google.com/macros/s/AKfycbyj6s7hglLbz7Xew-uqlgi3U6TJUbZ57jDKYjNG8B4F1T5cEiGzH5JT23i58zMSmNwGxA/exec';
 window.TGate = (function(){
   const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
   let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
@@ -310,10 +319,11 @@ window.TGate = (function(){
     document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
     d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
     d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
-      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); } catch(err){} d.remove(); onOk && onOk(); }
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); sessionStorage.setItem(K + '-k', inp.value.trim().toLowerCase()); } catch(err){} d.remove(); onOk && onOk(); }
       else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
   }
-  return { ok: () => ok, ask };
+  function key(){ try { return sessionStorage.getItem(K + '-k') || ''; } catch(e){ return ''; } }
+  return { ok: () => ok, ask, key };
 })();
 </script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
 #tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -845,12 +855,12 @@ app.innerHTML = `
 <div class="nextbar" id="nextbar" role="region" aria-label="Step navigation"><button id="backBtn" class="ghost">&larr; Back</button><span class="nexttxt" id="nextText"></span><button id="nextGo">Next &rarr;</button></div>
 <div class="wrap" id="teacherView" hidden>
   <header><span class="eyebrow">${L.title}</span><h1>Class results</h1>
-  <p>Students send their results through the Google Form. Open the form's responses (or the linked spreadsheet), copy the results codes and paste them all below. Codes from other virtual labs are ignored, so you can paste a whole column.</p></header>
+  <p id="tvIntro"></p></header>
   <section class="card teacher">
     <label for="codes"><b>Paste results codes</b> <span class="hint">Paste everything at once. Anything that is not a ${L.title} code is ignored, and the results update as soon as you paste.</span></label>
     <textarea id="codes" placeholder="${L.prefix}:eyJu…"></textarea>
-    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
-    <div id="printMsg"></div>
+    <div class="btns"><span id="codeCount" class="pill ctrl" style="align-self:center">0 codes found</span><button class="primary" id="loadSent" hidden>Load sent reports</button><button class="primary" id="printAll">Print all lab reports</button><button id="copyClass">Copy class summary</button><button id="demoClass">Load an example class</button><button id="clearCodes">Clear</button><a href="#" style="align-self:center;color:var(--iv);font-weight:600">Back to the lab</a></div>
+    <div id="loadMsg"></div><div id="printMsg"></div>
     <div id="classOut"></div>
   </section>
 </div>`;
@@ -1189,7 +1199,7 @@ function buildReport(){
     h += `<section><h4>Discussion</h4>${ta('cc','Discussion','',10)}</section>`;
   }
   h += `<section><h4>Conclusion</h4>${LV<=3?`<p class="hint">In one or two sentences, answer the aim: ${L.aimQ(iv)}</p>`:''}<textarea id="w-co" data-w="co" class="ta" rows="2" aria-label="Conclusion">${esc(C.w.co||'')}</textarea>
-    <div class="row">${LV<=4?'<button id="showModel">Compare with a model write-up</button>':''}<button class="primary" id="copyRep">Copy my lab report</button></div>
+    <div class="row"><button class="primary" id="selfBtn">Check my write-up</button>${LV<=4?'<button id="showModel">Compare with a model write-up</button>':''}<button id="copyRep">Copy my lab report</button></div><div class="selfcheck" id="selfCheck" hidden></div>
     <div class="model" id="model" hidden></div><textarea id="copyBox" hidden aria-label="Report text to copy"></textarea></section></div>`;
   el.innerHTML = h; reportBuilt = true;
   el.querySelectorAll('textarea[data-w]').forEach(t => t.addEventListener('input', () => { C.w[t.dataset.w] = t.value; if(t.id==='w-cc') updatePrompts(); renderProgress(); updateNext(); updateSend(); save(); }));
@@ -1198,6 +1208,7 @@ function buildReport(){
   if(LV === 3) buildVarQ();
   if(LV === 4) buildMOrder();
   const sm = $('showModel'); if(sm) sm.onclick = showModel;
+  $('selfBtn').onclick = () => { selfCheck(); $('selfCheck').scrollIntoView({ block:'nearest', behavior:'smooth' }); };
   $('copyRep').onclick = () => copyText(reportText(), 'Lab report copied. Paste it into your logbook.');
   refreshReport(); updatePrompts();
 }
@@ -1273,12 +1284,12 @@ let confirmClear = false;
 
 /* ---------------- marking ---------------- */
 function CRIT(lv){ const c = [
-  { k:'trend', label: L.trendLabel || 'Describes the trend', tip: L.trendTip || 'describe the overall trend (what happened to the dependent variable as your independent variable changed)' },
-  { k:'data', label:'Uses data from the table', tip:'quote numbers from your results table, with units' },
-  { k:'hyp', label:'Supports / does not support hypothesis', tip:'say whether your results support or do not support your hypothesis' },
-  { k:'bio', label:'Explains the biology', tip:'explain the result using biology' },
-  { k:'eval', label:'Limitation or improvement', tip:'name a limitation and suggest a specific improvement' },
-  { k:'concl', label:'Conclusion answers the aim', tip:'finish with a one or two sentence conclusion that answers the aim' } ];
+  { k:'trend', label: L.trendLabel || 'Describes the trend', tip: L.trendTip || 'describe the overall trend in one sentence: what happened to the dependent variable as the independent variable increased' },
+  { k:'data', label:'Uses data from the table', tip:'back up the trend with at least two values from your results table, with units' },
+  { k:'hyp', label:'Supports / does not support hypothesis', tip:'state whether your results support or do not support your hypothesis, and which data shows this' },
+  { k:'bio', label:'Explains the biology', tip:'explain why the trend happened, using the biology behind it (a cause-and-effect chain with "because" and "so")' },
+  { k:'eval', label:'Limitation or improvement', tip:'name one specific limitation or source of error, say how it affected the results, and give a specific improvement' },
+  { k:'concl', label:'Conclusion answers the aim', tip:'finish with a one or two sentence conclusion that answers the aim directly' } ];
   if(lv >= 3) c.push({ k:'vars', label:'Variables identified', tip:'identify the independent, dependent and controlled variables correctly' });
   if(lv >= 4) c.push({ k:'titles', label: lv>=5 ? 'Table and graph titled, axes labelled' : 'Table and graph titled', tip: lv>=5 ? 'give your table and graph titles that name the independent and dependent variables, and label both graph axes with units' : 'give your table and graph titles that name the independent and dependent variables' });
   if(lv >= 4) c.push({ k:'meth', label: lv>=5 ? 'Method is repeatable' : 'Method in order', tip: lv>=5 ? 'write a method another student could repeat, with quantities, values and repeats' : 'put the steps of the method in a logical order' });
@@ -1301,9 +1312,33 @@ function markOf(s){
 function autoFeedback(c, cr, total, removed){
   const miss = cr.filter(x => !c[x.k]).map(x => x.tip);
   const note = removed ? ' Some sentence starters were left unfinished, so those sentences could not earn marks: complete them in your own words.' : '';
-  if(total === cr.length) return 'Strong write-up: you described the trend with data, linked it to your hypothesis, explained the biology and evaluated the method.' + note + ' YAY';
-  if(total >= cr.length - 2) return `Solid write-up. To improve, ${miss.join(' and ')}.` + note;
-  return `A good start. Next time, ${miss.slice(0,3).join(', ')}.` + note;
+  if(total === cr.length) return 'Strong write-up: you described the trend with data, linked it to your hypothesis, explained the biology and evaluated the method. Next challenge: add how precise your repeats were and what that means for your conclusion.' + note + ' YAY';
+  const steps = miss.slice(0, 3).map((t, i) => `(${i+1}) ${t}`).join(' ');
+  return `${total >= cr.length - 2 ? 'Solid write-up.' : 'A good start.'} Your next steps: ${steps}.${miss.length > 3 ? ' Then work on the remaining criteria.' : ''}` + note;
+}
+/* student self-check in Step 4: the same criteria the teacher's marking uses, with a specific next step for each */
+function actionFor(k){
+  const iv = C.iv, P = L.prompts, lv = LV, ivs = (L.ivShort ? L.ivShort(iv) : L.ivPhrase(iv)).replace(/^the /,''), dv = L.dvPhrase(iv).replace(/\s*\(.*$/,'');
+  const box = lv <= 2 ? 'Discussion box' : lv === 3 ? (k === 'bio' ? 'Explanation box' : k === 'eval' ? 'Evaluation box' : 'Analysis box') : 'Discussion box';
+  const starter = P.trendStarter && P.trendStarter(iv);
+  switch(k){
+    case 'trend': return `In your ${box}, write one sentence that says what happened to the ${dv} as ${ivs} increased.${starter ? ` You could start: <i>"${esc(starter.replace(/___/g,'…'))}"</i>` : ''}`;
+    case 'data': return `In your ${box}, quote at least two values from your results table, with units: for example, the mean at your lowest and your highest ${ivs}.`;
+    case 'hyp': return `In your ${box}, write a sentence that starts <i>"My results support"</i> or <i>"My results do not support"</i> my hypothesis, then name the data that shows it. Avoid "prove".`;
+    case 'bio': return `In your ${box}, explain <b>why</b> the trend happened using ${P.bioHelp ? esc(P.bioHelp(iv)) : 'the biology'}. Link your ideas with "because" and "so".`;
+    case 'eval': return `In your ${box}, name one specific limitation or source of error${P.errHint ? ` (for example, ${esc(P.errHint)})` : ''}, say how it affected your results, then suggest exactly what you would change.`;
+    case 'concl': return `In the Conclusion box, answer the aim in one or two sentences: <i>${esc((q => q.charAt(0).toUpperCase() + q.slice(1))(L.aimQ(iv)))}</i> Include the direction of the effect.`;
+    case 'vars': return lv === 3 ? 'In the Variables section, choose the independent and dependent variables and every controlled variable, then press Check.' : 'In the Variables boxes, name the independent variable, the dependent variable (with how it is measured) and at least two controlled variables.';
+    case 'titles': return `In Step 3, write a table title and a graph title that name both the ${ivs} and the ${dv}${lv >= 5 ? ', label both graph axes (with units)' : ''}, then press Check.`;
+    case 'meth': return lv >= 5 ? 'In the Method box, write numbered steps with quantities and units, the values of the independent variable you tested and how many repeats you did, so another student could follow it exactly.' : 'In the Method section, put the steps in order and press Check order.';
+  } return ''; }
+function selfCheck(){
+  const el = $('selfCheck'); if(!el) return; let s; try { s = JSON.parse(decodeURIComponent(escape(atob(resultsCode('Self check').split(':')[1])))); } catch(e){ return; }
+  const cr = CRIT(LV), c = autoChecks(s), met = cr.filter(x => c[x.k]).length, todo = cr.filter(x => !c[x.k]);
+  el.hidden = false;
+  el.innerHTML = `<div class="selfhead"><b>Write-up check: ${met} of ${cr.length} criteria met</b>${met === cr.length ? ' · YAY' : ''}</div>
+    <ul class="selflist">${cr.map(x => `<li class="${c[x.k]?'met':''}"><span class="pt">${c[x.k]?'&#10003;':''}</span><div><b>${x.label}</b>${c[x.k] ? '' : `<span class="act">${actionFor(x.k)}</span>`}</div></li>`).join('')}</ul>
+    <p class="hint" style="margin:6px 0 0">${todo.length ? `Work on the first criterion without a tick, then press <b>Check my write-up</b> again. This check looks for key ideas, so read the model answers and your teacher's feedback too.` : 'Every criterion is covered. Read your report aloud once to check it makes sense, then send it.'}</p>`;
 }
 function saveMark(s, data){ try { localStorage.setItem(markKey(s), JSON.stringify(data)); } catch(e){} }
 
@@ -1331,26 +1366,58 @@ function parseCodes(text){
     if(o && o.iv){ const k = out.findIndex(x => x.n === o.n && x.iv === o.iv); if(k >= 0) out[k] = o; else out.push(o); } } catch(e){} });
   out.other = other; return out;
 }
+const SUBMIT = window.VL_SUBMIT || '';
 function updateSend(){
   const st = L.stats(), sf = $('sendForm'); sf.setAttribute('aria-disabled', String(!st.enough));
-  $('sendReady').innerHTML = st.enough ? 'Type your full name, then press <b>Send</b>. The form opens in a new tab with your name and results already filled in. Check them, then press <b>Submit</b>.' : `You can send your results once you have enough data (${L.enoughText || 'at least two complete values'}).`;
+  $('sendReady').innerHTML = !st.enough ? `You can send your results once you have enough data (${L.enoughText || 'at least two complete values'}).`
+    : SUBMIT ? 'Type your full name, then press <b>Send</b>. Your lab report goes straight to Ms Almberg. If you improve your write-up later, send it again: your newest version replaces the earlier one.'
+    : 'Type your full name, then press <b>Send</b>. The form opens in a new tab with your name and results already filled in. Check them, then press <b>Submit</b>.';
 }
-function sendMsg(t){ const m = $('sendMsg'); m.hidden = false; m.innerHTML = t; }
+function sendMsg(t, kind){ const m = $('sendMsg'); m.hidden = false; m.className = 'fb ' + (kind || 'info'); m.innerHTML = t; }
+async function postResults(n, code){
+  const r = await fetch(SUBMIT, { method:'POST', body: JSON.stringify({ name:n, lab:L.prefix, code }) });
+  const j = await r.json(); if(!j.ok) throw new Error(j.error || 'not saved'); return true; }
 (function wireSend(){
   const nm = $('stuName'), sf = $('sendForm');
   try { nm.value = localStorage.getItem('vl-name') || localStorage.getItem('pl-name') || ''; } catch(e){}
   nm.addEventListener('input', () => { try { localStorage.setItem('vl-name', nm.value); } catch(e){} });
-  sf.href = FORM.url;
-  sf.addEventListener('click', e => {
-    if(!L.stats().enough){ e.preventDefault(); sendMsg('Not yet: collect more results first.'); return; }
-    const n = nm.value.trim(); if(!n){ e.preventDefault(); sendMsg('Type your full name first so Ms Almberg knows whose results these are.'); nm.focus(); return; }
-    const code = resultsCode(n); sf.href = formLink(n, code); C.sent = true; save();
+  sf.href = SUBMIT ? '#' : FORM.url; if(SUBMIT){ sf.removeAttribute('target'); }
+  let busy = false;
+  sf.addEventListener('click', async e => {
+    if(!L.stats().enough){ e.preventDefault(); sendMsg('Not yet: collect more results first.', 'bad'); return; }
+    const n = nm.value.trim(); if(!n || n.split(/\s+/).length < 2){ e.preventDefault(); sendMsg('Type your full name (first name and surname) so Ms Almberg knows whose report this is.', 'bad'); nm.focus(); return; }
+    const code = resultsCode(n);
+    if(SUBMIT){ e.preventDefault(); if(busy) return; busy = true; sf.textContent = 'Sending…';
+      try { await postResults(n, code); C.sent = true; save(); const t = new Date().toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' });
+        sendMsg(`<b>Sent at ${t}.</b> Ms Almberg has your lab report. YAY<br>Want a better mark? Go back to Step 4, check any write-up section without a tick, then send again.`, 'ok'); }
+      catch(err){ sf.href = formLink(n, code); sendMsg(`Your report could not be sent automatically. <a href="${formLink(n, code)}" target="_blank" rel="noopener"><b>Open the backup form</b></a>, check your name and code, then press <b>Submit</b>.`, 'bad'); }
+      finally { busy = false; sf.textContent = 'Send to Ms Almberg'; updateNext(); }
+      return; }
+    sf.href = formLink(n, code); C.sent = true; save();
     sendMsg('The form has opened in a new tab with your name and results filled in. Check them and press <b>Submit</b>. If the tab did not open, press <b>Copy my results code</b> and paste it into the form.');
     try { navigator.clipboard.writeText(code).catch(()=>{}); } catch(err){}
     updateNext();
   });
-  $('copyCode').onclick = () => { const n = nm.value.trim(); if(!n){ sendMsg('Type your full name first.'); nm.focus(); return; }
-    const t = resultsCode(n); try { navigator.clipboard.writeText(t).then(() => sendMsg('Results code copied. Paste it into the Results code box on the form.'), () => sendMsg('Copy this code, then paste it into the form: <code style="word-break:break-all">' + t + '</code>')); } catch(err){ sendMsg('Copy this code: ' + t); } };
+  $('copyCode').onclick = () => { const n = nm.value.trim(); if(!n){ sendMsg('Type your full name first.', 'bad'); nm.focus(); return; }
+    const t = resultsCode(n); try { navigator.clipboard.writeText(t).then(() => sendMsg('Results code copied. Keep it somewhere safe as a backup of your report.'), () => sendMsg('Copy this code: <code style="word-break:break-all">' + t + '</code>')); } catch(err){ sendMsg('Copy this code: ' + t); } };
+})();
+// teacher: load reports sent through the results sheet
+async function loadSent(auto){
+  const m = $('loadMsg'); if(!SUBMIT) return; const key = window.TGate ? TGate.key() : '';
+  if(!key){ m.innerHTML = '<p class="hint">To load sent reports, close this tab, reopen the class results page and enter the teacher passcode.</p>'; return; }
+  m.innerHTML = '<p class="hint">Loading sent reports…</p>';
+  try { const r = await fetch(SUBMIT + '?lab=' + encodeURIComponent(L.prefix) + '&key=' + encodeURIComponent(key)); const j = await r.json();
+    if(!j.ok) throw new Error(j.error);
+    const all = [...new Set([...($('codes').value.match(/[A-Z]{2}\d:[A-Za-z0-9+/=]{20,}/g) || []), ...j.codes.map(x => x.c)])];
+    $('codes').value = all.join('\n'); renderClass();
+    const last = j.codes.length ? new Date(j.codes[j.codes.length-1].t).toLocaleString('en-AU', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) : '';
+    m.innerHTML = `<p class="fb ok" style="margin-top:8px">Loaded ${j.codes.length} sent report${j.codes.length===1?'':'s'} for this lab${last ? ` (latest received ${last})` : ''}. If a student sent more than once, only their newest report is shown.</p>`; }
+  catch(err){ m.innerHTML = `<p class="fb bad" style="margin-top:8px">Could not load sent reports${String(err.message)==='passcode' ? ': the passcode was not accepted' : ''}. Check your internet connection and try again, or paste codes in the box.</p>`; }
+}
+(function wireTeacherIntro(){
+  $('tvIntro').innerHTML = SUBMIT ? 'Reports that students send appear here automatically. Press <b>Load sent reports</b> to get the newest ones. You can also paste results codes into the box (for example from the old Google Form). Codes from other labs are ignored.'
+    : 'Students send their results through the Google Form. Open the form\'s responses (or the linked spreadsheet), copy the results codes and paste them all below. Codes from other virtual labs are ignored, so you can paste a whole column.';
+  const b = $('loadSent'); b.hidden = !SUBMIT; b.onclick = () => loadSent(false);
 })();
 
 /* ---------------- steps ---------------- */
@@ -1359,7 +1426,7 @@ const STEPS = () => [
   { n:2, name: LV>=5?'Aim':'Hypothesis', title: LV>=5?'Step 2: Write your aim and hypothesis':'Step 2: Write your hypothesis', text: [null,'Predict what will happen and why. Choose an option in each box, then press <b>Check my hypothesis</b>.','Choose the first two parts of your hypothesis and write the biological reason yourself.','Write your own hypothesis. Use the checklist to make sure it has all four parts.','Write a testable hypothesis, then check it has all the parts.','Write your aim and hypothesis. Use the self-check before you save.'][LV] },
   { n:3, name:'Experiment', title:'Step 3: Do the experiment', text: L.stepText(LV) },
   { n:4, name:'Write up', title:'Step 4: Write up your lab report', text: [null,'Check your report, then write your <b>discussion</b> using the prompts and a short <b>conclusion</b> that answers the aim.','Write your <b>discussion</b> using the prompts (fewer starters this time) and a short <b>conclusion</b>.','Identify the variables, then answer the guiding questions in your <b>discussion</b> and write a <b>conclusion</b>.','Write your variables, put the method in order and write each part of the discussion under its heading.','Write your variables, method, discussion and conclusion, as you would in a SAC.'][LV] },
-  { n:5, name:'Send', title:'Step 5: Send your results', text:'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.' },
+  { n:5, name:'Send', title:'Step 5: Send your results', text: (window.VL_SUBMIT ? 'Type your full name and press <b>Send to Ms Almberg</b>. Your report goes straight to her.' : 'Type your full name and press <b>Send to Ms Almberg</b>. Check the form that opens, then press <b>Submit</b>.') },
   { n:6, name:'Extras', title:'Extra challenges', text:'Finished? Solve the mystery, spot other students’ mistakes, quiz yourself, read the science behind the experiment and see how it links to Units 3 and 4.' },
 ];
 function stepDone(n){ const st = L.stats(); return n===1 ? true : n===2 ? !!C.hyp : n===3 ? st.complete : n===4 ? writingDone() : n===5 ? !!C.sent : false; }
@@ -1422,7 +1489,7 @@ function wireZoom(){ document.querySelectorAll('.photos figure, .figrow figure')
 
 /* ---------------- teacher view ---------------- */
 function route(){ const want = location.hash === '#teacher', t = want && (!window.TGate || TGate.ok()); if(want && !t) TGate.ask(route, () => { history.replaceState(null, '', location.pathname + location.search); route(); }); $('nextbar').hidden = t; $('teacherView').hidden = !t; $('labView').hidden = t;
-  if(t){ window.scrollTo(0,0); try { const c = localStorage.getItem(KEY+'codes'); if(c && !$('codes').value){ $('codes').value = c; renderClass(); } } catch(e){} } }
+  if(t){ window.scrollTo(0,0); try { const c = localStorage.getItem(KEY+'codes'); if(c && !$('codes').value){ $('codes').value = c; renderClass(); } } catch(e){} if(SUBMIT && !route.loaded){ route.loaded = true; loadSent(true); } } }
 window.addEventListener('hashchange', route);
 function renderClass(){
   const raw = $('codes').value; try { localStorage.setItem(KEY+'codes', raw); } catch(e){}

@@ -72,6 +72,7 @@ details ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
 details a{color:var(--iv);font-weight:600}
 footer{color:var(--muted);font-size:13px}
 </style></head><body><script>
+window.VL_SUBMIT = window.VL_SUBMIT || 'https://script.google.com/macros/s/AKfycbyj6s7hglLbz7Xew-uqlgi3U6TJUbZ57jDKYjNG8B4F1T5cEiGzH5JT23i58zMSmNwGxA/exec';
 window.TGate = (function(){
   const H = 'd1e2852b4e406d27c2658e5c978e041b09d70d809eb7bd675ecd8b597ef86528', K = 'vl-teacher-ok';
   let ok = false; try { ok = sessionStorage.getItem(K) === H; } catch(e){}
@@ -83,10 +84,11 @@ window.TGate = (function(){
     document.body.appendChild(d); const inp = d.querySelector('input'); inp.focus();
     d.querySelector('.tg-no').onclick = () => { d.remove(); onCancel && onCancel(); };
     d.querySelector('form').onsubmit = async e => { e.preventDefault(); let h = ''; try { h = await hash(inp.value); } catch(err){}
-      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); } catch(err){} d.remove(); onOk && onOk(); }
+      if(h === H){ ok = true; try { sessionStorage.setItem(K, H); sessionStorage.setItem(K + '-k', inp.value.trim().toLowerCase()); } catch(err){} d.remove(); onOk && onOk(); }
       else { d.querySelector('.tg-err').textContent = 'That passcode is not correct.'; inp.select(); } };
   }
-  return { ok: () => ok, ask };
+  function key(){ try { return sessionStorage.getItem(K + '-k') || ''; } catch(e){ return ''; } }
+  return { ok: () => ok, ask, key };
 })();
 </script><style>#tgate{position:fixed;inset:0;z-index:100;background:rgba(10,20,16,.55);display:grid;place-items:center;padding:16px}
 #tgate .tg-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
